@@ -135,29 +135,29 @@
         const sitiPill = document.getElementById('rowSitiStatusPill');
         if (sitiPill) {
             sitiPill.textContent = outcome ? 'Disetujui' : 'Ditolak';
-            sitiPill.className = 'badge-pill ' + (outcome ? 'badge-emerald' : 'badge-rose');
+            sitiPill.className = 'badge-pill ' + (outcome ? 'badge-teal' : 'badge-papaya-alert');
         }
 
         const queueBadge = document.getElementById('approvalQueueBadge');
         if (queueBadge) {
             queueBadge.textContent = pending > 0 ? pending + ' Menunggu' : 'Semua Selesai';
-            queueBadge.className = 'badge-pill ' + (pending > 0 ? 'badge-amber' : 'badge-emerald');
+            queueBadge.className = 'badge-pill ' + (pending > 0 ? 'badge-papaya' : 'badge-teal');
         }
 
         const kpiSub = document.getElementById('kpiLeaveSub');
         if (kpiSub) {
             kpiSub.textContent = pending + ' Menunggu Keputusan';
-            kpiSub.className = 'text-[11px] font-semibold ' + (pending > 0 ? 'text-amber-800' : 'text-emerald-700');
+            kpiSub.className = 'text-[11px] font-semibold ' + (pending > 0 ? 'text-papaya-text' : 'text-teal');
         }
 
         const hero = document.getElementById('heroPendingLeave');
-        if (hero) hero.textContent = pending > 0 ? pending + ' berkas izin' : 'tidak ada berkas izin';
+        if (hero) hero.textContent = pending > 0 ? pending + ' Berkas Izin Menunggu' : '0 Berkas Izin Menunggu';
 
         const list = document.getElementById('approvalList');
         if (list && pending === 0 && !document.getElementById('approvalEmpty')) {
             const empty = document.createElement('div');
             empty.id = 'approvalEmpty';
-            empty.className = 'sub-tray p-4 text-xs font-semibold ' + (outcome ? 'text-emerald-700' : 'text-rose-700');
+            empty.className = 'sub-tray p-4 text-xs font-semibold ' + (outcome ? 'text-teal-deep' : 'text-papaya-strong');
             empty.textContent = 'Tidak ada pengajuan izin yang menunggu keputusan.';
             list.appendChild(empty);
         }
@@ -246,8 +246,8 @@
                     text: safeToken,
                     width: 176,
                     height: 176,
-                    colorDark: '#0B0F14',
-                    colorLight: '#FFFFFF',
+                    colorDark: '#093C3F',
+                    colorLight: '#F4F6F7',
                     correctLevel: QRCode.CorrectLevel.M
                 });
                 rendered = true;
@@ -374,16 +374,16 @@
             '<meta charset="UTF-8">' +
             '<title>Lembar QR Presensi - ' + officeName + '</title>' +
             '<style>' +
-            'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 95vh; margin: 0; padding: 24px; background: #fff; color: #0F172A; }' +
-            '.card { border: 2.5px dashed #0F172A; border-radius: 28px; padding: 48px 40px; max-width: 440px; text-align: center; }' +
-            '.brand { font-size: 30px; font-weight: 800; letter-spacing: -0.04em; color: #059669; margin-bottom: 2px; }' +
-            '.badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; background: #ECFDF5; color: #059669; padding: 4px 12px; border-radius: 9999px; margin-bottom: 16px; border: 1px solid #A7F3D0; }' +
-            '.title { font-size: 16px; font-weight: 700; color: #0F172A; margin: 0 0 4px; }' +
-            '.subtitle { font-size: 13.5px; color: #64748B; margin: 0 0 24px; font-weight: 500; }' +
-            '.qr-wrap { display: inline-flex; align-items: center; justify-content: center; padding: 16px; border: 1.5px solid #E2E8F0; border-radius: 20px; background: #FFF; margin-bottom: 20px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.06); }' +
+            'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 95vh; margin: 0; padding: 24px; background: #E6EAEB; color: #093C3F; }' +
+            '.card { border: 2px solid #0E6E73; border-radius: 24px; padding: 44px 38px; max-width: 440px; text-align: center; background: #F4F6F7; }' +
+            '.brand { font-size: 30px; font-weight: 800; letter-spacing: -0.04em; color: #0E6E73; margin-bottom: 4px; }' +
+            '.badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; background: #FF9459; color: #082F32; padding: 4px 14px; border-radius: 9999px; margin-bottom: 16px; }' +
+            '.title { font-size: 16px; font-weight: 700; color: #093C3F; margin: 0 0 4px; }' +
+            '.subtitle { font-size: 13.5px; color: #3B5558; margin: 0 0 24px; font-weight: 500; }' +
+            '.qr-wrap { display: inline-flex; align-items: center; justify-content: center; padding: 16px; border: 1.5px solid #D7DCDF; border-radius: 18px; background: #FFFFFF; margin-bottom: 20px; }' +
             '.qr-wrap img { display: block; width: 220px; height: 220px; }' +
-            '.token-box { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: 700; background: #F1F5F9; color: #0F172A; padding: 8px 18px; border-radius: 9999px; display: inline-block; letter-spacing: 0.05em; border: 1px solid #CBD5E1; }' +
-            '.instructions { margin-top: 24px; font-size: 11.5px; color: #64748B; line-height: 1.6; border-top: 1px solid #E2E8F0; padding-top: 18px; }' +
+            '.token-box { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: 700; background: #D7DCDF; color: #093C3F; padding: 8px 18px; border-radius: 9999px; display: inline-block; letter-spacing: 0.05em; }' +
+            '.instructions { margin-top: 24px; font-size: 11.5px; color: #3B5558; line-height: 1.6; border-top: 1px solid #D7DCDF; padding-top: 18px; }' +
             '</style>' +
             '</head>' +
             '<body>' +
@@ -507,10 +507,10 @@
 
             geofenceCircle = L.circle([initialLat, initialLng], {
                 radius: initialRadius,
-                color: '#059669',
+                color: '#0E6E73',
                 weight: 2,
-                fillColor: '#10B981',
-                fillOpacity: 0.18
+                fillColor: '#0E6E73',
+                fillOpacity: 0.16
             }).addTo(geofenceMap);
 
             updateReverseGeocode(initialLat, initialLng);
@@ -643,7 +643,7 @@
             const statusEl = document.getElementById('mapStatusIndicator');
             if (statusEl) {
                 statusEl.classList.remove('hidden');
-                statusEl.innerHTML = '<div class="p-6 text-center text-xs text-rose-600 font-mono"><b>Gagal memuat peta:</b> ' + (err.message || err) + '</div>';
+                statusEl.innerHTML = '<div class="p-6 text-center text-xs text-papaya-strong font-mono"><b>Gagal memuat peta:</b> ' + (err.message || err) + '</div>';
             }
         }
     }
@@ -725,15 +725,15 @@
             const items = await res.json();
 
             if (!Array.isArray(items) || items.length === 0) {
-                resultsBox.innerHTML = '<div class="p-3 text-xs text-rose-700 font-semibold">Lokasi tidak ditemukan. Coba kata kunci lain.</div>';
+                resultsBox.innerHTML = '<div class="p-3 text-xs text-papaya-strong font-semibold">Lokasi tidak ditemukan. Coba kata kunci lain.</div>';
                 return;
             }
 
             resultsBox.innerHTML = items.map(item => {
                 const safeName = (item.name || item.display_name || '').replace(/"/g, '&quot;');
-                return '<button type="button" class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-500/10 transition-colors flex items-start gap-2.5" ' +
+                return '<button type="button" class="w-full text-left px-3.5 py-2.5 hover:bg-teal-soft transition-colors flex items-start gap-2.5" ' +
                     'data-lat="' + item.lat + '" data-lng="' + item.lon + '" data-name="' + safeName + '">' +
-                    '<i class="ph-fill ph-map-pin text-emerald-600 text-sm mt-0.5 shrink-0"></i>' +
+                    '<i class="ph-fill ph-map-pin text-teal text-sm mt-0.5 shrink-0"></i>' +
                     '<span class="text-xs text-ink font-semibold leading-snug line-clamp-2">' + item.display_name + '</span>' +
                     '</button>';
             }).join('');
@@ -747,7 +747,7 @@
                 });
             });
         } catch (e) {
-            resultsBox.innerHTML = '<div class="p-3 text-xs text-rose-700">Gagal menghubungi layanan pencarian peta.</div>';
+            resultsBox.innerHTML = '<div class="p-3 text-xs text-papaya-strong">Gagal menghubungi layanan pencarian peta.</div>';
         }
     }
 

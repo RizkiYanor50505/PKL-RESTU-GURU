@@ -5,57 +5,69 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- Top Quota Bento Strip (4 Double-Bezel Pods) -->
+    <!-- Top Quota Strip (4 Soft Sage Cards with #0F766E Inline SVG Icon Boxes) -->
     <section aria-label="Ringkasan Kuota Izin" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bezel-shell reveal-item">
-            <div class="bezel-core p-5">
-                <span class="text-xs font-bold text-muted">Sisa Cuti Tahunan</span>
-                <div class="mt-2 flex items-baseline gap-1.5">
-                    <span class="text-3xl font-extrabold font-mono text-ink tabular-nums">{{ $remainingAnnualLeave }}</span>
-                    <span class="text-xs font-semibold text-muted">/ {{ $annualQuota }} hari</span>
-                </div>
-                <div class="mt-2 text-[11px] font-semibold text-emerald-700">Aktif s/d 31 Des {{ now()->year }}</div>
+        <div class="sage-card p-5 flex flex-col justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-bold text-ink leading-snug">Sisa Cuti Tahunan</span>
+                <span class="stat-icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>
+                </span>
             </div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+                <span class="text-3xl font-extrabold font-mono text-teal tabular-nums">{{ $remainingAnnualLeave }}</span>
+                <span class="text-xs font-semibold text-muted">/ {{ $annualQuota }} hari</span>
+            </div>
+            <div class="text-[11px] font-bold text-teal">Aktif s/d 31 Des {{ now()->year }}</div>
         </div>
 
-        <div class="bezel-shell reveal-item">
-            <div class="bezel-core p-5">
-                <span class="text-xs font-bold text-muted">Menunggu Review</span>
-                <div class="mt-2 flex items-baseline gap-1.5">
-                    <span id="pendingCountValue" class="text-3xl font-extrabold font-mono text-ink tabular-nums">{{ $pendingCount }}</span>
-                    <span class="text-xs font-semibold text-muted">berkas</span>
-                </div>
-                <div class="mt-2 text-[11px] font-semibold text-amber-800">SLA Keputusan ≤ 4 Jam</div>
+        <div class="sage-card p-5 flex flex-col justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-bold text-ink leading-snug">Menunggu Review</span>
+                <span class="stat-icon-box !bg-orange" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h14M5 22h14M7 2v4.5a5 5 0 0 0 5 5 5 5 0 0 0 5-5V2M7 22v-4.5a5 5 0 0 1 5-5 5 5 0 0 1 5 5V22"/></svg>
+                </span>
             </div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+                <span id="pendingCountValue" class="text-3xl font-extrabold font-mono text-teal tabular-nums">{{ $pendingCount }}</span>
+                <span class="text-xs font-semibold text-muted">berkas</span>
+            </div>
+            <div class="text-[11px] font-bold text-orange-text">SLA Keputusan ≤ 4 Jam</div>
         </div>
 
-        <div class="bezel-shell reveal-item">
-            <div class="bezel-core p-5">
-                <span class="text-xs font-bold text-muted">Telah Disetujui</span>
-                <div class="mt-2 flex items-baseline gap-1.5">
-                    @php($lastApproved = $requests->firstWhere('status_izin', 'disetujui'))
-                <span class="text-3xl font-extrabold font-mono text-ink tabular-nums">{{ $approvedCount }}</span>
-                    <span class="text-xs font-semibold text-muted">permohonan</span>
-                </div>
-                <div class="mt-2 text-[11px] font-semibold text-emerald-700">{{ $lastApproved ? $lastApproved->tgl_mulai->translatedFormat('j M').' · '.$lastApproved->jenis : 'Belum ada' }}</div>
+        <div class="sage-card p-5 flex flex-col justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-bold text-ink leading-snug">Telah Disetujui</span>
+                <span class="stat-icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+                </span>
             </div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+                @php($lastApproved = $requests->firstWhere('status_izin', 'disetujui'))
+                <span class="text-3xl font-extrabold font-mono text-teal tabular-nums">{{ $approvedCount }}</span>
+                <span class="text-xs font-semibold text-muted">permohonan</span>
+            </div>
+            <div class="text-[11px] font-bold text-teal">{{ $lastApproved ? $lastApproved->tgl_mulai->translatedFormat('j M').' · '.$lastApproved->jenis : 'Belum ada' }}</div>
         </div>
 
-        <div class="bezel-shell reveal-item">
-            <div class="bezel-core p-5">
-                <span class="text-xs font-bold text-muted">Permohonan Ditolak</span>
-                <div class="mt-2 flex items-baseline gap-1.5">
-                    @php($lastRejected = $requests->firstWhere('status_izin', 'ditolak'))
-                <span class="text-3xl font-extrabold font-mono text-ink tabular-nums">{{ $rejectedCount }}</span>
-                    <span class="text-xs font-semibold text-muted">permohonan</span>
-                </div>
-                <div class="mt-2 text-[11px] font-semibold text-muted">{{ $lastRejected ? $lastRejected->tgl_mulai->translatedFormat('j M').' · '.$lastRejected->jenis : 'Belum ada' }}</div>
+        <div class="sage-card p-5 flex flex-col justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
+                <span class="text-xs font-bold text-ink leading-snug">Permohonan Ditolak</span>
+                <span class="stat-icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+                </span>
             </div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+                @php($lastRejected = $requests->firstWhere('status_izin', 'ditolak'))
+                <span class="text-3xl font-extrabold font-mono text-teal tabular-nums">{{ $rejectedCount }}</span>
+                <span class="text-xs font-semibold text-muted">permohonan</span>
+            </div>
+            <div class="text-[11px] font-bold text-teal">{{ $lastRejected ? $lastRejected->tgl_mulai->translatedFormat('j M').' · '.$lastRejected->jenis : 'Belum ada' }}</div>
         </div>
     </section>
 
     <!-- Mobile Tab Switcher (<1024px) -->
-    <div class="lg:hidden fluid-island-nav grid grid-cols-2 gap-1 p-1.5">
+    <div class="lg:hidden filter-pill-group grid grid-cols-2 gap-1">
         <button type="button" id="tabFormBtn" onclick="switchIzinTab('form')" class="island-link active justify-center">
             <span>Formulir Baru</span>
         </button>
@@ -64,190 +76,193 @@
         </button>
     </div>
 
-    <!-- Main 2-Column Bento Layout -->
+    <!-- Main 2-Column Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Left (7 cols): Double-Bezel Form Enclosure -->
-        <section id="sectionForm" class="lg:col-span-7 bezel-shell reveal-item">
-            <div class="bezel-core p-6 sm:p-8 space-y-6">
-                <div class="pb-4 border-b border-slate-900/[0.06]">
-                    <span class="eyebrow-tag">Administrasi Kehadiran</span>
-                    <h1 class="text-2xl font-extrabold text-ink tracking-tight mt-1.5">Formulir Pengajuan Izin & Cuti</h1>
-                    <p class="text-xs text-muted mt-1">
-                        Pilih kategori izin, rentang tanggal, serta unggah dokumen pendukung untuk diverifikasi oleh Manajer HRD.
-                    </p>
+        <!-- Left (7 cols): Unified Soft Sage Leave Request Form -->
+        <section id="sectionForm" class="lg:col-span-7 sage-card p-6 sm:p-8 space-y-6">
+            <div class="pb-5 border-b border-sage-border">
+                <span class="eyebrow-tag">Administrasi Kehadiran</span>
+                <h1 class="text-2xl font-extrabold text-teal tracking-tight mt-2">Formulir Pengajuan Izin &amp; Cuti</h1>
+                <p class="text-xs sm:text-[13px] text-muted mt-1 leading-relaxed">
+                    Pilih kategori izin, rentang tanggal, serta unggah dokumen pendukung untuk diverifikasi oleh Manajer HRD.
+                </p>
+            </div>
+
+            <form id="leaveForm" onsubmit="submitLeaveForm(event)" class="space-y-6">
+
+                <!-- Kategori Izin -->
+                <fieldset>
+                    <legend class="block text-xs font-bold text-ink mb-3">Kategori Permohonan</legend>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <label class="leave-type-card sage-subcard p-4 flex items-start justify-between gap-3 cursor-pointer ring-2 ring-teal bg-[#F8FBFA] transition-all duration-200" onclick="selectType(this, 'Sakit')">
+                            <input type="radio" name="jenis" value="Sakit" checked class="sr-only">
+                            <div>
+                                <span class="block text-sm font-bold text-ink">Izin Sakit</span>
+                                <span class="block text-xs text-muted mt-1">Wajib lampirkan surat dokter</span>
+                            </div>
+                            <span class="w-8 h-8 rounded-lg bg-teal text-white flex items-center justify-center shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9v6M9 12h6"/></svg>
+                            </span>
+                        </label>
+
+                        <label class="leave-type-card sage-subcard p-4 flex items-start justify-between gap-3 cursor-pointer hover:border-teal transition-all duration-200" onclick="selectType(this, 'Izin Khusus')">
+                            <input type="radio" name="jenis" value="Izin Khusus" class="sr-only">
+                            <div>
+                                <span class="block text-sm font-bold text-ink">Izin Khusus</span>
+                                <span class="block text-xs text-muted mt-1">Urusan keluarga / akademik</span>
+                            </div>
+                            <span class="w-8 h-8 rounded-lg bg-sage border border-sage-border text-teal flex items-center justify-center shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+                            </span>
+                        </label>
+
+                        <label class="leave-type-card sage-subcard p-4 flex items-start justify-between gap-3 cursor-pointer hover:border-teal transition-all duration-200" onclick="selectType(this, 'Cuti Tahunan')">
+                            <input type="radio" name="jenis" value="Cuti Tahunan" class="sr-only">
+                            <div>
+                                <span class="block text-sm font-bold text-ink">Cuti Tahunan</span>
+                                <span class="block text-xs text-muted mt-1">Memotong kuota (Sisa {{ $remainingAnnualLeave }} hari)</span>
+                            </div>
+                            <span class="w-8 h-8 rounded-lg bg-sage border border-sage-border text-teal flex items-center justify-center shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </span>
+                        </label>
+
+                        <label class="leave-type-card sage-subcard p-4 flex items-start justify-between gap-3 cursor-pointer hover:border-teal transition-all duration-200" onclick="selectType(this, 'Izin Terlambat')">
+                            <input type="radio" name="jenis" value="Izin Terlambat" class="sr-only">
+                            <div>
+                                <span class="block text-sm font-bold text-ink">Izin Terlambat</span>
+                                <span class="block text-xs text-muted mt-1">Kendala darurat perjalanan</span>
+                            </div>
+                            <span class="w-8 h-8 rounded-lg bg-sage border border-sage-border text-orange flex items-center justify-center shrink-0">
+                                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <!-- Periode Tanggal -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label for="leaveStartDate" class="block text-xs font-bold text-ink">Tanggal Mulai</label>
+                        <input type="date" id="leaveStartDate" name="tgl_mulai" required value="{{ now()->toDateString() }}" class="haptic-input font-mono tabular-nums">
+                    </div>
+                    <div class="space-y-2">
+                        <label for="leaveEndDate" class="block text-xs font-bold text-ink">Tanggal Selesai</label>
+                        <input type="date" id="leaveEndDate" name="tgl_selesai" required value="{{ now()->toDateString() }}" class="haptic-input font-mono tabular-nums">
+                    </div>
                 </div>
 
-                <form id="leaveForm" onsubmit="submitLeaveForm(event)" class="space-y-5">
+                <!-- Conditional Field: Jam Estimasi Tiba -->
+                <div id="fieldJamTiba" class="hidden sage-subcard p-4 space-y-2">
+                    <label for="leaveArrivalTime" class="block text-xs font-bold text-ink">Estimasi Jam Tiba di Kantor</label>
+                    <input type="time" id="leaveArrivalTime" name="jam_tiba" value="09:15" class="haptic-input font-mono max-w-xs tabular-nums">
+                </div>
 
-                    <!-- Kategori Izin -->
-                    <fieldset>
-                        <legend class="block text-xs font-bold uppercase tracking-wider text-muted mb-2.5">Kategori Permohonan</legend>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <label class="leave-type-card sub-tray p-4 flex items-start justify-between cursor-pointer ring-2 ring-obsidian bg-white transition-all duration-500 ease-spring" onclick="selectType(this, 'Sakit')">
-                                <input type="radio" name="jenis" value="Sakit" checked class="sr-only">
-                                <div>
-                                    <span class="block text-sm font-extrabold text-ink">Izin Sakit</span>
-                                    <span class="block text-xs text-muted mt-0.5">Wajib lampirkan surat dokter</span>
-                                </div>
-                                <i class="ph-fill ph-first-aid text-lg text-emerald-600"></i>
-                            </label>
+                <!-- Alasan -->
+                <div class="space-y-2">
+                    <label for="leaveReasonInput" class="block text-xs font-bold text-ink">Alasan &amp; Keterangan Lengkap</label>
+                    <textarea id="leaveReasonInput" name="alasan" rows="3" required
+                              placeholder="Jelaskan alasan pengajuan secara spesifik..."
+                              class="haptic-textarea"></textarea>
+                </div>
 
-                            <label class="leave-type-card sub-tray p-4 flex items-start justify-between cursor-pointer hover:bg-white transition-all duration-500 ease-spring" onclick="selectType(this, 'Izin Khusus')">
-                                <input type="radio" name="jenis" value="Izin Khusus" class="sr-only">
-                                <div>
-                                    <span class="block text-sm font-extrabold text-ink">Izin Khusus</span>
-                                    <span class="block text-xs text-muted mt-0.5">Urusan keluarga / akademik</span>
-                                </div>
-                                <i class="ph-light ph-user-focus text-lg text-muted"></i>
-                            </label>
-
-                            <label class="leave-type-card sub-tray p-4 flex items-start justify-between cursor-pointer hover:bg-white transition-all duration-500 ease-spring" onclick="selectType(this, 'Cuti Tahunan')">
-                                <input type="radio" name="jenis" value="Cuti Tahunan" class="sr-only">
-                                <div>
-                                    <span class="block text-sm font-extrabold text-ink">Cuti Tahunan</span>
-                                    <span class="block text-xs text-muted mt-0.5">Memotong kuota cuti (Sisa 8h)</span>
-                                </div>
-                                <i class="ph-light ph-airplane-tilt text-lg text-muted"></i>
-                            </label>
-
-                            <label class="leave-type-card sub-tray p-4 flex items-start justify-between cursor-pointer hover:bg-white transition-all duration-500 ease-spring" onclick="selectType(this, 'Izin Terlambat')">
-                                <input type="radio" name="jenis" value="Izin Terlambat" class="sr-only">
-                                <div>
-                                    <span class="block text-sm font-extrabold text-ink">Izin Terlambat</span>
-                                    <span class="block text-xs text-muted mt-0.5">Kendala darurat perjalanan</span>
-                                </div>
-                                <i class="ph-light ph-clock-Afternoon text-lg text-muted"></i>
-                            </label>
-                        </div>
-                    </fieldset>
-
-                    <!-- Periode Tanggal -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="space-y-1.5">
-                            <label for="leaveStartDate" class="block text-xs font-bold uppercase tracking-wider text-muted">Tanggal Mulai</label>
-                            <input type="date" id="leaveStartDate" name="tgl_mulai" required value="{{ now()->toDateString() }}" class="haptic-input font-mono">
-                        </div>
-                        <div class="space-y-1.5">
-                            <label for="leaveEndDate" class="block text-xs font-bold uppercase tracking-wider text-muted">Tanggal Selesai</label>
-                            <input type="date" id="leaveEndDate" name="tgl_selesai" required value="{{ now()->toDateString() }}" class="haptic-input font-mono">
-                        </div>
-                    </div>
-
-                    <!-- Conditional Field: Jam Estimasi Tiba -->
-                    <div id="fieldJamTiba" class="hidden sub-tray p-4 space-y-1.5">
-                        <label for="leaveArrivalTime" class="block text-xs font-bold uppercase tracking-wider text-muted">Estimasi Jam Tiba di Kantor</label>
-                        <input type="time" id="leaveArrivalTime" name="jam_tiba" value="09:15" class="haptic-input font-mono max-w-xs">
-                    </div>
-
-                    <!-- Alasan -->
-                    <div class="space-y-1.5">
-                        <label for="leaveReasonInput" class="block text-xs font-bold uppercase tracking-wider text-muted">Alasan & Keterangan Lengkap</label>
-                        <textarea id="leaveReasonInput" name="alasan" rows="3" required
-                                  placeholder="Jelaskan alasan pengajuan secara spesifik..."
-                                  class="haptic-textarea"></textarea>
-                    </div>
-
-                    <!-- Unggah Lampiran -->
-                    <div class="space-y-2">
-                        <label for="fotoBuktiInput" class="block text-xs font-bold uppercase tracking-wider text-muted">Lampiran Dokumen Bukti</label>
-                        <div class="sub-tray p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div class="flex items-center gap-3">
-                                <span class="w-10 h-10 rounded-2xl bg-obsidian text-emerald-400 flex items-center justify-center shrink-0">
-                                    <i class="ph-light ph-cloud-arrow-up text-xl"></i>
-                                </span>
-                                <div>
-                                    <div id="fileNameTxt" class="text-sm font-bold text-ink">Belum ada berkas dipilih</div>
-                                    <p id="fileConstraintHelp" class="text-xs text-muted">Format JPG, PNG, atau PDF · Maksimal 2 MB</p>
-                                </div>
-                            </div>
-                            <div class="shrink-0">
-                                <input type="file" id="fotoBuktiInput" name="foto_bukti" accept="image/*,.pdf" aria-describedby="fileConstraintHelp" class="sr-only" onchange="previewUpload(event)">
-                                <button type="button" onclick="triggerFileInput()" class="btn-island-secondary">
-                                    <span>Pilih Berkas</span>
-                                    <span class="icon-nest">
-                                        <i class="ph-light ph-paperclip text-sm"></i>
-                                    </span>
-                                </button>
+                <!-- Recessed Sage Upload Dropzone Card -->
+                <div class="space-y-2.5">
+                    <label for="fotoBuktiInput" class="block text-xs font-bold text-ink">Lampiran Dokumen Bukti</label>
+                    <div class="bg-sage-recessed border border-dashed border-teal/45 hover:border-teal rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors duration-200">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <span class="stat-icon-box !w-10 !h-10" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            </span>
+                            <div class="min-w-0">
+                                <div id="fileNameTxt" class="text-sm font-bold text-ink truncate">Belum ada berkas dipilih</div>
+                                <p id="fileConstraintHelp" class="text-xs text-muted mt-0.5">Format JPG, PNG, atau PDF · Maksimal 2 MB</p>
                             </div>
                         </div>
-
-                        <div id="uploadPreview" class="hidden sub-tray p-3.5 flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-3">
-                                <img id="previewImg" src="" alt="Pratinjau bukti" class="h-12 w-12 rounded-xl object-cover border border-slate-900/10">
-                                <div>
-                                    <div id="previewFileName" class="text-xs font-bold text-ink">surat_dokter.jpg</div>
-                                    <div class="text-[11px] font-semibold text-emerald-700">Siap dilampirkan</div>
-                                </div>
-                            </div>
-                            <button type="button" onclick="triggerFileInput()" class="text-xs font-bold text-accent hover:underline">
-                                Ganti
+                        <div class="shrink-0">
+                            <input type="file" id="fotoBuktiInput" name="foto_bukti" accept="image/*,.pdf" aria-describedby="fileConstraintHelp" class="sr-only" onchange="previewUpload(event)">
+                            <button type="button" onclick="triggerFileInput()" class="btn-cta-secondary !min-h-[40px] !py-2 !px-4 text-xs w-full sm:w-auto">
+                                <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                                <span>Pilih Berkas</span>
                             </button>
                         </div>
                     </div>
 
-                    <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
-                        <button type="submit" class="btn-island-primary w-full sm:w-auto">
-                            <span>Kirim Permohonan Izin</span>
-                            <span class="icon-nest">
-                                <i class="ph-light ph-paper-plane-tilt text-base"></i>
-                            </span>
+                    <div id="uploadPreview" class="hidden sage-subcard p-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img id="previewImg" src="" alt="Pratinjau bukti" class="h-12 w-12 rounded-xl object-cover border border-sage-recessedBorder shrink-0">
+                            <div class="min-w-0">
+                                <div id="previewFileName" class="text-xs font-bold text-ink truncate">surat_dokter.jpg</div>
+                                <div class="text-[11px] font-bold text-teal mt-0.5">Siap dilampirkan</div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="triggerFileInput()" class="text-xs font-bold text-teal hover:underline shrink-0">
+                            Ganti
                         </button>
                     </div>
-                </form>
-            </div>
+                </div>
+
+                <div class="pt-3 border-t border-sage-border flex flex-wrap items-center justify-end gap-3">
+                    <button type="submit" class="btn-cta-orange w-full sm:w-auto">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        <span>Kirim Permohonan Izin</span>
+                    </button>
+                </div>
+            </form>
         </section>
 
         <!-- Right (5 cols): Status History Rail -->
-        <aside id="sectionList" class="hidden lg:block lg:col-span-5 bezel-shell reveal-item">
-            <div class="bezel-core p-6 sm:p-7 space-y-5">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-900/[0.06]">
-                    <div>
-                        <span class="eyebrow-tag">Log Permohonan</span>
-                        <h2 class="text-lg font-extrabold text-ink tracking-tight mt-1">Riwayat Status Pengajuan</h2>
-                    </div>
-                    <span class="font-mono text-xs text-muted">{{ $requests->count() }} Berkas</span>
+        <aside id="sectionList" class="hidden lg:block lg:col-span-5 sage-card p-6 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between gap-2 pb-4 border-b border-sage-border">
+                <div>
+                    <span class="eyebrow-tag">Log Permohonan</span>
+                    <h2 class="text-lg font-extrabold text-teal tracking-tight mt-1.5">Riwayat Status Pengajuan</h2>
                 </div>
+                <span class="font-mono text-xs font-bold text-teal bg-sage-recessed border border-sage-recessedBorder px-3 py-1 rounded-full tabular-nums">{{ $requests->count() }} Berkas</span>
+            </div>
 
-                <div id="leaveHistoryItems" class="space-y-3.5">
-                    @forelse($requests as $item)
-                        @php($badge = match ($item->status_izin) {
-                            'disetujui' => ['badge-emerald', 'Disetujui', 'text-emerald-700'],
-                            'ditolak' => ['badge-rose', 'Ditolak', 'text-rose-700'],
-                            default => ['badge-amber', 'Menunggu HRD', 'text-muted'],
-                        })
-                        <article class="sub-tray p-4 space-y-2.5">
-                            <div class="flex items-start justify-between gap-2">
-                                <div>
-                                    <span class="text-sm font-extrabold text-ink">{{ $item->jenis }} ({{ $item->durationDays() }} Hari)</span>
-                                    <div class="font-mono text-xs text-muted mt-0.5">
-                                        {{ $item->tgl_mulai->translatedFormat('j M Y') }}@if($item->durationDays() > 1) – {{ $item->tgl_selesai->translatedFormat('j M Y') }}@endif
-                                    </div>
+            <div id="leaveHistoryItems" class="space-y-3.5">
+                @forelse($requests as $item)
+                    @php($badge = match ($item->status_izin) {
+                        'disetujui' => ['badge-teal-solid', 'Disetujui', 'text-teal'],
+                        'ditolak' => ['badge-orange-solid', 'Ditolak', 'text-orange-strong'],
+                        default => ['badge-orange-solid', 'Menunggu HRD', 'text-muted'],
+                    })
+                    <article class="sage-subcard p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-sm font-bold text-ink">{{ $item->jenis }} ({{ $item->durationDays() }} Hari)</span>
+                                <div class="font-mono text-xs text-muted mt-0.5 tabular-nums">
+                                    {{ $item->tgl_mulai->translatedFormat('j M Y') }}@if($item->durationDays() > 1) - {{ $item->tgl_selesai->translatedFormat('j M Y') }}@endif
                                 </div>
-                                <span class="badge-pill {{ $badge[0] }}">{{ $badge[1] }}</span>
                             </div>
-                            <p class="text-xs text-ink bg-white p-3 rounded-xl border border-slate-900/[0.05] leading-relaxed">"{{ $item->alasan }}"</p>
-                            @if($item->isPending())
-                                <div class="flex items-center justify-between text-[11px] text-muted font-mono">
-                                    @if($item->foto_bukti)
-                                        <a href="{{ route('karyawan.izin.bukti', $item) }}" target="_blank" rel="noopener" class="underline hover:text-ink">
-                                            {{ basename($item->foto_bukti) }}
-                                        </a>
-                                    @else
-                                        <span>Tanpa lampiran</span>
-                                    @endif
-                                    <span>{{ $item->created_at->timezone(config('attendance.timezone'))->format('j M · H:i') }} WIB</span>
-                                </div>
-                            @else
-                                <div class="text-xs font-semibold {{ $badge[2] }}">
-                                    {{ $badge[1] }} oleh {{ $item->approver?->name ?? 'HRD' }}@if($item->catatan_admin): {{ $item->catatan_admin }}@endif
-                                </div>
-                            @endif
-                        </article>
-                    @empty
-                        <div class="sub-tray p-4 text-xs text-muted">Belum ada pengajuan izin. Kirim permohonan pertama Anda melalui formulir.</div>
-                    @endforelse
-                </div>
+                            <span class="badge-pill {{ $badge[0] }}">{{ $badge[1] }}</span>
+                        </div>
+                        <p class="text-xs text-ink bg-sage p-3 rounded-xl border border-sage-border leading-relaxed">"{{ $item->alasan }}"</p>
+                        @if($item->isPending())
+                            <div class="flex items-center justify-between gap-3 text-[11px] text-muted font-mono pt-0.5 min-w-0">
+                                @if($item->foto_bukti)
+                                    <a href="{{ route('karyawan.izin.bukti', $item) }}" target="_blank" rel="noopener" title="{{ basename($item->foto_bukti) }}" class="min-w-0 flex-1 truncate underline text-teal hover:text-teal-deep font-semibold">
+                                        {{ basename($item->foto_bukti) }}
+                                    </a>
+                                @else
+                                    <span class="truncate">Tanpa lampiran</span>
+                                @endif
+                                <span class="tabular-nums shrink-0 whitespace-nowrap">{{ $item->created_at->timezone(config('attendance.timezone'))->format('j M · H:i') }} WIB</span>
+                            </div>
+                        @else
+                            <div class="text-xs font-semibold {{ $badge[2] }}">
+                                {{ $badge[1] }} oleh {{ $item->approver?->name ?? 'HRD' }}@if($item->catatan_admin): {{ $item->catatan_admin }}@endif
+                            </div>
+                        @endif
+                    </article>
+                @empty
+                    <div class="sage-subcard p-5 text-center space-y-1">
+                        <p class="text-sm font-bold text-ink">Belum ada pengajuan izin</p>
+                        <p class="text-xs text-muted">Kirim permohonan pertama Anda melalui formulir di samping.</p>
+                    </div>
+                @endforelse
             </div>
         </aside>
 
@@ -282,9 +297,13 @@
     function selectType(element, type) {
         selectedLeaveCategory = type;
         document.querySelectorAll('.leave-type-card').forEach(el => {
-            el.className = 'leave-type-card sub-tray p-4 flex items-start justify-between cursor-pointer hover:bg-white transition-all duration-500 ease-spring';
+            el.className = 'leave-type-card sage-subcard p-4 flex items-start justify-between gap-3 cursor-pointer hover:border-teal transition-all duration-200';
+            const iconWrap = el.querySelector('span:last-child');
+            if (iconWrap) iconWrap.className = 'w-8 h-8 rounded-lg bg-sage border border-sage-border text-teal flex items-center justify-center shrink-0';
         });
-        element.className = 'leave-type-card sub-tray p-4 flex items-start justify-between cursor-pointer ring-2 ring-obsidian bg-white transition-all duration-500 ease-spring';
+        element.className = 'leave-type-card sage-subcard p-4 flex items-start justify-between gap-3 cursor-pointer ring-2 ring-teal bg-[#F8FBFA] transition-all duration-200';
+        const activeIconWrap = element.querySelector('span:last-child');
+        if (activeIconWrap) activeIconWrap.className = 'w-8 h-8 rounded-lg bg-teal text-white flex items-center justify-center shrink-0';
 
         const jamTibaField = document.getElementById('fieldJamTiba');
         if (type === 'Izin Terlambat') {

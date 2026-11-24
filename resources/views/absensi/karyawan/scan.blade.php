@@ -15,7 +15,7 @@
         width: 100% !important;
         height: 100% !important;
         object-fit: cover !important;
-        border-radius: 1.5rem !important;
+        border-radius: 1.25rem !important;
     }
     #qrReader__scan_region {
         width: 100% !important;
@@ -28,14 +28,25 @@
         width: 100% !important;
         height: 100% !important;
         object-fit: cover !important;
-        border-radius: 1.5rem !important;
+        border-radius: 1.25rem !important;
     }
     #qr-shaded-region {
-        border-color: rgba(11, 15, 20, 0.6) !important;
+        border-color: rgba(15, 118, 110, 0.65) !important;
     }
     #qrReader__dashboard_section_csr,
     #qrReader__dashboard_section_swaplink {
         display: none !important;
+    }
+
+    @keyframes scanBeam {
+        0%, 100% { transform: translateY(0); opacity: 0.4; }
+        50% { transform: translateY(196px); opacity: 0.95; }
+    }
+    .scan-beam {
+        animation: scanBeam 2.6s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .scan-beam { animation: none; opacity: 0.6; }
     }
 </style>
 @endpush
@@ -43,270 +54,279 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- Main 2-Column Asymmetrical Bento: Left Optical Scanner + Right 8-Layer Security Ledger -->
+    <!-- Main 2-Column Layout: Left Optical Scanner + Right 8-Layer Security Ledger -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-        <!-- Left (6 cols): Obsidian Optical Viewfinder Enclosure -->
-        <section class="lg:col-span-6 bezel-shell-dark reveal-item">
-            <div class="bezel-core-dark p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <!-- Left (6 cols): Deep Teal Optical Viewfinder Card -->
+        <section class="lg:col-span-6 teal-panel p-6 sm:p-7 flex flex-col justify-between gap-6">
 
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <span class="eyebrow-tag-dark">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                            <span>OPTICAL SCANNER · 8-LAYER GUARD</span>
-                        </span>
-                        <h1 class="text-2xl font-extrabold text-white tracking-tight mt-2">Pemindai QR Lokasi</h1>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" id="switchCameraBtn" onclick="switchCamera()"
-                                class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold text-white transition-all duration-500 ease-spring"
-                                title="Beralih ke kamera lain">
-                            <i class="ph-light ph-camera-rotate text-base text-emerald-300"></i>
-                            <span id="switchCameraLabel">Ganti</span>
-                        </button>
-                        <button type="button" id="toggleFlashBtn"
-                                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold text-white transition-all duration-500 ease-spring">
-                            <i class="ph-light ph-flashlight text-base text-emerald-300"></i>
-                            <span id="flashLabelTxt">Flash: Mati</span>
-                        </button>
-                    </div>
+            <!-- Scanner Header -->
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <span class="eyebrow-tag-dark">
+                        <span class="w-1.5 h-1.5 rounded-full bg-orange" aria-hidden="true"></span>
+                        <span>Pemindai Optik · 8 Lapisan</span>
+                    </span>
+                    <h1 class="text-2xl font-extrabold text-[#F8FAFC] tracking-tight mt-2">Pemindai QR Lokasi</h1>
+                    <p class="text-xs text-[#CCFBF1] mt-1">Verifikasi otomatis token lokasi, GPS, dan jaringan kantor.</p>
                 </div>
-
-                <!-- Machined Camera Viewfinder Box -->
-                <div class="sub-tray-dark p-6 flex flex-col items-center justify-center space-y-4">
-                    <div class="relative w-full max-w-[270px] aspect-square rounded-[1.75rem] bg-obsidian/90 border border-white/15 flex flex-col items-center justify-center p-6 overflow-hidden">
-                        <!-- Live Camera Feed (html5-qrcode) -->
-                        <div id="qrReader" class="absolute inset-0 [&_video]:w-full [&_video]:h-full [&_video]:object-cover"></div>
-
-                        <!-- Corner Reticles -->
-                        <div class="absolute top-5 left-5 w-7 h-7 border-t-2 border-l-2 border-emerald-400 rounded-tl-lg z-10"></div>
-                        <div class="absolute top-5 right-5 w-7 h-7 border-t-2 border-r-2 border-emerald-400 rounded-tr-lg z-10"></div>
-                        <div class="absolute bottom-5 left-5 w-7 h-7 border-b-2 border-l-2 border-emerald-400 rounded-bl-lg z-10"></div>
-                        <div class="absolute bottom-5 right-5 w-7 h-7 border-b-2 border-r-2 border-emerald-400 rounded-br-lg z-10"></div>
-
-                        <!-- Idle State -->
-                        <div id="qrIdle" class="p-5 rounded-2xl bg-white/[0.04] border border-white/10 text-center space-y-2.5 relative z-10">
-                            <i class="ph-light ph-qr-code text-6xl text-emerald-400"></i>
-                            <div id="qrIdleText" class="font-mono text-xs font-semibold text-emerald-300 tracking-wide">Kamera belum aktif</div>
-                        </div>
-                    </div>
-
-                    <p class="text-xs text-slate-300 text-center max-w-sm leading-relaxed">
-                        Arahkan kamera ke lembar QR statis kantor. Server memvalidasi token lokasi, subnet IP Wi-Fi, dan radius Haversine secara serentak.
-                    </p>
-
-                    <!-- Hardware / Shutter & Multi-Camera Tip Alert -->
-                    <div id="cameraHelpNotice" class="w-full max-w-sm p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 text-xs text-slate-300 space-y-1.5 text-left">
-                        <div class="flex items-center gap-1.5 font-bold text-emerald-400">
-                            <i class="ph-light ph-info text-sm"></i>
-                            <span>Layar kamera hitam / gelap?</span>
-                        </div>
-                        <ul class="text-[11px] text-slate-300 space-y-1 list-disc list-inside leading-snug">
-                            <li>Buka <b>slider fisik webcam</b> di atas layar laptop (bila ada penutup lensa fisik).</li>
-                            <li>Klik tombol <b class="text-emerald-300">"Ganti Kamera"</b> di kanan atas untuk berpindah dari sensor IR/virtual ke webcam RGB laptop.</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="space-y-3">
-                    <button type="button" id="btnStartScan" class="btn-island-emerald w-full">
-                        <span id="btnStartScanLabel">Nyalakan Kamera &amp; Pindai QR</span>
-                        <span class="icon-nest">
-                            <i class="ph-light ph-camera text-base"></i>
-                        </span>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="switchCameraBtn" onclick="switchCamera()"
+                            class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-xs font-semibold text-[#F8FAFC] transition-colors duration-200"
+                            title="Beralih ke kamera lain">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 text-orange shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.3M3 12a9 9 0 0 1 15.5-6.3"/><polyline points="16 5 19 6 18 9"/><polyline points="8 19 5 18 6 15"/></svg>
+                        <span id="switchCameraLabel">Ganti</span>
                     </button>
+                    <button type="button" id="toggleFlashBtn"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-xs font-semibold text-[#F8FAFC] transition-colors duration-200">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 text-orange shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        <span id="flashLabelTxt">Flash: Mati</span>
+                    </button>
+                </div>
+            </div>
 
-                    <p id="gpsStatusTxt" class="text-xs text-slate-300 text-center font-mono tabular-nums">GPS: belum aktif</p>
+            <!-- Telemetry HUD Strip (GPS & Radius Status) -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="teal-subpanel px-3.5 py-2.5 flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-white/12 text-orange flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-medium text-[#CCFBF1] leading-none">Status Sinyal</div>
+                        <p id="gpsStatusTxt" class="text-xs font-mono font-bold text-[#F8FAFC] mt-1 truncate tabular-nums">GPS: belum aktif</p>
+                    </div>
+                </div>
+                <div class="teal-subpanel px-3.5 py-2.5 flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-white/12 text-orange flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/><path d="M9.5 12.5l1.75 1.75L15 10.5"/></svg>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-medium text-[#CCFBF1] leading-none">Batas Geofence</div>
+                        <p class="text-xs font-mono font-bold text-[#F8FAFC] mt-1 truncate tabular-nums">Radius ≤ {{ number_format(config('attendance.radius_meters'), 0, ',', '.') }} m</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Optical Viewfinder Frame -->
+            <div class="teal-subpanel p-5 sm:p-6 flex flex-col items-center justify-center space-y-4">
+                <div class="relative w-full max-w-[276px] aspect-square rounded-[1.5rem] bg-[#0B2E2B]/90 border border-white/20 flex flex-col items-center justify-center p-6 overflow-hidden">
+                    <!-- Live Camera Feed (html5-qrcode) -->
+                    <div id="qrReader" class="absolute inset-0 [&_video]:w-full [&_video]:h-full [&_video]:object-cover"></div>
+
+                    <!-- Orange Precision Corner Brackets -->
+                    <div class="absolute top-4 left-4 w-8 h-8 border-t-[2.5px] border-l-[2.5px] border-orange rounded-tl-xl z-10 pointer-events-none" aria-hidden="true"></div>
+                    <div class="absolute top-4 right-4 w-8 h-8 border-t-[2.5px] border-r-[2.5px] border-orange rounded-tr-xl z-10 pointer-events-none" aria-hidden="true"></div>
+                    <div class="absolute bottom-4 left-4 w-8 h-8 border-b-[2.5px] border-l-[2.5px] border-orange rounded-bl-xl z-10 pointer-events-none" aria-hidden="true"></div>
+                    <div class="absolute bottom-4 right-4 w-8 h-8 border-b-[2.5px] border-r-[2.5px] border-orange rounded-br-xl z-10 pointer-events-none" aria-hidden="true"></div>
+
+                    <!-- Active Scan Beam -->
+                    <div id="qrScanBeam" class="hidden scan-beam absolute left-6 right-6 top-6 h-[2px] bg-orange rounded-full z-10 pointer-events-none" aria-hidden="true"></div>
+
+                    <!-- Idle State -->
+                    <div id="qrIdle" class="px-5 py-6 rounded-2xl bg-teal/85 border border-white/20 text-center space-y-2.5 relative z-10">
+                        <span class="w-14 h-14 mx-auto rounded-2xl bg-white/12 border border-white/20 flex items-center justify-center text-white">
+                            <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM19 19h2v2h-2zM15 21h2M21 15v2"/></svg>
+                        </span>
+                        <div id="qrIdleText" class="font-mono text-xs font-semibold text-[#F8FAFC] tracking-wide">Kamera belum aktif</div>
+                        <div class="text-[11px] text-[#CCFBF1]">Tekan tombol oranye untuk mulai</div>
+                    </div>
                 </div>
 
+                <p class="text-xs text-[#CCFBF1] text-center max-w-sm leading-relaxed">
+                    Arahkan kamera ke lembar QR statis kantor. Server memvalidasi token lokasi, subnet IP Wi-Fi, dan radius Haversine secara serentak.
+                </p>
+
+                <!-- Camera Helper Notice -->
+                <div id="cameraHelpNotice" class="w-full max-w-sm p-3.5 rounded-xl bg-white/10 border border-white/18 text-xs text-[#CCFBF1] space-y-1.5 text-left">
+                    <div class="flex items-center gap-1.5 font-bold text-[#F8FAFC]">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 text-orange shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+                        <span>Layar kamera hitam / gelap?</span>
+                    </div>
+                    <ul class="text-[11px] text-[#CCFBF1] space-y-1 list-disc list-inside leading-snug">
+                        <li>Buka <b class="text-white">slider fisik webcam</b> di atas layar laptop (bila ada penutup lensa fisik).</li>
+                        <li>Klik tombol <b class="text-white">"Ganti Kamera"</b> di kanan atas untuk berpindah dari sensor IR/virtual ke webcam RGB laptop.</li>
+                    </ul>
+                </div>
             </div>
+
+            <!-- Primary Orange Action Button (#F97316 + white text) -->
+            <div class="pt-1">
+                <button type="button" id="btnStartScan" class="btn-cta-orange w-full">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    <span id="btnStartScanLabel">Nyalakan Kamera &amp; Pindai QR</span>
+                </button>
+            </div>
+
         </section>
 
-        <!-- Right (6 cols): 8-Layer Real-Time Diagnostics Matrix -->
-        <section class="lg:col-span-6 bezel-shell reveal-item">
-            <div class="bezel-core p-6 sm:p-8 flex flex-col justify-between gap-5">
+        <!-- Right (6 cols): Soft Sage 8-Layer Diagnostics Matrix -->
+        <section class="lg:col-span-6 sage-card p-6 sm:p-7 flex flex-col justify-between gap-6">
 
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-900/[0.06]">
+            <div class="space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-sage-border">
                     <div>
-                        <span class="eyebrow-tag">Telemetri Sensor Klien & Server</span>
-                        <h2 class="text-xl font-extrabold text-ink tracking-tight mt-1.5">
+                        <span class="eyebrow-tag">Telemetri Sensor Klien &amp; Server</span>
+                        <h2 class="text-xl font-extrabold text-teal tracking-tight mt-2">
                             8 Lapisan Verifikasi Keamanan
                         </h2>
                     </div>
-                    <span class="badge-pill badge-emerald">
-                        <i class="ph-fill ph-shield-check text-sm"></i>
+                    <span class="badge-pill badge-teal-solid">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
                         <span>Verifikasi Server Aktif</span>
                     </span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="sub-tray p-3.5 flex items-start justify-between gap-2">
-                        <div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="sage-subcard p-4 flex items-start justify-between gap-2.5">
+                        <div class="min-w-0">
                             <div class="text-xs font-bold text-ink">1. Token QR Statis</div>
-                            <div id="layerQrValue" class="font-mono text-xs text-muted mt-0.5">Belum dipindai</div>
+                            <div id="layerQrValue" class="font-mono text-xs text-muted mt-1 truncate">Belum dipindai</div>
                         </div>
-                        <span id="layerQrBadge" class="badge-pill badge-emerald">Menunggu</span>
+                        <span id="layerQrBadge" class="badge-pill badge-orange-solid shrink-0">Menunggu</span>
                     </div>
 
-                    <div class="sub-tray p-3.5 flex items-start justify-between gap-2">
-                        <div>
-                            <div class="text-xs font-bold text-ink">2. Sesi & Token CSRF</div>
-                            <div class="font-mono text-xs text-muted mt-0.5">PKL-2026-081</div>
+                    <div class="sage-subcard p-4 flex items-start justify-between gap-2.5">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-ink">2. Sesi &amp; Token CSRF</div>
+                            <div class="font-mono text-xs text-muted mt-1 tabular-nums">PKL-2026-081</div>
                         </div>
-                        <span class="badge-pill badge-emerald">Sah</span>
+                        <span class="badge-pill badge-teal-solid shrink-0">Sah</span>
                     </div>
 
-                    <div class="sub-tray p-3.5 flex items-start justify-between gap-2">
-                        <div>
+                    <div class="sage-subcard p-4 flex items-start justify-between gap-2.5">
+                        <div class="min-w-0">
                             <div class="text-xs font-bold text-ink">3. Device Binding</div>
-                            <div class="font-mono text-xs text-muted mt-0.5">dev-a54-98a3</div>
+                            <div class="font-mono text-xs text-muted mt-1">dev-a54-98a3</div>
                         </div>
-                        <span class="badge-pill badge-emerald">Terikat</span>
+                        <span class="badge-pill badge-teal-solid shrink-0">Terikat</span>
                     </div>
 
-                    <div class="sub-tray p-3.5 flex items-start justify-between gap-2">
-                        <div>
+                    <div class="sage-subcard p-4 flex items-start justify-between gap-2.5">
+                        <div class="min-w-0">
                             <div class="text-xs font-bold text-ink">4. IP Wi-Fi Kantor</div>
-                            <div class="font-mono text-xs text-muted mt-0.5 tabular-nums">103.14.88.19</div>
+                            <div class="font-mono text-xs text-muted mt-1 tabular-nums">103.14.88.19</div>
                         </div>
-                        <span class="badge-pill badge-emerald">Cocok</span>
+                        <span class="badge-pill badge-teal-solid shrink-0">Cocok</span>
                     </div>
 
-                    <div class="sub-tray p-3.5 flex items-start justify-between gap-2">
-                        <div>
+                    <div class="sage-subcard p-4 flex items-start justify-between gap-2.5">
+                        <div class="min-w-0">
                             <div class="text-xs font-bold text-ink">5. Akurasi Sensor GPS</div>
-                            <div id="layerGpsValue" class="font-mono text-xs text-muted mt-0.5 tabular-nums">Menunggu GPS</div>
+                            <div id="layerGpsValue" class="font-mono text-xs text-muted mt-1 tabular-nums truncate">Menunggu GPS</div>
                         </div>
-                        <span id="layerGpsBadge" class="badge-pill badge-emerald">Menunggu</span>
+                        <span id="layerGpsBadge" class="badge-pill badge-orange-solid shrink-0">Menunggu</span>
                     </div>
 
-                    <div class="sub-tray p-3.5 flex items-start justify-between gap-2">
-                        <div>
+                    <div class="sage-subcard p-4 flex items-start justify-between gap-2.5">
+                        <div class="min-w-0">
                             <div class="text-xs font-bold text-ink">6. Jarak Haversine</div>
-                            <div id="layerDistValue" class="font-mono text-xs text-muted mt-0.5 tabular-nums">Menunggu verifikasi</div>
+                            <div id="layerDistValue" class="font-mono text-xs text-muted mt-1 tabular-nums truncate">Menunggu verifikasi</div>
                         </div>
-                        <span id="layerDistBadge" class="badge-pill badge-emerald">Menunggu</span>
+                        <span id="layerDistBadge" class="badge-pill badge-orange-solid shrink-0">Menunggu</span>
                     </div>
 
-                    <div class="sub-tray p-3.5 flex items-start justify-between gap-2">
-                        <div>
+                    <div class="sage-subcard p-4 flex items-start justify-between gap-2.5">
+                        <div class="min-w-0">
                             <div class="text-xs font-bold text-ink">7. Duplikasi Sesi Shift</div>
-                            <div class="font-mono text-xs text-muted mt-0.5">Sesi Pulang</div>
+                            <div class="font-mono text-xs text-muted mt-1">Sesi Pulang</div>
                         </div>
-                        <span class="badge-pill badge-emerald">Tersedia</span>
+                        <span class="badge-pill badge-teal-solid shrink-0">Tersedia</span>
                     </div>
 
-                    <div class="sub-tray p-3.5 flex items-start justify-between gap-2">
-                        <div>
+                    <div class="sage-subcard p-4 flex items-start justify-between gap-2.5">
+                        <div class="min-w-0">
                             <div class="text-xs font-bold text-ink">8. Waktu Atomik Server</div>
-                            <div class="font-mono text-xs text-muted mt-0.5">NTP Asia/Jakarta</div>
+                            <div class="font-mono text-xs text-muted mt-1">NTP Asia/Jakarta</div>
                         </div>
-                        <span class="badge-pill badge-emerald">Sinkron</span>
+                        <span class="badge-pill badge-teal-solid shrink-0">Sinkron</span>
                     </div>
                 </div>
-
-                <div class="pt-2">
-                    <a href="{{ route('karyawan.dashboard') }}" class="btn-island-secondary w-full">
-                        <span>Kembali ke Ringkasan Beranda</span>
-                        <span class="icon-nest">
-                            <i class="ph-light ph-arrow-left text-sm"></i>
-                        </span>
-                    </a>
-                </div>
-
             </div>
+
+            <div class="pt-3 border-t border-sage-border">
+                <a href="{{ route('karyawan.dashboard') }}" class="btn-cta-secondary w-full">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    <span>Kembali ke Ringkasan Beranda</span>
+                </a>
+            </div>
+
         </section>
 
     </div>
 
-    <!-- Modal Sukses Absensi (Double-Bezel Dialog - Mobile Bottom Sheet Ergonomics) -->
-    <div id="modalSuccess" role="dialog" aria-modal="true" aria-labelledby="modalSuccessTitle" class="fixed inset-0 z-50 hidden bg-obsidian/60 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4">
-        <div class="bezel-shell w-full max-w-md max-h-[90dvh] overflow-y-auto" id="modalSuccessBox">
-            <div class="bezel-core p-6 sm:p-7 space-y-5">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <span class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
-                            <i class="ph-fill ph-check-circle text-2xl"></i>
-                        </span>
-                        <div>
-                            <span class="badge-pill badge-emerald">8 Lapisan Terverifikasi</span>
-                            <h2 id="modalSuccessTitle" class="text-xl font-extrabold text-ink tracking-tight mt-1">Presensi Tercatat</h2>
-                        </div>
-                    </div>
-                    <button type="button" onclick="closeScanModals()" class="w-8 h-8 rounded-full bg-slate-900/5 hover:bg-slate-900/10 flex items-center justify-center text-muted">
-                        <i class="ph-light ph-x text-base"></i>
-                    </button>
-                </div>
-
-                <dl class="sub-tray p-4 space-y-2.5 text-xs">
-                    <div class="flex justify-between py-1 border-b border-slate-900/[0.05]">
-                        <dt class="text-muted">Karyawan</dt>
-                        <dd class="font-bold text-ink">Ahmad Fauzi (PKL-2026-081)</dd>
-                    </div>
-                    <div class="flex justify-between py-1 border-b border-slate-900/[0.05]">
-                        <dt class="text-muted">Waktu Server</dt>
-                        <dd id="successTime" class="font-mono font-bold text-ink tabular-nums">-</dd>
-                    </div>
-                    <div class="flex justify-between py-1 border-b border-slate-900/[0.05]">
-                        <dt class="text-muted">Jarak Haversine</dt>
-                        <dd id="successDistance" class="font-mono font-semibold text-emerald-700 tabular-nums">-</dd>
-                    </div>
-                    <div class="flex justify-between py-1">
-                        <dt class="text-muted">IP & Device Hash</dt>
-                        <dd id="successIp" class="font-mono text-ink tabular-nums">-</dd>
-                    </div>
-                </dl>
-
-                <a href="{{ route('karyawan.dashboard') }}" class="btn-island-primary w-full">
-                    <span>Selesai & Kembali ke Beranda</span>
-                    <span class="icon-nest">
-                        <i class="ph-light ph-arrow-right text-sm"></i>
+    <!-- Modal Sukses Absensi -->
+    <div id="modalSuccess" role="dialog" aria-modal="true" aria-labelledby="modalSuccessTitle" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+        <div class="sage-card w-full max-w-md max-h-[90dvh] overflow-y-auto p-6 sm:p-7 space-y-5" id="modalSuccessBox">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="stat-icon-box !w-11 !h-11">
+                        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
                     </span>
-                </a>
+                    <div>
+                        <span class="badge-pill badge-teal-solid">8 Lapisan Terverifikasi</span>
+                        <h2 id="modalSuccessTitle" class="text-xl font-extrabold text-teal tracking-tight mt-1">Presensi Tercatat</h2>
+                    </div>
+                </div>
+                <button type="button" onclick="closeScanModals()" class="w-8 h-8 rounded-full bg-sage-recessed border border-sage-recessedBorder hover:bg-sage-soft flex items-center justify-center text-ink transition-colors duration-200" aria-label="Tutup">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
             </div>
+
+            <dl class="sage-subcard p-4 space-y-2.5 text-xs">
+                <div class="flex justify-between py-1.5 border-b border-sage-recessedBorder">
+                    <dt class="text-muted">Karyawan</dt>
+                    <dd class="font-bold text-ink">Ahmad Fauzi (PKL-2026-081)</dd>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-sage-recessedBorder">
+                    <dt class="text-muted">Waktu Server</dt>
+                    <dd id="successTime" class="font-mono font-bold text-teal tabular-nums">-</dd>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-sage-recessedBorder">
+                    <dt class="text-muted">Jarak Haversine</dt>
+                    <dd id="successDistance" class="font-mono font-bold text-teal tabular-nums">-</dd>
+                </div>
+                <div class="flex justify-between py-1.5">
+                    <dt class="text-muted">IP &amp; Device Hash</dt>
+                    <dd id="successIp" class="font-mono text-ink tabular-nums">-</dd>
+                </div>
+            </dl>
+
+            <a href="{{ route('karyawan.dashboard') }}" class="btn-cta-orange w-full">
+                <span>Selesai &amp; Kembali ke Beranda</span>
+            </a>
         </div>
     </div>
 
-    <!-- Modal Penolakan Absensi (Double-Bezel Dialog - Mobile Bottom Sheet Ergonomics) -->
-    <div id="modalReject" role="dialog" aria-modal="true" aria-labelledby="modalRejectTitle" class="fixed inset-0 z-50 hidden bg-obsidian/60 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-4">
-        <div class="bezel-shell w-full max-w-md max-h-[90dvh] overflow-y-auto" id="modalRejectBox">
-            <div class="bezel-core p-6 sm:p-7 space-y-5">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <span class="w-11 h-11 rounded-2xl bg-rose-500/15 text-rose-600 flex items-center justify-center">
-                            <i class="ph-fill ph-warning-octagon text-2xl"></i>
-                        </span>
-                        <div>
-                            <span id="rejectLayerBadge" class="badge-pill badge-rose">Ditolak Server</span>
-                            <h2 id="modalRejectTitle" class="text-xl font-extrabold text-ink tracking-tight mt-1">Presensi Ditolak</h2>
-                        </div>
+    <!-- Modal Penolakan Absensi -->
+    <div id="modalReject" role="dialog" aria-modal="true" aria-labelledby="modalRejectTitle" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
+        <div class="sage-card w-full max-w-md max-h-[90dvh] overflow-y-auto p-6 sm:p-7 space-y-5" id="modalRejectBox">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-orange text-white flex items-center justify-center shrink-0">
+                        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+                    </span>
+                    <div>
+                        <span id="rejectLayerBadge" class="badge-pill badge-orange-solid">Ditolak Server</span>
+                        <h2 id="modalRejectTitle" class="text-xl font-extrabold text-ink tracking-tight mt-1">Presensi Ditolak</h2>
                     </div>
-                    <button type="button" onclick="closeRejectModal()" class="w-8 h-8 rounded-full bg-slate-900/5 hover:bg-slate-900/10 flex items-center justify-center text-muted">
-                        <i class="ph-light ph-x text-base"></i>
-                    </button>
                 </div>
+                <button type="button" onclick="closeRejectModal()" class="w-8 h-8 rounded-full bg-sage-recessed border border-sage-recessedBorder hover:bg-sage-soft flex items-center justify-center text-ink transition-colors duration-200" aria-label="Tutup">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
 
-                <div class="sub-tray p-4 space-y-2 text-xs leading-relaxed text-ink">
-                    <p id="rejectDetail"></p>
-                    <p id="rejectHint" class="text-muted pt-2 border-t border-slate-900/[0.06]"></p>
-                </div>
+            <div class="sage-subcard p-4 space-y-2 text-xs leading-relaxed text-ink">
+                <p id="rejectDetail"></p>
+                <p id="rejectHint" class="text-muted pt-2 border-t border-sage-recessedBorder"></p>
+            </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <button type="button" onclick="closeRejectModal()" class="btn-island-primary w-full">
-                        <span>Coba Ulangi</span>
-                        <span class="icon-nest">
-                            <i class="ph-light ph-arrow-clockwise text-sm"></i>
-                        </span>
-                    </button>
-                    <a href="{{ route('karyawan.dashboard') }}" class="btn-island-secondary w-full">
-                        <span>Beranda</span>
-                        <span class="icon-nest">
-                            <i class="ph-light ph-house text-sm"></i>
-                        </span>
-                    </a>
-                </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="closeRejectModal()" class="btn-cta-orange w-full text-xs">
+                    <span>Coba Ulangi</span>
+                </button>
+                <a href="{{ route('karyawan.dashboard') }}" class="btn-cta-secondary w-full text-xs">
+                    <span>Beranda</span>
+                </a>
             </div>
         </div>
     </div>
@@ -346,7 +366,6 @@
                     const backIdx = availableCameras.findIndex(c => /back|rear|environment/i.test(c.label));
                     chosenIndex = backIdx !== -1 ? backIdx : 0;
                 } else {
-                    // Pada Laptop/PC: Hindari sensor IR (Windows Hello), kamera virtual (OBS/DroidCam), atau depth sensor
                     const rgbIdx = availableCameras.findIndex(c => {
                         const lbl = (c.label || '').toLowerCase();
                         const isIrOrVirtual = lbl.includes('ir') || lbl.includes('infrared') || lbl.includes('hello') || lbl.includes('virtual') || lbl.includes('depth');
@@ -401,7 +420,7 @@
         el('layer' + prefix + 'Value').textContent = text;
         const badge = el('layer' + prefix + 'Badge');
         badge.textContent = badgeText;
-        badge.className = 'badge-pill ' + (isOk ? 'badge-emerald' : 'badge-rose');
+        badge.className = 'badge-pill shrink-0 ' + (isOk ? 'badge-teal-solid' : 'badge-orange-solid');
     }
 
     function startGpsWatch() {
@@ -449,6 +468,7 @@
         isScanning = false;
         flashOn = false;
         if (el('flashLabelTxt')) el('flashLabelTxt').textContent = 'Flash: Mati';
+        if (el('qrScanBeam')) el('qrScanBeam').classList.add('hidden');
         if (!keepUiScanning) {
             el('qrIdle').classList.remove('hidden');
             el('btnStartScanLabel').textContent = 'Nyalakan Kamera & Pindai QR';
@@ -477,6 +497,7 @@
             );
             isScanning = true;
             el('qrIdle').classList.add('hidden');
+            if (el('qrScanBeam')) el('qrScanBeam').classList.remove('hidden');
             el('btnStartScanLabel').textContent = 'Matikan Kamera';
         } catch (error) {
             console.error('Kamera gagal dimulai:', error);
