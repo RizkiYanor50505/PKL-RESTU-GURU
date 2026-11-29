@@ -33,73 +33,77 @@
             . "Restu Guru Promosindo ({$filteredCount} lokasi): {$shareUrl}";
     @endphp
 
-    {{-- Header Katalog Publik --}}
-    <div class="rounded-3xl bg-obsidian p-6 text-white sm:p-8">
+    {{-- Header Katalog Publik Sesuai DESIGN.md --}}
+    <div class="sage-card p-6 sm:p-8">
         <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div class="max-w-2xl">
-                <div class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-400">
-                    <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                <span class="inline-flex items-center gap-2 rounded-full border border-sage-border bg-sage-recessed px-3 py-1 text-xs font-semibold text-teal">
+                    <span class="h-2 w-2 rounded-full bg-teal"></span>
                     <span>RESTU GURU PROMOSINDO &middot; DIVISI ADVERTISING</span>
-                </div>
-                <h1 class="mt-2.5 text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">
+                </span>
+                <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                     @if ($isClientShareMode && request('wilayah'))
                         Titik Reklame {{ request('wilayah') }} ({{ $activeStatus === 'semua' ? 'Semua Status' : $activeStatus }})
                     @else
                         Katalog Lokasi Titik Reklame Kalimantan Selatan
                     @endif
                 </h1>
-                <p class="mt-2 text-sm leading-relaxed text-white/75">
+                <p class="mt-2 text-sm leading-relaxed text-muted">
                     Daftar lokasi billboard &amp; baliho (Internal &amp; Mitra) lengkap dengan ukuran papan, foto lokasi, dan peta Google Maps.
                     @if ($activeStatus === 'Tersedia')
-                        Saat ini menampilkan seluruh titik yang <strong>tersedia siap tayang</strong> lintas wilayah.
+                        Saat ini menampilkan seluruh titik yang <strong class="text-teal">tersedia siap tayang</strong> lintas wilayah.
                     @endif
                 </p>
             </div>
 
             <div class="grid grid-cols-3 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
-                <div class="rounded-2xl bg-white/[0.07] px-3.5 py-2.5 sm:px-4 sm:py-3">
-                    <div class="text-[10px] font-medium uppercase tracking-wide text-white/60 sm:text-[11px]">Sesuai Filter</div>
-                    <div class="mt-0.5 font-mono text-xl font-bold tabular-nums sm:text-2xl">{{ $filteredCount }}</div>
+                <div class="sage-subcard px-3.5 py-2.5 sm:px-4 sm:py-3">
+                    <div class="text-[10px] font-semibold uppercase tracking-wide text-muted sm:text-[11px]">Sesuai Filter</div>
+                    <div class="mt-0.5 font-mono text-xl font-extrabold text-teal tabular-nums sm:text-2xl">{{ $filteredCount }}</div>
                 </div>
-                <div class="rounded-2xl bg-white/[0.07] px-3.5 py-2.5 sm:px-4 sm:py-3">
-                    <div class="text-[10px] font-medium uppercase tracking-wide text-emerald-300 sm:text-[11px]">Tersedia</div>
-                    <div class="mt-0.5 font-mono text-xl font-bold text-emerald-400 tabular-nums sm:text-2xl">{{ $globalStats['tersedia'] }}</div>
+                <div class="sage-subcard px-3.5 py-2.5 sm:px-4 sm:py-3">
+                    <div class="text-[10px] font-semibold uppercase tracking-wide text-teal sm:text-[11px]">Tersedia</div>
+                    <div class="mt-0.5 font-mono text-xl font-extrabold text-teal tabular-nums sm:text-2xl">{{ $globalStats['tersedia'] }}</div>
                 </div>
-                <div class="rounded-2xl bg-white/[0.07] px-3.5 py-2.5 sm:px-4 sm:py-3">
-                    <div class="text-[10px] font-medium uppercase tracking-wide text-white/60 sm:text-[11px]">Total Titik</div>
-                    <div class="mt-0.5 font-mono text-xl font-bold tabular-nums sm:text-2xl">{{ $globalStats['total'] }}</div>
+                <div class="sage-subcard px-3.5 py-2.5 sm:px-4 sm:py-3">
+                    <div class="text-[10px] font-semibold uppercase tracking-wide text-muted sm:text-[11px]">Total Titik</div>
+                    <div class="mt-0.5 font-mono text-xl font-extrabold text-ink tabular-nums sm:text-2xl">{{ $globalStats['total'] }}</div>
                 </div>
             </div>
         </div>
     </div>
 
     {{-- Filter & Pencarian Global + Tombol Share Konsumen --}}
-    <div class="mt-6 space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4">
+    <div class="sage-card mt-6 space-y-3 p-4 sm:p-5">
         <form method="GET" action="{{ route('penyewaanreklame.katalog') }}"
               class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             @if ($isClientShareMode)
                 <input type="hidden" name="mode" value="klien">
             @endif
             <div class="relative">
-                <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-teal">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+                    </svg>
+                </span>
                 <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari jalan, wilayah, ukuran..."
-                       class="w-full rounded-xl border border-slate-200 py-2 pl-9 pr-3 text-sm focus:border-slate-900 focus:outline-none">
+                       class="sipr-input w-full pl-10">
             </div>
 
-            <select name="wilayah" class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
+            <select name="wilayah" class="sipr-input">
                 <option value="">Semua Wilayah</option>
                 @foreach ($daftarWilayah as $wilayah)
                     <option value="{{ $wilayah }}" @selected(request('wilayah') === $wilayah)>{{ $wilayah }}</option>
                 @endforeach
             </select>
 
-            <select name="kategori_space" class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
+            <select name="kategori_space" class="sipr-input">
                 <option value="">Internal &amp; Mitra</option>
                 <option value="internal" @selected(request('kategori_space') === 'internal')>Space Internal RGP</option>
                 <option value="mitra" @selected(request('kategori_space') === 'mitra')>Space Mitra RGP</option>
             </select>
 
-            <select name="status_titik" class="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
+            <select name="status_titik" class="sipr-input">
                 <option value="Tersedia" @selected($activeStatus === 'Tersedia')>Tersedia (Available)</option>
                 <option value="semua" @selected($activeStatus === 'semua')>Semua Status</option>
                 <option value="Tersewa" @selected($activeStatus === 'Tersewa')>Tersewa</option>
@@ -107,37 +111,35 @@
             </select>
 
             <div class="flex gap-2">
-                <button type="submit"
-                        class="flex-1 rounded-xl bg-obsidian px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800">
+                <button type="submit" class="btn-cta flex-1 px-4 text-sm">
                     Cari Titik
                 </button>
-                <a href="{{ route('penyewaanreklame.katalog') }}"
-                   class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50">
+                <a href="{{ route('penyewaanreklame.katalog') }}" class="btn-secondary px-4 text-sm">
                     Reset
                 </a>
             </div>
         </form>
 
-        <div class="flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="text-xs text-slate-600">
-                Menampilkan <strong class="text-slate-900">{{ $filteredCount }} titik</strong>
+        <div class="flex flex-col gap-2 border-t border-sage-border pt-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="text-xs text-muted">
+                Menampilkan <strong class="text-ink tabular-nums">{{ $filteredCount }} titik</strong>
                 @if (request('wilayah'))
-                    di <strong class="text-slate-900">{{ request('wilayah') }}</strong>
+                    di <strong class="text-ink">{{ request('wilayah') }}</strong>
                 @else
                     lintas semua wilayah
                 @endif
-                &middot; Status: <strong class="text-emerald-700">{{ $activeStatus === 'semua' ? 'Semua' : $activeStatus }}</strong>
+                &middot; Status: <strong class="text-teal">{{ $activeStatus === 'semua' ? 'Semua' : $activeStatus }}</strong>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" id="sipr-copy-share-btn"
                         onclick="window.siprCopyShareLink()"
-                        class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-100">
-                    <i class="ph ph-link text-sm text-emerald-600"></i>
+                        class="btn-secondary gap-1.5 px-4 text-xs" style="min-height: 36px;">
+                    <i class="ph ph-link text-sm"></i>
                     <span id="sipr-copy-share-label">Salin Link Hasil Filter ({{ $filteredCount }} Titik)</span>
                 </button>
                 <a href="https://wa.me/?text={{ urlencode($waSummary) }}" target="_blank" rel="noopener"
-                   class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700">
+                   class="btn-teal gap-1.5 px-4 text-xs" style="min-height: 36px;">
                     <i class="ph ph-whatsapp-logo text-sm"></i>
                     Share ke WhatsApp
                 </a>
@@ -147,12 +149,12 @@
 
     {{-- Peta Sebaran Gabungan (jika ada koordinat di hasil filter) --}}
     @if ($mappedPoints->isNotEmpty())
-        <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200/90 bg-white">
-            <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3 text-xs">
-                <span class="font-bold uppercase tracking-wide text-slate-700">
+        <div class="sage-card mt-6 overflow-hidden">
+            <div class="flex items-center justify-between border-b border-sage-border px-4 py-3 text-xs">
+                <span class="font-bold uppercase tracking-wide text-ink">
                     Peta Sebaran Lokasi ({{ $mappedPoints->count() }} titik terpetakan)
                 </span>
-                <span class="text-slate-500">Klik pin untuk melihat detail &amp; arah lokasi</span>
+                <span class="text-muted">Klik pin untuk melihat detail &amp; arah lokasi</span>
             </div>
             <div id="sipr-katalog-map" class="h-72 w-full sm:h-80"></div>
         </div>
@@ -163,9 +165,9 @@
         @forelse ($titikReklames as $titik)
             @php
                 $badgeColor = match ($titik->status_titik) {
-                    'Tersedia' => 'bg-emerald-600 text-white',
-                    'Tersewa' => 'bg-obsidian text-white',
-                    default => 'bg-amber-500 text-white',
+                    'Tersedia' => 'bg-teal text-white',
+                    'Tersewa' => 'bg-orange text-white',
+                    default => 'bg-sage-recessed text-ink border border-sage-border',
                 };
                 $mapsUrl = $titik->google_maps_url
                     ?? ($titik->latitude && $titik->longitude
@@ -179,50 +181,52 @@
                 $tayangMulai = $rev?->tgl_tayang_mulai ?? $kontrak?->tgl_tayang_mulai ?? $kontrak?->tgl_mulai;
                 $tayangBerakhir = $rev?->tgl_tayang_berakhir ?? $kontrak?->tgl_tayang_berakhir ?? $kontrak?->tgl_berakhir;
             @endphp
-            <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white transition hover:border-slate-300">
-                <a href="{{ route('penyewaanreklame.katalog.show', $titik) }}" class="relative block aspect-video overflow-hidden bg-slate-100">
+            <article class="sage-card flex flex-col overflow-hidden transition hover:border-teal/40">
+                <a href="{{ route('penyewaanreklame.katalog.show', $titik) }}" class="relative block aspect-video overflow-hidden bg-sage-recessed">
                     @if ($fotoTampil)
                         <img src="{{ asset('storage/' . $fotoTampil) }}" alt="{{ $titik->kode_titik }}"
                              class="h-full w-full object-cover">
                     @else
-                        <div class="flex h-full w-full flex-col items-center justify-center text-slate-400">
-                            <i class="ph ph-image text-3xl"></i>
+                        <div class="flex h-full w-full flex-col items-center justify-center text-muted">
+                            <svg class="h-9 w-9 text-teal/55" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                                <rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 20"/>
+                            </svg>
                             <span class="mt-1 text-xs">Foto fisik belum diunggah</span>
                         </div>
                     @endif
-                    <span class="absolute right-3 top-3 rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $badgeColor }}">
+                    <span class="absolute right-3 top-3 rounded-full px-3 py-1 text-[11px] font-semibold {{ $badgeColor }}">
                         {{ $titik->status_titik }}
                     </span>
-                    <span class="absolute left-3 top-3 rounded-md bg-white/90 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-900">
+                    <span class="absolute left-3 top-3 rounded-full border border-sage-border bg-sage/95 px-2.5 py-0.5 font-mono text-[11px] font-bold text-ink tabular-nums">
                         {{ $titik->kode_titik }}
                     </span>
                 </a>
 
                 <div class="flex flex-1 flex-col p-5">
-                    <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    <div class="text-[11px] font-semibold uppercase tracking-wide text-teal">
                         {{ $titik->kategori_space === 'internal' ? 'Space Restu Guru' : 'Space Mitra RGP' }}
                     </div>
 
-                    <h2 class="mt-1 text-base font-bold text-slate-900">{{ $titik->wilayah }}</h2>
-                    <p class="mt-1 text-xs leading-relaxed text-slate-600">{{ $titik->alamat_lokasi }}</p>
+                    <h2 class="mt-1 text-base font-bold text-ink">{{ $titik->wilayah }}</h2>
+                    <p class="mt-1 text-xs leading-relaxed text-muted">{{ $titik->alamat_lokasi }}</p>
 
-                    <dl class="mt-4 grid grid-cols-2 gap-2.5 rounded-xl bg-canvas p-3 text-xs">
+                    <dl class="sage-subcard mt-4 grid grid-cols-2 gap-2.5 p-3 text-xs">
                         <div>
-                            <dt class="text-[11px] text-slate-500">Ukuran</dt>
-                            <dd class="mt-0.5 font-semibold text-slate-900">{{ $titik->ukuran }}</dd>
+                            <dt class="text-[11px] text-muted">Ukuran</dt>
+                            <dd class="mt-0.5 font-semibold text-ink tabular-nums">{{ $titik->ukuran }}</dd>
                         </div>
                         <div>
-                            <dt class="text-[11px] text-slate-500">Penerangan</dt>
-                            <dd class="mt-0.5 font-semibold text-slate-900">{{ $titik->spesifikasi_lampu ?? '-' }}</dd>
+                            <dt class="text-[11px] text-muted">Penerangan</dt>
+                            <dd class="mt-0.5 font-semibold text-ink">{{ $titik->spesifikasi_lampu ?? '-' }}</dd>
                         </div>
                     </dl>
 
                     @if (! $isClientShareMode && $titik->status_titik === 'Tersewa' && $kontrak)
-                        <div class="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
-                            <div class="font-semibold text-slate-900">
+                        <div class="sage-subcard mt-3 p-3 text-xs">
+                            <div class="font-semibold text-ink">
                                 Penyewa: {{ $kontrak->klien->nama_klien ?? '-' }}
                             </div>
-                            <div class="mt-0.5 font-mono text-[11px] text-slate-600">
+                            <div class="mt-0.5 font-mono text-[11px] text-teal tabular-nums">
                                 Tayang: {{ optional($tayangMulai)->format('d M Y') ?? '-' }}
                                 &ndash; {{ optional($tayangBerakhir)->format('d M Y') ?? '-' }}
                             </div>
@@ -231,14 +235,14 @@
 
                     <div class="mt-auto flex gap-2 pt-4">
                         <a href="{{ route('penyewaanreklame.katalog.show', $titik) }}"
-                           class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-obsidian px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800">
+                           class="btn-teal flex-1 gap-1.5 px-4 text-xs">
                             Detail &amp; Peta
                         </a>
                         @if ($mapsUrl)
                             <a href="{{ $mapsUrl }}" target="_blank" rel="noopener"
-                               class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                               class="btn-secondary gap-1.5 px-4 text-xs"
                                title="Buka Google Maps">
-                                <i class="ph ph-map-pin text-sm text-emerald-600"></i>
+                                <i class="ph ph-map-pin text-sm"></i>
                                 Maps
                             </a>
                         @endif
@@ -246,7 +250,7 @@
                 </div>
             </article>
         @empty
-            <div class="col-span-full rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+            <div class="sage-card col-span-full p-10 text-center text-sm text-muted">
                 Belum ada titik reklame yang sesuai filter ini.
             </div>
         @endforelse
@@ -291,16 +295,16 @@
 
                     const bounds = [];
                     points.forEach((pt) => {
-                        const pinColor = pt.status === 'Tersedia' ? '#059669' : '#0B0F14';
+                        const pinColor = pt.status === 'Tersedia' ? '#0F766E' : '#F97316';
                         const icon = L.divIcon({
                             className: 'custom-reklame-pin',
-                            html: `<div style="width:24px;height:24px;border-radius:9999px;background:${pinColor};border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.25);"></div>`,
+                            html: `<div style="width:24px;height:24px;border-radius:9999px;background:${pinColor};border:3px solid #F5F9F8;box-shadow:0 3px 8px rgba(15,46,43,0.28);"></div>`,
                             iconSize: [24, 24],
                             iconAnchor: [12, 12]
                         });
                         const marker = L.marker([pt.lat, pt.lng], { icon }).addTo(map);
                         marker.bindPopup(
-                            `<div style="font-size:12px;"><strong>${pt.kode}</strong> (${pt.status})<br>${pt.wilayah} &middot; ${pt.ukuran}<br><a href="${pt.url}" style="color:#059669;font-weight:600;">Lihat Detail &rarr;</a></div>`
+                            `<div style="font-size:12px;"><strong>${pt.kode}</strong> (${pt.status})<br>${pt.wilayah} &middot; ${pt.ukuran}<br><a href="${pt.url}" style="color:#0F766E;font-weight:600;">Lihat Detail &rarr;</a></div>`
                         );
                         bounds.push([pt.lat, pt.lng]);
                     });

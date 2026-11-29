@@ -1,22 +1,26 @@
 @if ($dueAlerts->isNotEmpty())
     <div id="sipr-due-toast"
-         class="fixed bottom-4 right-4 z-50 hidden w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-amber-300 bg-obsidian p-4 text-white shadow-2xl">
+         class="fixed bottom-24 right-4 z-50 hidden w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-teal-active/40 bg-ink p-4 text-white shadow-xl lg:bottom-4">
         <div class="flex items-start justify-between gap-3">
             <div class="flex items-center gap-2.5">
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300">
-                    <i class="ph-fill ph-bell-ringing text-base"></i>
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-orange text-white">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
                 </span>
                 <div>
-                    <div class="text-xs font-bold uppercase tracking-wide text-amber-300">
+                    <div class="text-xs font-bold uppercase tracking-wide text-[#FED7AA]">
                         Pengingat Jatuh Tempo ({{ $dueAlerts->count() }})
                     </div>
-                    <div class="text-[11px] text-white/70">Kontrak &le; 14 hari / lewat masa sewa</div>
+                    <div class="text-[11px] text-[#CCFBF1]">Kontrak &le; 14 hari / lewat masa sewa</div>
                 </div>
             </div>
             <button type="button" onclick="window.siprHideDueToast()"
-                    class="rounded-lg p-1 text-white/60 transition hover:bg-white/10 hover:text-white"
+                    class="rounded-full p-1 text-white/70 transition hover:bg-white/10 hover:text-white"
                     title="Tutup sementara">
-                <i class="ph ph-x text-base"></i>
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
             </button>
         </div>
 
@@ -26,26 +30,28 @@
                     $sisaAlert = (int) now()->startOfDay()->diffInDays($alertKontrak->tgl_berakhir, false);
                 @endphp
                 <a href="{{ route('penyewaanreklame.kontrak.show', $alertKontrak) }}"
-                   class="block rounded-xl border border-white/10 bg-white/[0.06] p-2.5 text-xs transition hover:bg-white/[0.12]">
+                   class="block rounded-xl border border-white/10 bg-teal/35 p-2.5 text-xs transition hover:bg-teal/55">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono font-bold text-white">{{ $alertKontrak->titikReklame->kode_titik ?? '-' }}</span>
-                        <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $sisaAlert <= 0 ? 'bg-rose-500/25 text-rose-200' : 'bg-amber-500/25 text-amber-200' }}">
+                        <span class="font-mono font-bold text-white tabular-nums">{{ $alertKontrak->titikReklame->kode_titik ?? '-' }}</span>
+                        <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums {{ $sisaAlert <= 0 ? 'bg-orange text-white' : 'bg-teal-active text-white' }}">
                             {{ $sisaAlert <= 0 ? 'Lewat ' . abs($sisaAlert) . ' hr' : 'Sisa ' . $sisaAlert . ' hr' }}
                         </span>
                     </div>
-                    <div class="mt-0.5 truncate text-white/80">{{ $alertKontrak->klien->nama_klien ?? '-' }}</div>
+                    <div class="mt-0.5 truncate text-[#EAF0EE]">{{ $alertKontrak->klien->nama_klien ?? '-' }}</div>
                 </a>
             @endforeach
         </div>
 
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
             <button type="button" onclick="window.siprPlayDueChime(true)"
-                    class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-bold text-slate-950 transition hover:bg-emerald-400">
-                <i class="ph-fill ph-speaker-high text-sm"></i>
+                    class="inline-flex items-center gap-1.5 rounded-full bg-orange px-3.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-orange-hover">
+                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/>
+                </svg>
                 Bunyikan Alarm
             </button>
             <button type="button" id="sipr-mute-btn" onclick="window.siprToggleMute()"
-                    class="rounded-lg border border-white/20 px-2.5 py-1.5 text-[11px] font-medium text-white/80 transition hover:bg-white/10">
+                    class="rounded-full border border-white/25 px-3 py-1.5 text-[11px] font-medium text-[#CCFBF1] transition hover:bg-white/10">
                 Suara: Aktif
             </button>
         </div>
