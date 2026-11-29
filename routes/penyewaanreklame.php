@@ -5,6 +5,7 @@ use App\Http\Controllers\PenyewaanReklame\KlienController;
 use App\Http\Controllers\PenyewaanReklame\KontrakSewaController;
 use App\Http\Controllers\PenyewaanReklame\LaporanController;
 use App\Http\Controllers\PenyewaanReklame\PembayaranController;
+use App\Http\Controllers\PenyewaanReklame\RevisualController;
 use App\Http\Controllers\PenyewaanReklame\TitikReklameController;
 use App\Http\Middleware\EnsureUserRole;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,7 @@ Route::resource('titik-reklame', TitikReklameController::class);
 Route::resource('klien', KlienController::class);
 
 Route::resource('kontrak', KontrakSewaController::class)->except(['edit', 'update']);
+Route::patch('kontrak/{kontrak}/dokumen', [KontrakSewaController::class, 'updateDokumen'])->name('kontrak.dokumen');
 Route::patch('kontrak/{kontrak}/acc', [KontrakSewaController::class, 'tandaiAcc'])->name('kontrak.acc');
 Route::patch('kontrak/{kontrak}/pasang', [KontrakSewaController::class, 'aktivasiPemasangan'])->name('kontrak.pasang');
 Route::patch('kontrak/{kontrak}/perpanjangan', [KontrakSewaController::class, 'updatePerpanjangan'])->name('kontrak.perpanjangan');
@@ -44,9 +46,14 @@ Route::patch('kontrak/{kontrak}/perlu-dicopot', [KontrakSewaController::class, '
 Route::patch('kontrak/{kontrak}/turunkan-materi', [KontrakSewaController::class, 'konfirmasiTurunMateri'])->name('kontrak.turunkan-materi');
 Route::patch('kontrak/{kontrak}/batal', [KontrakSewaController::class, 'batalkan'])->name('kontrak.batal');
 
+Route::post('kontrak/{kontrak}/revisual', [RevisualController::class, 'store'])->name('revisual.store');
+Route::delete('revisual/{revisual}', [RevisualController::class, 'destroy'])->name('revisual.destroy');
+
 Route::post('kontrak/{kontrak}/pembayaran', [PembayaranController::class, 'store'])->name('pembayaran.store');
 Route::delete('pembayaran/{pembayaran}', [PembayaranController::class, 'destroy'])->name('pembayaran.destroy');
 
 Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
 Route::get('/laporan/export-csv', [LaporanController::class, 'exportCsv'])->name('laporan.export-csv');
+Route::get('/laporan/export-excel', [LaporanController::class, 'exportExcel'])->name('laporan.export-excel');
+Route::get('/laporan/export-pdf', [LaporanController::class, 'exportPdf'])->name('laporan.export-pdf');
 Route::get('/laporan/cetak', [LaporanController::class, 'cetak'])->name('laporan.cetak');

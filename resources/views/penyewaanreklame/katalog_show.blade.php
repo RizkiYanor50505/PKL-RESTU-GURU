@@ -60,11 +60,13 @@
                         <span class="font-semibold">{{ $titikReklame->kontrakAktif->klien->nama_klien ?? '-' }}</span>
                     </div>
                     <div class="mt-1 text-slate-700">
-                        <span class="text-slate-500">Durasi berjalan:</span>
+                        <span class="text-slate-500">Masa Tayang:</span>
                         <span class="font-mono text-xs font-medium">
-                            {{ optional($titikReklame->kontrakAktif->tgl_mulai)->format('d M Y') }}
-                            &ndash; {{ optional($titikReklame->kontrakAktif->tgl_berakhir)->format('d M Y') }}
-                            ({{ $titikReklame->kontrakAktif->durasi_bulan }} bulan)
+                            {{ optional($titikReklame->kontrakAktif->revisualTerbaru?->tgl_tayang_mulai ?? $titikReklame->kontrakAktif->tgl_tayang_mulai ?? $titikReklame->kontrakAktif->tgl_mulai)->format('d M Y') }}
+                            &ndash; {{ optional($titikReklame->kontrakAktif->revisualTerbaru?->tgl_tayang_berakhir ?? $titikReklame->kontrakAktif->tgl_tayang_berakhir ?? $titikReklame->kontrakAktif->tgl_berakhir)->format('d M Y') }}
+                            @if ($titikReklame->kontrakAktif->durasi_bulan)
+                                ({{ $titikReklame->kontrakAktif->durasi_bulan }} bulan)
+                            @endif
                         </span>
                     </div>
                 </div>

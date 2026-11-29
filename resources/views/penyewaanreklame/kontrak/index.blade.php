@@ -87,7 +87,48 @@
         </div>
     </form>
 
-    <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white ">
+    {{-- Kartu Mobile (< md) --}}
+    <div class="mt-6 space-y-3 md:hidden">
+        @forelse ($kontraks as $kontrak)
+            @php
+                $badgeKontrak = match ($kontrak->status_kontrak) {
+                    'penawaran' => 'bg-slate-100 text-slate-700',
+                    'acc' => 'bg-sky-100 text-sky-700',
+                    'aktif' => 'bg-slate-900 text-white',
+                    'selesai' => 'bg-emerald-100 text-emerald-700',
+                    default => 'bg-rose-100 text-rose-700',
+                };
+            @endphp
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 text-xs">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <div class="font-mono font-bold text-slate-900">{{ $kontrak->no_kontrak ?? $kontrak->no_penawaran }}</div>
+                        <div class="mt-0.5 font-semibold text-slate-800">{{ $kontrak->klien->nama_klien ?? '-' }}</div>
+                    </div>
+                    <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase {{ $badgeKontrak }}">
+                        {{ $kontrak->status_kontrak }}
+                    </span>
+                </div>
+                <div class="mt-1.5 text-slate-600">
+                    {{ $kontrak->titikReklame->kode_titik ?? '-' }} &middot; {{ $kontrak->titikReklame->wilayah ?? '-' }}
+                </div>
+                <div class="mt-1 font-mono text-[11px] text-emerald-700">
+                    Tayang: {{ optional($kontrak->revisualTerbaru?->tgl_tayang_mulai ?? $kontrak->tgl_tayang_mulai ?? $kontrak->tgl_mulai)->format('d M Y') ?? '-' }}
+                    &ndash; {{ optional($kontrak->revisualTerbaru?->tgl_tayang_berakhir ?? $kontrak->tgl_tayang_berakhir ?? $kontrak->tgl_berakhir)->format('d M Y') ?? '-' }}
+                </div>
+                <a href="{{ route('penyewaanreklame.kontrak.show', $kontrak) }}"
+                   class="mt-3 block rounded-lg bg-obsidian py-2 text-center font-semibold text-white">
+                    Kelola Kontrak
+                </a>
+            </div>
+        @empty
+            <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
+                Belum ada data penawaran atau kontrak sewa.
+            </div>
+        @endforelse
+    </div>
+
+    <div class="mt-6 hidden overflow-hidden rounded-2xl border border-slate-200 bg-white md:block">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
                 <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
@@ -95,8 +136,8 @@
                         <th class="px-4 py-3.5">No. Surat / Kontrak</th>
                         <th class="px-4 py-3.5">Titik Reklame</th>
                         <th class="px-4 py-3.5">Klien</th>
-                        <th class="px-4 py-3.5">Masa Sewa</th>
-                        <th class="px-4 py-3.5">Nilai &amp; Terbayar</th>
+                        <th class="px-4 py-3.5">Kontrak &amp; Masa Tayang</th>
+                        <th class="px-4 py-3.5">Harga Deal &amp; Terbayar</th>
                         <th class="px-4 py-3.5">Status</th>
                         <th class="px-4 py-3.5 text-right">Aksi</th>
                     </tr>
@@ -136,8 +177,15 @@
                                 </span>
                             </td>
                             <td class="whitespace-nowrap px-4 py-3.5 align-top text-xs text-slate-700">
+                                @php
+                                    $tayangMulai = $kontrak->revisualTerbaru?->tgl_tayang_mulai ?? $kontrak->tgl_tayang_mulai ?? $kontrak->tgl_mulai;
+                                    $tayangBerakhir = $kontrak->revisualTerbaru?->tgl_tayang_berakhir ?? $kontrak->tgl_tayang_berakhir ?? $kontrak->tgl_berakhir;
+                                @endphp
                                 @if ($kontrak->tgl_mulai && $kontrak->tgl_berakhir)
-                                    <div>{{ $kontrak->tgl_mulai->format('d M Y') }} &ndash; {{ $kontrak->tgl_berakhir->format('d M Y') }}</div>
+                                    <div>Kontrak: {{ $kontrak->tgl_mulai->format('d M Y') }} &ndash; {{ $kontrak->tgl_berakhir->format('d M Y') }}</div>
+                                    <div class="mt-0.5 font-medium text-emerald-700">
+                                        Tayang: {{ optional($tayangMulai)->format('d M Y') ?? '-' }} &ndash; {{ optional($tayangBerakhir)->format('d M Y') ?? '-' }}
+                                    </div>
                                     @if ($kontrak->status_kontrak === 'aktif' && $sisaHari !== null)
                                         <div class="mt-0.5 font-semibold {{ $sisaHari <= 0 ? 'text-rose-600' : ($sisaHari <= 14 ? 'text-amber-600' : 'text-slate-500') }}">
                                             {{ $sisaHari <= 0 ? 'Lewat jatuh tempo' : "Sisa {$sisaHari} hari" }}
@@ -148,9 +196,17 @@
                                 @endif
                             </td>
                             <td class="whitespace-nowrap px-4 py-3.5 align-top text-xs">
+                                @php
+                                    $totalTagihanRow = (float) $kontrak->nilai_kontrak + (float) ($kontrak->revisuals_sum_biaya_revisual ?? 0);
+                                @endphp
                                 <div class="font-semibold text-slate-900">
-                                    Rp {{ number_format((float) $kontrak->nilai_kontrak, 0, ',', '.') }}
+                                    Rp {{ number_format($totalTagihanRow, 0, ',', '.') }}
                                 </div>
+                                @if ((float) $kontrak->harga_penawaran > 0 && (float) $kontrak->harga_penawaran !== (float) $kontrak->nilai_kontrak)
+                                    <div class="text-[11px] text-slate-400 line-through">
+                                        Penawaran: Rp {{ number_format((float) $kontrak->harga_penawaran, 0, ',', '.') }}
+                                    </div>
+                                @endif
                                 <div class="mt-0.5 text-slate-500">
                                     Terbayar: Rp {{ number_format((float) ($kontrak->pembayarans_sum_jumlah_bayar ?? 0), 0, ',', '.') }}
                                 </div>

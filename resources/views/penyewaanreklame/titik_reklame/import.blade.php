@@ -79,7 +79,7 @@
             <p class="mt-3 font-semibold text-slate-700">2. Format Template Standar Sistem</p>
             <ul class="mt-1 space-y-1 list-disc pl-4">
                 <li><strong>Wajib diisi:</strong> <code>kode_titik</code>, <code>wilayah</code>, <code>alamat_lokasi</code>.</li>
-                <li><strong>Opsional:</strong> <code>kategori_space</code>, <code>ukuran</code>, <code>spesifikasi_lampu</code>, <code>status_titik</code>, <code>latitude</code>, <code>longitude</code>, <code>google_maps_url</code>, <code>no_izin</code>, <code>tgl_izin_berakhir</code>, <code>tgl_pajak_berakhir</code>, <code>keterangan</code>.</li>
+                <li><strong>Opsional:</strong> <code>kategori_space</code>, <code>ukuran</code>, <code>spesifikasi_lampu</code>, <code>status_titik</code>, <code>latitude</code>, <code>longitude</code>, <code>google_maps_url</code>, <code>keterangan</code>.</li>
             </ul>
         </div>
     </div>

@@ -28,9 +28,6 @@ class TitikReklame extends Model
         'spesifikasi_lampu',
         'foto_papan',
         'status_titik',
-        'no_izin',
-        'tgl_izin_berakhir',
-        'tgl_pajak_berakhir',
         'keterangan',
     ];
 
@@ -42,8 +39,6 @@ class TitikReklame extends Model
         return [
             'latitude' => 'float',
             'longitude' => 'float',
-            'tgl_izin_berakhir' => 'date',
-            'tgl_pajak_berakhir' => 'date',
         ];
     }
 

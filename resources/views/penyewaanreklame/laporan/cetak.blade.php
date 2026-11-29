@@ -49,13 +49,17 @@
                 <th class="border border-slate-300 px-2 py-1.5">Wilayah &amp; Alamat Lokasi</th>
                 <th class="border border-slate-300 px-2 py-1.5">Ukuran &amp; Lampu</th>
                 <th class="border border-slate-300 px-2 py-1.5">Status</th>
-                <th class="border border-slate-300 px-2 py-1.5">Penyewa &amp; Masa Sewa</th>
+                <th class="border border-slate-300 px-2 py-1.5">Penyewa &amp; Masa Kontrak</th>
+                <th class="border border-slate-300 px-2 py-1.5">Masa Tayang</th>
                 <th class="border border-slate-300 px-2 py-1.5">Materi Iklan</th>
-                <th class="border border-slate-300 px-2 py-1.5">Izin / Pajak</th>
             </tr>
         </thead>
         <tbody>
             @foreach ($titikReklames as $idx => $titik)
+                @php
+                    $kontrak = $titik->kontrakAktif;
+                    $rev = $kontrak?->revisualTerbaru;
+                @endphp
                 <tr>
                     <td class="border border-slate-300 px-2 py-1.5 text-center">{{ $idx + 1 }}</td>
                     <td class="border border-slate-300 px-2 py-1.5 font-mono font-semibold">{{ $titik->kode_titik }}</td>
@@ -70,18 +74,23 @@
                     </td>
                     <td class="border border-slate-300 px-2 py-1.5 font-semibold">{{ $titik->status_titik }}</td>
                     <td class="border border-slate-300 px-2 py-1.5">
-                        @if ($titik->kontrakAktif)
-                            <div class="font-semibold">{{ $titik->kontrakAktif->klien->nama_klien ?? '-' }}</div>
-                            <div>{{ optional($titik->kontrakAktif->tgl_mulai)->format('d/m/Y') }} &ndash; {{ optional($titik->kontrakAktif->tgl_berakhir)->format('d/m/Y') }}</div>
+                        @if ($kontrak)
+                            <div class="font-semibold">{{ $kontrak->klien->nama_klien ?? '-' }}</div>
+                            <div>{{ optional($kontrak->tgl_mulai)->format('d/m/Y') }} &ndash; {{ optional($kontrak->tgl_berakhir)->format('d/m/Y') }}</div>
                         @else
                             -
                         @endif
                     </td>
-                    <td class="border border-slate-300 px-2 py-1.5">{{ $titik->kontrakAktif->materi_iklan ?? '-' }}</td>
                     <td class="border border-slate-300 px-2 py-1.5">
-                        <div>I: {{ optional($titik->tgl_izin_berakhir)->format('d/m/Y') ?? '-' }}</div>
-                        <div>P: {{ optional($titik->tgl_pajak_berakhir)->format('d/m/Y') ?? '-' }}</div>
+                        @if ($kontrak)
+                            {{ optional($rev?->tgl_tayang_mulai ?? $kontrak->tgl_tayang_mulai ?? $kontrak->tgl_mulai)->format('d/m/Y') ?? '-' }}
+                            &ndash;
+                            {{ optional($rev?->tgl_tayang_berakhir ?? $kontrak->tgl_tayang_berakhir ?? $kontrak->tgl_berakhir)->format('d/m/Y') ?? '-' }}
+                        @else
+                            -
+                        @endif
                     </td>
+                    <td class="border border-slate-300 px-2 py-1.5">{{ $rev?->materi_iklan ?? ($kontrak?->materi_iklan ?? '-') }}</td>
                 </tr>
             @endforeach
         </tbody>

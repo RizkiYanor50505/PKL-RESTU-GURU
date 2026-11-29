@@ -10,6 +10,111 @@
     @endphp
 
     <div class="space-y-6">
+        {{-- Pencarian Global Lintas Wilayah & Klien --}}
+        <form method="GET" action="{{ route('penyewaanreklame.dashboard') }}"
+              class="flex flex-col gap-2.5 rounded-2xl border border-slate-200/90 bg-white p-4 sm:flex-row sm:items-center">
+            <div class="relative flex-1">
+                <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-base text-slate-400"></i>
+                <input type="text" name="q" value="{{ $searchQuery }}"
+                       placeholder="Pencarian cepat lintas wilayah: ketik nama klien (mis. Ciputra), kode titik, jalan, atau materi..."
+                       class="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none">
+            </div>
+            <div class="flex gap-2">
+                <button type="submit"
+                        class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-obsidian px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-800 sm:flex-none">
+                    <i class="ph ph-magnifying-glass text-sm"></i>
+                    Cari Global
+                </button>
+                @if ($searchQuery !== '')
+                    <a href="{{ route('penyewaanreklame.dashboard') }}"
+                       class="inline-flex items-center justify-center rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
+                        Reset
+                    </a>
+                @endif
+            </div>
+        </form>
+
+        @if ($searchQuery !== '')
+            <section class="rounded-2xl border border-emerald-200 bg-white p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">
+                            Hasil Pencarian Global: &ldquo;{{ $searchQuery }}&rdquo;
+                        </h2>
+                        <p class="text-xs text-slate-500">
+                            Ditemukan {{ $searchResults->count() }} titik reklame di seluruh wilayah yang cocok dengan kata kunci.
+                        </p>
+                    </div>
+                    <span class="rounded-full bg-emerald-100 px-3 py-1 font-mono text-xs font-bold text-emerald-800">
+                        {{ $searchResults->count() }} titik
+                    </span>
+                </div>
+
+                @if ($searchResults->isNotEmpty())
+                    <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        @foreach ($searchResults as $item)
+                            @php
+                                $kontrak = $item->kontrakAktif ?? $item->kontrakSewas->first();
+                                $rev = $kontrak?->revisualTerbaru ?? $kontrak?->revisuals?->first();
+                                $tayangMulai = $rev?->tgl_tayang_mulai ?? $kontrak?->tgl_tayang_mulai ?? $kontrak?->tgl_mulai;
+                                $tayangBerakhir = $rev?->tgl_tayang_berakhir ?? $kontrak?->tgl_tayang_berakhir ?? $kontrak?->tgl_berakhir;
+                            @endphp
+                            <div class="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-xs">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-mono font-bold text-slate-900">{{ $item->kode_titik }}</span>
+                                        <span class="rounded-full px-2 py-0.5 text-[10px] font-bold {{ $item->status_titik === 'Tersedia' ? 'bg-emerald-100 text-emerald-700' : ($item->status_titik === 'Tersewa' ? 'bg-obsidian text-white' : 'bg-amber-100 text-amber-700') }}">
+                                            {{ $item->status_titik }}
+                                        </span>
+                                    </div>
+                                    <div class="mt-1 font-semibold text-slate-800">{{ $item->wilayah }}</div>
+                                    <div class="mt-0.5 line-clamp-2 text-slate-500">{{ $item->alamat_lokasi }}</div>
+
+                                    @if ($kontrak)
+                                        <div class="mt-2.5 rounded-lg border border-slate-200/80 bg-white p-2.5">
+                                            <div class="font-bold text-slate-900">
+                                                {{ $kontrak->klien->nama_klien ?? '-' }}
+                                                <span class="font-normal text-slate-500">({{ ucfirst($kontrak->status_kontrak) }})</span>
+                                            </div>
+                                            <div class="mt-0.5 text-slate-600">
+                                                Materi: {{ $rev?->materi_iklan ?? ($kontrak->materi_iklan ?? '-') }}
+                                            </div>
+                                            <div class="mt-0.5 font-mono text-[11px] text-emerald-700">
+                                                Tayang: {{ optional($tayangMulai)->format('d M Y') ?? '-' }}
+                                                &ndash; {{ optional($tayangBerakhir)->format('d M Y') ?? '-' }}
+                                            </div>
+                                            @if ($rev)
+                                                <div class="mt-0.5 text-[11px] font-semibold text-sky-700">
+                                                    Revisual #{{ $rev->urutan }} tercatat
+                                                </div>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <div class="mt-3 flex gap-2">
+                                    <a href="{{ route('penyewaanreklame.titik-reklame.show', $item) }}"
+                                       class="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-center font-semibold text-slate-700 hover:bg-slate-100">
+                                        Detail Titik
+                                    </a>
+                                    @if ($kontrak)
+                                        <a href="{{ route('penyewaanreklame.kontrak.show', $kontrak) }}"
+                                           class="flex-1 rounded-lg bg-obsidian px-2.5 py-1.5 text-center font-semibold text-white hover:bg-slate-800">
+                                            Kelola Kontrak
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="py-6 text-center text-xs text-slate-500">
+                        Tidak ditemukan titik reklame atau kontrak dengan kata kunci tersebut.
+                    </p>
+                @endif
+            </section>
+        @endif
+
         {{-- Row 1: Executive Header (7 cols) + 2x2 Metric Grid (5 cols) --}}
         <div class="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
             <section class="flex flex-col justify-between gap-6 rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-7 lg:col-span-7">
@@ -189,28 +294,33 @@
 
             <div class="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h2 class="text-xs font-bold uppercase tracking-wide text-slate-700">Izin &amp; Pajak (&le; 30 Hari)</h2>
-                    <span class="font-mono text-xs font-semibold text-slate-600">{{ $izinPajakSegeraHabis->count() }} titik</span>
+                    <h2 class="text-xs font-bold uppercase tracking-wide text-slate-700">Revisual &amp; Ganti Materi</h2>
+                    <span class="font-mono text-xs font-semibold text-emerald-700">{{ $revisualTerbaru->count() }} terbaru</span>
                 </div>
 
                 <div class="mt-3 flex-1 space-y-2.5">
-                    @forelse ($izinPajakSegeraHabis as $titik)
+                    @forelse ($revisualTerbaru as $rev)
                         <div class="flex items-start justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 text-xs">
-                            <div>
+                            <div class="min-w-0">
                                 <div class="font-mono font-bold text-slate-900">
-                                    {{ $titik->kode_titik }}
-                                    <span class="font-sans font-semibold text-slate-600">&middot; {{ $titik->wilayah }}</span>
+                                    {{ $rev->kontrakSewa->titikReklame->kode_titik ?? '-' }}
+                                    <span class="font-sans font-semibold text-slate-600">&middot; {{ $rev->kontrakSewa->klien->nama_klien ?? '-' }}</span>
                                 </div>
-                                <div class="mt-0.5 text-slate-600">Izin: {{ optional($titik->tgl_izin_berakhir)->format('d M Y') ?? '-' }}</div>
-                                <div class="text-slate-600">Pajak: {{ optional($titik->tgl_pajak_berakhir)->format('d M Y') ?? '-' }}</div>
+                                <div class="mt-0.5 truncate text-slate-700">Revisual #{{ $rev->urutan }}: {{ $rev->materi_iklan }}</div>
+                                <div class="mt-1 font-mono text-[11px] font-medium text-emerald-700">
+                                    Tayang {{ optional($rev->tgl_tayang_mulai)->format('d M Y') }}
+                                    &ndash; {{ optional($rev->tgl_tayang_berakhir)->format('d M Y') ?? 'Berjalan' }}
+                                </div>
                             </div>
-                            <a href="{{ route('penyewaanreklame.titik-reklame.edit', $titik) }}"
-                               class="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100">
-                                Perbarui
-                            </a>
+                            @if ($rev->kontrakSewa)
+                                <a href="{{ route('penyewaanreklame.kontrak.show', $rev->kontrakSewa) }}"
+                                   class="shrink-0 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100">
+                                    Detail
+                                </a>
+                            @endif
                         </div>
                     @empty
-                        <p class="py-6 text-xs text-slate-500">Seluruh izin dan pajak titik masih berlaku &gt; 30 hari.</p>
+                        <p class="py-6 text-xs text-slate-500">Belum ada riwayat revisual (ganti materi) yang dicatat.</p>
                     @endforelse
                 </div>
             </div>

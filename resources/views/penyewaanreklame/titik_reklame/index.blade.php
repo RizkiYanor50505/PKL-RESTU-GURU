@@ -93,8 +93,58 @@
         </div>
     </form>
 
-    {{-- Tabel Data Titik Reklame --}}
-    <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white ">
+    {{-- Kartu Mobile (< md) --}}
+    <div class="mt-6 space-y-3 md:hidden">
+        @forelse ($titikReklames as $titik)
+            @php
+                $statusBadge = match ($titik->status_titik) {
+                    'Tersedia' => 'bg-emerald-100 text-emerald-700',
+                    'Tersewa' => 'bg-slate-900 text-white',
+                    default => 'bg-amber-100 text-amber-700',
+                };
+                $kontrakAktif = $titik->kontrakAktif;
+                $revTerbaru = $kontrakAktif?->revisualTerbaru;
+            @endphp
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 text-xs">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <a href="{{ route('penyewaanreklame.titik-reklame.show', $titik) }}" class="font-mono text-sm font-bold text-slate-900">
+                            {{ $titik->kode_titik }}
+                        </a>
+                        <div class="mt-0.5 font-semibold text-slate-800">{{ $titik->wilayah }}</div>
+                    </div>
+                    <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold {{ $statusBadge }}">
+                        {{ $titik->status_titik }}
+                    </span>
+                </div>
+                <p class="mt-1.5 text-slate-600">{{ $titik->alamat_lokasi }}</p>
+                <div class="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-500">
+                    <span>{{ $titik->ukuran }}</span>
+                    <span>&middot;</span>
+                    <span>{{ $titik->spesifikasi_lampu ?? '-' }}</span>
+                </div>
+                @if ($kontrakAktif)
+                    <div class="mt-2 rounded-lg bg-slate-50 p-2 text-[11px]">
+                        <span class="font-semibold text-slate-900">{{ $kontrakAktif->klien->nama_klien ?? '-' }}</span>
+                        <span class="text-slate-500">&middot; {{ $revTerbaru?->materi_iklan ?? ($kontrakAktif->materi_iklan ?? '-') }}</span>
+                    </div>
+                @endif
+                <div class="mt-3 flex gap-2 border-t border-slate-100 pt-3">
+                    <a href="{{ route('penyewaanreklame.titik-reklame.show', $titik) }}"
+                       class="flex-1 rounded-lg border border-slate-200 py-2 text-center font-semibold text-slate-700">Detail</a>
+                    <a href="{{ route('penyewaanreklame.titik-reklame.edit', $titik) }}"
+                       class="flex-1 rounded-lg bg-obsidian py-2 text-center font-semibold text-white">Edit</a>
+                </div>
+            </div>
+        @empty
+            <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
+                Belum ada data titik reklame yang sesuai filter.
+            </div>
+        @endforelse
+    </div>
+
+    {{-- Tabel Desktop (>= md) --}}
+    <div class="mt-6 hidden overflow-hidden rounded-2xl border border-slate-200 bg-white md:block">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
                 <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
@@ -103,7 +153,7 @@
                         <th class="px-4 py-3.5">Wilayah &amp; Lokasi</th>
                         <th class="px-4 py-3.5">Spesifikasi</th>
                         <th class="px-4 py-3.5">Status &amp; Penyewa Aktif</th>
-                        <th class="px-4 py-3.5">Izin / Pajak</th>
+                        <th class="px-4 py-3.5">Masa Tayang &amp; Revisual</th>
                         <th class="px-4 py-3.5 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -119,8 +169,10 @@
                                 ?? ($titik->latitude && $titik->longitude
                                     ? "https://maps.google.com/?q={$titik->latitude},{$titik->longitude}"
                                     : null);
-                            $izinDekat = $titik->tgl_izin_berakhir && $titik->tgl_izin_berakhir->lte(now()->addDays(30));
-                            $pajakDekat = $titik->tgl_pajak_berakhir && $titik->tgl_pajak_berakhir->lte(now()->addDays(30));
+                            $kontrakAktif = $titik->kontrakAktif;
+                            $revTerbaru = $kontrakAktif?->revisualTerbaru;
+                            $tayangMulai = $revTerbaru?->tgl_tayang_mulai ?? $kontrakAktif?->tgl_tayang_mulai ?? $kontrakAktif?->tgl_mulai;
+                            $tayangBerakhir = $revTerbaru?->tgl_tayang_berakhir ?? $kontrakAktif?->tgl_tayang_berakhir ?? $kontrakAktif?->tgl_berakhir;
                         @endphp
                         <tr class="transition hover:bg-slate-50/80">
                             <td class="whitespace-nowrap px-4 py-3.5 align-top">
@@ -173,12 +225,22 @@
                                 @endif
                             </td>
                             <td class="whitespace-nowrap px-4 py-3.5 align-top text-xs">
-                                <div class="{{ $izinDekat ? 'font-semibold text-rose-600' : 'text-slate-600' }}">
-                                    Izin: {{ optional($titik->tgl_izin_berakhir)->format('d M Y') ?? '-' }}
-                                </div>
-                                <div class="mt-0.5 {{ $pajakDekat ? 'font-semibold text-rose-600' : 'text-slate-600' }}">
-                                    Pajak: {{ optional($titik->tgl_pajak_berakhir)->format('d M Y') ?? '-' }}
-                                </div>
+                                @if ($kontrakAktif)
+                                    <div class="font-semibold text-slate-800">
+                                        {{ $revTerbaru?->materi_iklan ?? ($kontrakAktif->materi_iklan ?? '-') }}
+                                    </div>
+                                    <div class="mt-0.5 font-mono text-[11px] text-slate-600">
+                                        Tayang: {{ optional($tayangMulai)->format('d M Y') ?? '-' }}
+                                        &ndash; {{ optional($tayangBerakhir)->format('d M Y') ?? '-' }}
+                                    </div>
+                                    @if ($revTerbaru)
+                                        <span class="mt-1 inline-flex rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
+                                            Revisual #{{ $revTerbaru->urutan }}
+                                        </span>
+                                    @endif
+                                @else
+                                    <span class="text-slate-400">-</span>
+                                @endif
                             </td>
                             <td class="whitespace-nowrap px-4 py-3.5 text-right align-top">
                                 <div class="inline-flex items-center gap-1.5">

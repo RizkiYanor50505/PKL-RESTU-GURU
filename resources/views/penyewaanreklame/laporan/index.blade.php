@@ -12,20 +12,25 @@
             </div>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Laporan Operasional &amp; Sewa Reklame</h1>
             <p class="mt-1 text-sm text-slate-500">
-                Rekapitulasi sebaran titik reklame, masa sewa berjalan, izin daerah, dan realisasi pembayaran.
+                Rekapitulasi sebaran titik reklame, masa kontrak, masa penayangan &amp; revisual, serta realisasi pembayaran.
             </p>
         </div>
 
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('penyewaanreklame.laporan.export-csv', request()->query()) }}"
-               class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100">
-                <i class="ph ph-file-csv text-base"></i>
-                Ekspor CSV (Excel)
+            <a href="{{ route('penyewaanreklame.laporan.export-pdf', request()->query()) }}"
+               class="inline-flex items-center gap-1.5 rounded-lg bg-obsidian px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800">
+                <i class="ph ph-file-pdf text-base text-rose-400"></i>
+                Unduh PDF
+            </a>
+            <a href="{{ route('penyewaanreklame.laporan.export-excel', request()->query()) }}"
+               class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100">
+                <i class="ph ph-file-xls text-base"></i>
+                Ekspor Excel (.xlsx)
             </a>
             <a href="{{ route('penyewaanreklame.laporan.cetak', request()->query()) }}" target="_blank" rel="noopener"
-               class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-700">
+               class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
                 <i class="ph ph-printer text-base"></i>
-                Cetak / PDF
+                Pratinjau Cetak
             </a>
         </div>
     </div>
@@ -104,12 +109,16 @@
                         <th class="px-4 py-3">Wilayah &amp; Lokasi</th>
                         <th class="px-4 py-3">Ukuran &amp; Lampu</th>
                         <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3">Penyewa &amp; Periode</th>
-                        <th class="px-4 py-3">Izin / Pajak</th>
+                        <th class="px-4 py-3">Penyewa &amp; Kontrak</th>
+                        <th class="px-4 py-3">Masa Tayang &amp; Revisual</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($titikReklames as $titik)
+                        @php
+                            $kontrak = $titik->kontrakAktif;
+                            $rev = $kontrak?->revisualTerbaru;
+                        @endphp
                         <tr>
                             <td class="whitespace-nowrap px-4 py-3 align-top">
                                 <div class="font-mono font-bold text-slate-900">{{ $titik->kode_titik }}</div>
@@ -125,18 +134,26 @@
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 align-top font-semibold">{{ $titik->status_titik }}</td>
                             <td class="px-4 py-3 align-top">
-                                @if ($titik->kontrakAktif)
-                                    <div class="font-semibold text-slate-900">{{ $titik->kontrakAktif->klien->nama_klien ?? '-' }}</div>
+                                @if ($kontrak)
+                                    <div class="font-semibold text-slate-900">{{ $kontrak->klien->nama_klien ?? '-' }}</div>
                                     <div class="text-slate-500">
-                                        {{ optional($titik->kontrakAktif->tgl_mulai)->format('d/m/Y') }} - {{ optional($titik->kontrakAktif->tgl_berakhir)->format('d/m/Y') }}
+                                        {{ optional($kontrak->tgl_mulai)->format('d/m/Y') }} - {{ optional($kontrak->tgl_berakhir)->format('d/m/Y') }}
                                     </div>
                                 @else
                                     <span class="text-slate-400">-</span>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap px-4 py-3 align-top text-slate-600">
-                                <div>Izin: {{ optional($titik->tgl_izin_berakhir)->format('d/m/Y') ?? '-' }}</div>
-                                <div>Pajak: {{ optional($titik->tgl_pajak_berakhir)->format('d/m/Y') ?? '-' }}</div>
+                                @if ($kontrak)
+                                    <div class="font-medium text-emerald-700">
+                                        {{ optional($rev?->tgl_tayang_mulai ?? $kontrak->tgl_tayang_mulai ?? $kontrak->tgl_mulai)->format('d/m/Y') ?? '-' }}
+                                        &ndash;
+                                        {{ optional($rev?->tgl_tayang_berakhir ?? $kontrak->tgl_tayang_berakhir ?? $kontrak->tgl_berakhir)->format('d/m/Y') ?? '-' }}
+                                    </div>
+                                    <div class="text-slate-500">{{ $rev?->materi_iklan ?? ($kontrak->materi_iklan ?? '-') }}</div>
+                                @else
+                                    <span class="text-slate-400">-</span>
+                                @endif
                             </td>
                         </tr>
                     @empty

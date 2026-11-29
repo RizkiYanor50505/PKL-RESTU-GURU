@@ -48,12 +48,12 @@
         @include('penyewaanreklame.partials.leaflet_map', ['titik' => $titikReklame])
     </div>
 
-    {{-- Informasi Detail Spesifikasi & Izin --}}
+    {{-- Informasi Detail Spesifikasi & Riwayat Kontrak --}}
     <div class="mt-6 grid gap-5 lg:grid-cols-2">
         <div class="rounded-2xl border border-slate-200 bg-white p-6 ">
             <h2 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-700">
                 <i class="ph ph-sliders-horizontal text-base text-emerald-600"></i>
-                Spesifikasi &amp; Perizinan
+                Spesifikasi Titik &amp; Keterangan
             </h2>
             <dl class="mt-4 space-y-3 text-sm">
                 <div class="flex justify-between gap-4 border-b border-slate-100 pb-2.5">
@@ -72,17 +72,9 @@
                     <dt class="text-slate-500">Penerangan</dt>
                     <dd class="font-medium text-slate-900">{{ $titikReklame->spesifikasi_lampu ?? '-' }}</dd>
                 </div>
-                <div class="flex justify-between gap-4 border-b border-slate-100 pb-2.5">
-                    <dt class="text-slate-500">No. Izin Daerah</dt>
-                    <dd class="font-mono text-xs font-semibold text-slate-900">{{ $titikReklame->no_izin ?? '-' }}</dd>
-                </div>
-                <div class="flex justify-between gap-4 border-b border-slate-100 pb-2.5">
-                    <dt class="text-slate-500">Masa Berlaku Izin</dt>
-                    <dd class="font-medium text-slate-900">{{ optional($titikReklame->tgl_izin_berakhir)->format('d M Y') ?? '-' }}</dd>
-                </div>
-                <div class="flex justify-between gap-4">
-                    <dt class="text-slate-500">Masa Berlaku Pajak</dt>
-                    <dd class="font-medium text-slate-900">{{ optional($titikReklame->tgl_pajak_berakhir)->format('d M Y') ?? '-' }}</dd>
+                <div class="pt-1">
+                    <dt class="text-slate-500">Keterangan Tambahan</dt>
+                    <dd class="mt-1 text-xs leading-relaxed text-slate-700">{{ $titikReklame->keterangan ?? '-' }}</dd>
                 </div>
             </dl>
         </div>
@@ -90,12 +82,17 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-6 ">
             <h2 class="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-700">
                 <i class="ph ph-clock-counter-clockwise text-base text-emerald-600"></i>
-                Riwayat &amp; Status Kontrak Sewa
+                Riwayat Kontrak, Masa Tayang &amp; Revisual
             </h2>
             @forelse ($titikReklame->kontrakSewas as $kontrak)
+                @php
+                    $revTerbaru = $kontrak->revisuals->first();
+                    $tayangMulai = $revTerbaru?->tgl_tayang_mulai ?? $kontrak->tgl_tayang_mulai ?? $kontrak->tgl_mulai;
+                    $tayangBerakhir = $revTerbaru?->tgl_tayang_berakhir ?? $kontrak->tgl_tayang_berakhir ?? $kontrak->tgl_berakhir;
+                @endphp
                 <a href="{{ route('penyewaanreklame.kontrak.show', $kontrak) }}"
-                   class="mt-3 block rounded-xl border border-slate-100 bg-slate-50 p-3.5 text-xs transition hover:border-slate-200 hover:bg-slate-50">
-                    <div class="flex items-center justify-between">
+                   class="mt-3 block rounded-xl border border-slate-100 bg-slate-50 p-3.5 text-xs transition hover:border-slate-200 hover:bg-slate-100/70">
+                    <div class="flex items-center justify-between gap-2">
                         <span class="font-mono font-bold text-slate-900">{{ $kontrak->no_kontrak ?? $kontrak->no_penawaran }}</span>
                         <span class="rounded-full bg-slate-900 px-2.5 py-0.5 font-semibold uppercase text-white">
                             {{ $kontrak->status_kontrak }}
@@ -106,14 +103,35 @@
                         <span class="font-normal text-slate-500">({{ ucfirst($kontrak->klien->kategori_klien ?? '-') }})</span>
                     </div>
                     <div class="mt-1 text-slate-600">
-                        Periode: {{ optional($kontrak->tgl_mulai)->format('d M Y') ?? '-' }}
+                        Kontrak: {{ optional($kontrak->tgl_mulai)->format('d M Y') ?? '-' }}
                         &ndash; {{ optional($kontrak->tgl_berakhir)->format('d M Y') ?? '-' }}
                         @if ($kontrak->durasi_bulan)
                             ({{ $kontrak->durasi_bulan }} bulan)
                         @endif
                     </div>
+                    <div class="mt-0.5 font-medium text-emerald-700">
+                        Masa Tayang: {{ optional($tayangMulai)->format('d M Y') ?? '-' }}
+                        &ndash; {{ optional($tayangBerakhir)->format('d M Y') ?? '-' }}
+                    </div>
+                    @if ((float) $kontrak->nilai_kontrak > 0 || (float) $kontrak->harga_penawaran > 0)
+                        <div class="mt-0.5 font-mono text-[11px] text-slate-700">
+                            Deal: Rp {{ number_format((float) $kontrak->nilai_kontrak, 0, ',', '.') }}
+                            @if ((float) $kontrak->harga_penawaran > 0 && (float) $kontrak->harga_penawaran !== (float) $kontrak->nilai_kontrak)
+                                <span class="text-slate-400">(Penawaran: Rp {{ number_format((float) $kontrak->harga_penawaran, 0, ',', '.') }})</span>
+                            @endif
+                        </div>
+                    @endif
                     @if ($kontrak->materi_iklan)
-                        <div class="mt-1 text-slate-500">Materi: {{ $kontrak->materi_iklan }}</div>
+                        <div class="mt-1 text-slate-500">Materi Terpasang: {{ $kontrak->materi_iklan }}</div>
+                    @endif
+                    @if ($kontrak->revisuals->isNotEmpty())
+                        <div class="mt-2 flex items-center gap-2 rounded-lg border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-1.5 text-[11px] text-emerald-900">
+                            @if ($revTerbaru?->foto_terpasang)
+                                <img src="{{ asset('storage/' . $revTerbaru->foto_terpasang) }}" alt="Revisual"
+                                     class="h-8 w-11 shrink-0 rounded object-cover">
+                            @endif
+                            <span>{{ $kontrak->revisuals->count() }}x Revisual &middot; Terbaru: {{ $revTerbaru->materi_iklan }}</span>
+                        </div>
                     @endif
                 </a>
             @empty

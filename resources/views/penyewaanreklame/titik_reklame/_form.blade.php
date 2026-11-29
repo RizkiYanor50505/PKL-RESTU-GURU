@@ -121,35 +121,6 @@
                class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
     </div>
 
-    <div>
-        <label for="no_izin" class="block text-xs font-semibold uppercase tracking-wide text-slate-600">
-            Nomor Izin Reklame
-        </label>
-        <input id="no_izin" name="no_izin" type="text"
-               value="{{ old('no_izin', $titikReklame->no_izin) }}"
-               placeholder="Opsional"
-               class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
-    </div>
-
-    <div class="grid grid-cols-2 gap-3">
-        <div>
-            <label for="tgl_izin_berakhir" class="block text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Izin Berakhir
-            </label>
-            <input id="tgl_izin_berakhir" name="tgl_izin_berakhir" type="date"
-                   value="{{ old('tgl_izin_berakhir', optional($titikReklame->tgl_izin_berakhir)->format('Y-m-d')) }}"
-                   class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
-        </div>
-        <div>
-            <label for="tgl_pajak_berakhir" class="block text-xs font-semibold uppercase tracking-wide text-slate-600">
-                Pajak Berakhir
-            </label>
-            <input id="tgl_pajak_berakhir" name="tgl_pajak_berakhir" type="date"
-                   value="{{ old('tgl_pajak_berakhir', optional($titikReklame->tgl_pajak_berakhir)->format('Y-m-d')) }}"
-                   class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
-        </div>
-    </div>
-
     <div class="sm:col-span-2">
         <label for="foto_papan" class="block text-xs font-semibold uppercase tracking-wide text-slate-600">
             Foto Fisik Papan Reklame (JPG/PNG/WEBP, maks 4MB)

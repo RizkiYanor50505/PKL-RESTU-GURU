@@ -7,7 +7,7 @@
 
     @php
         $isPerorangan = ($kontrak->klien->kategori_klien ?? '') === 'perorangan';
-        $sisaBayar = max(0, (float) $kontrak->nilai_kontrak - $totalDibayar);
+        $sisaBayar = max(0, $totalTagihan - $totalDibayar);
         $sisaHari = $kontrak->tgl_berakhir
             ? (int) now()->startOfDay()->diffInDays($kontrak->tgl_berakhir, false)
             : null;
@@ -18,6 +18,8 @@
             'selesai' => 4,
             default => 0,
         };
+        $tayangMulai = $kontrak->revisualTerbaru?->tgl_tayang_mulai ?? $kontrak->tgl_tayang_mulai ?? $kontrak->tgl_mulai;
+        $tayangBerakhir = $kontrak->revisualTerbaru?->tgl_tayang_berakhir ?? $kontrak->tgl_tayang_berakhir ?? $kontrak->tgl_berakhir;
     @endphp
 
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -106,23 +108,58 @@
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-white p-5 ">
-            <div class="text-xs font-bold uppercase tracking-wide text-slate-500">Nilai &amp; Pembayaran</div>
+            <div class="text-xs font-bold uppercase tracking-wide text-slate-500">Nilai Deal, Masa Tayang &amp; Berkas</div>
             <div class="mt-2 text-2xl font-extrabold text-slate-900">
-                Rp {{ number_format((float) $kontrak->nilai_kontrak, 0, ',', '.') }}
+                Rp {{ number_format($totalTagihan, 0, ',', '.') }}
             </div>
-            <div class="mt-1 text-xs text-emerald-700">
-                Sudah dibayar: <span class="font-bold">Rp {{ number_format($totalDibayar, 0, ',', '.') }}</span>
+            <div class="mt-1 space-y-0.5 text-xs text-slate-600">
+                <div>
+                    Penawaran Awal:
+                    <span class="font-mono font-semibold">Rp {{ number_format((float) $kontrak->harga_penawaran, 0, ',', '.') }}</span>
+                    &rarr; Deal:
+                    <span class="font-mono font-semibold text-slate-900">Rp {{ number_format((float) $kontrak->nilai_kontrak, 0, ',', '.') }}</span>
+                </div>
+                @if ($totalBiayaRevisual > 0)
+                    <div>Biaya Revisual ({{ $kontrak->revisuals->count() }}x): <span class="font-mono font-semibold">+ Rp {{ number_format($totalBiayaRevisual, 0, ',', '.') }}</span></div>
+                @endif
+                <div class="text-emerald-700">
+                    Sudah dibayar: <span class="font-bold">Rp {{ number_format($totalDibayar, 0, ',', '.') }}</span>
+                    &middot; Sisa: Rp {{ number_format($sisaBayar, 0, ',', '.') }}
+                </div>
             </div>
-            <div class="text-xs text-slate-500">
-                Sisa tagihan: Rp {{ number_format($sisaBayar, 0, ',', '.') }}
+
+            <div class="mt-3 rounded-xl bg-slate-50 p-2.5 text-xs">
+                <div class="text-slate-500">
+                    Kontrak: <span class="font-mono font-semibold text-slate-800">{{ optional($kontrak->tgl_mulai)->format('d M Y') ?? '-' }} &ndash; {{ optional($kontrak->tgl_berakhir)->format('d M Y') ?? '-' }}</span>
+                </div>
+                <div class="mt-0.5 text-emerald-700">
+                    Masa Tayang: <span class="font-mono font-semibold">{{ optional($tayangMulai)->format('d M Y') ?? '-' }} &ndash; {{ optional($tayangBerakhir)->format('d M Y') ?? '-' }}</span>
+                </div>
             </div>
-            @if ($kontrak->file_berita_acara)
-                <a href="{{ asset('storage/' . $kontrak->file_berita_acara) }}" target="_blank" rel="noopener"
-                   class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 hover:underline">
-                    <i class="ph ph-file-text text-sm"></i>
-                    Lihat File Berita Acara
-                </a>
-            @endif
+
+            <div class="mt-3 flex flex-wrap gap-2">
+                @if ($kontrak->file_penawaran)
+                    <a href="{{ asset('storage/' . $kontrak->file_penawaran) }}" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">
+                        <i class="ph ph-file-text text-sm text-sky-600"></i>
+                        Berkas Penawaran
+                    </a>
+                @endif
+                @if ($kontrak->file_kontrak)
+                    <a href="{{ asset('storage/' . $kontrak->file_kontrak) }}" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">
+                        <i class="ph ph-file-pdf text-sm text-emerald-600"></i>
+                        Berkas Kontrak
+                    </a>
+                @endif
+                @if ($kontrak->file_berita_acara)
+                    <a href="{{ asset('storage/' . $kontrak->file_berita_acara) }}" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">
+                        <i class="ph ph-clipboard-text text-sm text-amber-600"></i>
+                        Berita Acara
+                    </a>
+                @endif
+            </div>
         </div>
     </div>
 
@@ -130,7 +167,7 @@
         {{-- Kolom Kiri: Aksi Tahapan Alur Kontrak --}}
         <div class="space-y-5">
             @if ($kontrak->status_kontrak === 'penawaran')
-                <form method="POST" action="{{ route('penyewaanreklame.kontrak.acc', $kontrak) }}"
+                <form method="POST" action="{{ route('penyewaanreklame.kontrak.acc', $kontrak) }}" enctype="multipart/form-data"
                       class="rounded-2xl border border-slate-200/90 bg-white p-5 ">
                     @csrf
                     @method('PATCH')
@@ -138,7 +175,7 @@
                         Tahap Berikutnya: Persetujuan (ACC) Klien
                     </h2>
                     <p class="mt-1 text-xs text-slate-500">
-                        Catat tanggal ACC dan nomor perjanjian/kontrak (opsional) setelah surat penawaran disetujui klien.
+                        Catat tanggal ACC, harga final setelah negosiasi, dan unggah berkas kontrak bila sudah ada.
                     </p>
                     <div class="mt-4 grid gap-3 sm:grid-cols-2">
                         <div>
@@ -151,6 +188,17 @@
                             <input type="text" name="no_kontrak" value="{{ old('no_kontrak') }}"
                                    placeholder="CTR/RGP/..."
                                    class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600">Harga Deal / Nego (Rp)</label>
+                            <input type="number" name="nilai_kontrak" min="0" step="1000"
+                                   value="{{ old('nilai_kontrak', (int) $kontrak->nilai_kontrak) }}"
+                                   class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600">Upload Berkas Kontrak (PDF/Foto/Word)</label>
+                            <input type="file" name="file_kontrak" accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp"
+                                   class="mt-1 block w-full text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-slate-100 file:px-2.5 file:py-1.5 file:font-semibold file:text-slate-900">
                         </div>
                     </div>
                     <button type="submit"
@@ -166,7 +214,7 @@
                     @csrf
                     @method('PATCH')
                     <h2 class="text-sm font-bold uppercase tracking-wide text-slate-800">
-                        {{ $kontrak->status_kontrak === 'acc' ? 'Aktivasi Kontrak, Pemasangan & Berita Acara' : 'Perbarui Data Pemasangan & Berita Acara' }}
+                        {{ $kontrak->status_kontrak === 'acc' ? 'Aktivasi Kontrak, Pemasangan & Masa Tayang' : 'Perbarui Data Pemasangan, Masa Tayang & BA' }}
                     </h2>
 
                     @if ($isPerorangan && $totalDibayar <= 0)
@@ -189,15 +237,27 @@
                                    class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600">Tanggal Mulai Sewa</label>
+                            <label class="block text-xs font-semibold text-slate-600">Tanggal Mulai Kontrak</label>
                             <input type="date" name="tgl_mulai" required
                                    value="{{ old('tgl_mulai', optional($kontrak->tgl_mulai)->format('Y-m-d') ?? date('Y-m-d')) }}"
                                    class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600">Tanggal Berakhir Sewa</label>
+                            <label class="block text-xs font-semibold text-slate-600">Tanggal Berakhir Kontrak</label>
                             <input type="date" name="tgl_berakhir" required
                                    value="{{ old('tgl_berakhir', optional($kontrak->tgl_berakhir)->format('Y-m-d') ?? now()->addMonths($kontrak->durasi_bulan ?? 3)->format('Y-m-d')) }}"
+                                   class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600">Masa Tayang Mulai</label>
+                            <input type="date" name="tgl_tayang_mulai"
+                                   value="{{ old('tgl_tayang_mulai', optional($kontrak->tgl_tayang_mulai ?? $kontrak->tgl_mulai)->format('Y-m-d') ?? date('Y-m-d')) }}"
+                                   class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600">Masa Tayang Berakhir</label>
+                            <input type="date" name="tgl_tayang_berakhir"
+                                   value="{{ old('tgl_tayang_berakhir', optional($kontrak->tgl_tayang_berakhir ?? $kontrak->tgl_berakhir)->format('Y-m-d')) }}"
                                    class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
                         </div>
                         <div>
@@ -207,8 +267,8 @@
                                    class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600">Upload Berita Acara (PDF/JPG/PNG)</label>
-                            <input type="file" name="file_berita_acara" accept=".pdf,image/jpeg,image/png"
+                            <label class="block text-xs font-semibold text-slate-600">Upload Berita Acara (PDF/Foto/Word)</label>
+                            <input type="file" name="file_berita_acara" accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp"
                                    class="mt-1 block w-full text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-slate-100 file:px-2.5 file:py-1.5 file:font-semibold file:text-slate-900">
                         </div>
                         <div class="sm:col-span-2">
@@ -221,6 +281,68 @@
                     <button type="submit"
                             class="mt-4 rounded-xl bg-obsidian px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800">
                         Simpan Pemasangan &amp; Aktifkan Sewa
+                    </button>
+                </form>
+            @endif
+
+            @if ($kontrak->status_kontrak !== 'batal')
+                <form method="POST" action="{{ route('penyewaanreklame.kontrak.dokumen', $kontrak) }}" enctype="multipart/form-data"
+                      class="rounded-2xl border border-slate-200 bg-white p-5">
+                    @csrf
+                    @method('PATCH')
+                    <h2 class="text-sm font-bold uppercase tracking-wide text-slate-800">
+                        Harga Negosiasi, Masa Tayang &amp; Berkas Dokumen
+                    </h2>
+                    <p class="mt-1 text-xs text-slate-500">
+                        Catat harga penawaran awal vs harga deal, atur masa penayangan, dan unggah berkas penawaran / kontrak (Foto, PDF, Word).
+                    </p>
+                    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600">Harga Penawaran Awal (Rp)</label>
+                            <input type="number" name="harga_penawaran" min="0" step="1000" required
+                                   value="{{ old('harga_penawaran', (int) $kontrak->harga_penawaran) }}"
+                                   class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600">Harga Deal / Negosiasi (Rp)</label>
+                            <input type="number" name="nilai_kontrak" min="0" step="1000" required
+                                   value="{{ old('nilai_kontrak', (int) $kontrak->nilai_kontrak) }}"
+                                   class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600">No. Kontrak</label>
+                            <input type="text" name="no_kontrak" value="{{ old('no_kontrak', $kontrak->no_kontrak) }}"
+                                   placeholder="CTR/RGP/..."
+                                   class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600">Tayang Mulai</label>
+                                <input type="date" name="tgl_tayang_mulai"
+                                       value="{{ old('tgl_tayang_mulai', optional($kontrak->tgl_tayang_mulai)->format('Y-m-d')) }}"
+                                       class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600">Tayang Selesai</label>
+                                <input type="date" name="tgl_tayang_berakhir"
+                                       value="{{ old('tgl_tayang_berakhir', optional($kontrak->tgl_tayang_berakhir)->format('Y-m-d')) }}"
+                                       class="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600">Berkas Penawaran (PDF/Foto/Word)</label>
+                            <input type="file" name="file_penawaran" accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp"
+                                   class="mt-1 block w-full text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-slate-100 file:px-2.5 file:py-1.5 file:font-semibold file:text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600">Berkas Kontrak (PDF/Foto/Word)</label>
+                            <input type="file" name="file_kontrak" accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp"
+                                   class="mt-1 block w-full text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-slate-100 file:px-2.5 file:py-1.5 file:font-semibold file:text-slate-900">
+                        </div>
+                    </div>
+                    <button type="submit"
+                            class="mt-4 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-700">
+                        Simpan Harga &amp; Berkas Dokumen
                     </button>
                 </form>
             @endif
@@ -278,8 +400,108 @@
             @endif
         </div>
 
-        {{-- Kolom Kanan: Pencatatan & Riwayat Pembayaran --}}
+        {{-- Kolom Kanan: Revisual (Ganti Materi) & Pencatatan Pembayaran --}}
         <div class="space-y-5">
+            @if (in_array($kontrak->status_kontrak, ['acc', 'aktif', 'selesai'], true))
+                <div class="rounded-2xl border border-slate-200 bg-white p-5">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-sm font-bold uppercase tracking-wide text-slate-800">
+                            Masa Tayang &amp; Revisual (Ganti Materi)
+                        </h2>
+                        <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
+                            {{ $kontrak->revisuals->count() }}x revisual
+                        </span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">
+                        Catat pergantian materi iklan tiap periode tayang lengkap dengan foto terpasang dan biaya revisual (lokasi peta titik tetap).
+                    </p>
+
+                    <form method="POST" action="{{ route('penyewaanreklame.revisual.store', $kontrak) }}" enctype="multipart/form-data"
+                          class="mt-4 rounded-xl border border-slate-100 bg-slate-50/80 p-4">
+                        @csrf
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600">Materi Iklan Baru *</label>
+                                <input type="text" name="materi_iklan" required
+                                       placeholder="Contoh: Ciputra Promo Akhir Tahun (Revisual November)"
+                                       class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600">Tayang Mulai *</label>
+                                <input type="date" name="tgl_tayang_mulai" value="{{ date('Y-m-d') }}" required
+                                       class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600">Tayang Berakhir</label>
+                                <input type="date" name="tgl_tayang_berakhir"
+                                       value="{{ optional($kontrak->tgl_berakhir)->format('Y-m-d') }}"
+                                       class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600">Biaya Revisual (Rp)</label>
+                                <input type="number" name="biaya_revisual" min="0" step="1000" value="0"
+                                       placeholder="0 jika termasuk kontrak"
+                                       class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600">Foto Terpasang (JPG/PNG/WEBP)</label>
+                                <input type="file" name="foto_terpasang" accept="image/jpeg,image/png,image/webp"
+                                       class="mt-1 block w-full text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-obsidian file:px-2.5 file:py-1.5 file:font-semibold file:text-white">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600">Catatan Revisual</label>
+                                <input type="text" name="catatan" placeholder="Opsional (misal: ganti cover area Batulicin)"
+                                       class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                            </div>
+                        </div>
+                        <button type="submit"
+                                class="mt-3 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700">
+                            Simpan Revisual &amp; Foto Tayang
+                        </button>
+                    </form>
+
+                    @if ($kontrak->revisuals->isNotEmpty())
+                        <div class="mt-4 space-y-2.5">
+                            @foreach ($kontrak->revisuals as $rev)
+                                <div class="flex items-start justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs">
+                                    <div class="flex items-start gap-3">
+                                        @if ($rev->foto_terpasang)
+                                            <a href="{{ asset('storage/' . $rev->foto_terpasang) }}" target="_blank" rel="noopener">
+                                                <img src="{{ asset('storage/' . $rev->foto_terpasang) }}" alt="Revisual #{{ $rev->urutan }}"
+                                                     class="h-14 w-20 shrink-0 rounded-lg object-cover ring-1 ring-slate-200">
+                                            </a>
+                                        @endif
+                                        <div>
+                                            <div class="font-bold text-slate-900">
+                                                Revisual #{{ $rev->urutan }} &middot; {{ $rev->materi_iklan }}
+                                            </div>
+                                            <div class="mt-0.5 font-mono text-[11px] text-emerald-700">
+                                                Tayang: {{ optional($rev->tgl_tayang_mulai)->format('d M Y') }}
+                                                &ndash; {{ optional($rev->tgl_tayang_berakhir)->format('d M Y') ?? 'Berjalan' }}
+                                            </div>
+                                            @if ((float) $rev->biaya_revisual > 0)
+                                                <div class="mt-0.5 font-mono text-[11px] font-semibold text-slate-700">
+                                                    Biaya Revisual: Rp {{ number_format((float) $rev->biaya_revisual, 0, ',', '.') }}
+                                                </div>
+                                            @endif
+                                            @if ($rev->catatan)
+                                                <div class="mt-0.5 text-slate-500">{{ $rev->catatan }}</div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <form method="POST" action="{{ route('penyewaanreklame.revisual.destroy', $rev) }}"
+                                          onsubmit="return confirm('Hapus catatan revisual ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-rose-600 hover:underline">Hapus</button>
+                                    </form>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @endif
+
             <form method="POST" action="{{ route('penyewaanreklame.pembayaran.store', $kontrak) }}" enctype="multipart/form-data"
                   class="rounded-2xl border border-slate-200 bg-white p-5 ">
                 @csrf

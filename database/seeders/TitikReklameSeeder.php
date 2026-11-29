@@ -28,9 +28,6 @@ class TitikReklameSeeder extends Seeder
                 'spesifikasi_lampu' => 'Frontlite LED 4x100W',
                 'foto_papan' => null,
                 'status_titik' => 'Tersedia',
-                'no_izin' => 'IZN-DUMMY-BJB/2026/001',
-                'tgl_izin_berakhir' => '2027-06-30',
-                'tgl_pajak_berakhir' => '2027-06-30',
                 'keterangan' => 'Data dummy: Space Baliho Restu Guru Promosindo menghadap arus arah Banjarmasin.',
             ],
             [
@@ -45,9 +42,6 @@ class TitikReklameSeeder extends Seeder
                 'spesifikasi_lampu' => 'Backlite Neon/LED',
                 'foto_papan' => null,
                 'status_titik' => 'Tersewa',
-                'no_izin' => 'IZN-DUMMY-MTP/2026/002',
-                'tgl_izin_berakhir' => '2027-03-15',
-                'tgl_pajak_berakhir' => '2027-03-15',
                 'keterangan' => 'Data dummy: Koordinat belum dilengkapi, baru berupa patokan teks.',
             ],
             [
@@ -62,9 +56,6 @@ class TitikReklameSeeder extends Seeder
                 'spesifikasi_lampu' => 'Frontlite 3x100W',
                 'foto_papan' => null,
                 'status_titik' => 'Tersedia',
-                'no_izin' => 'IZN-DUMMY-MTR/2026/003',
-                'tgl_izin_berakhir' => '2027-08-20',
-                'tgl_pajak_berakhir' => '2027-08-20',
                 'keterangan' => 'Data dummy: Space Baliho Mitra Restu Guru Promosindo.',
             ],
             [
@@ -79,9 +70,6 @@ class TitikReklameSeeder extends Seeder
                 'spesifikasi_lampu' => 'Frontlite LED 6x150W',
                 'foto_papan' => null,
                 'status_titik' => 'Tersewa',
-                'no_izin' => 'IZN-DUMMY-BJM/2026/004',
-                'tgl_izin_berakhir' => '2027-01-31',
-                'tgl_pajak_berakhir' => '2027-01-31',
                 'keterangan' => 'Data dummy: Space Baliho Restu Guru Promosindo jalur padat lalu lintas.',
             ],
             [
@@ -96,9 +84,6 @@ class TitikReklameSeeder extends Seeder
                 'spesifikasi_lampu' => 'Frontlite 4x100W',
                 'foto_papan' => null,
                 'status_titik' => 'Tersedia',
-                'no_izin' => null,
-                'tgl_izin_berakhir' => '2027-05-10',
-                'tgl_pajak_berakhir' => '2027-05-10',
                 'keterangan' => 'Data dummy: Space Baliho Mitra wilayah Tapin.',
             ],
             [
@@ -113,9 +98,6 @@ class TitikReklameSeeder extends Seeder
                 'spesifikasi_lampu' => 'Non-Lampu / Perlu Perbaikan Lampu',
                 'foto_papan' => null,
                 'status_titik' => 'Maintenance',
-                'no_izin' => 'IZN-DUMMY-TLA/2026/006',
-                'tgl_izin_berakhir' => '2027-04-01',
-                'tgl_pajak_berakhir' => '2027-04-01',
                 'keterangan' => 'Data dummy: Sedang pengecekan rangka dan instalasi lampu penerangan.',
             ],
             [
@@ -130,9 +112,6 @@ class TitikReklameSeeder extends Seeder
                 'spesifikasi_lampu' => 'Backlite LED',
                 'foto_papan' => null,
                 'status_titik' => 'Tersewa',
-                'no_izin' => 'IZN-DUMMY-TBU/2026/007',
-                'tgl_izin_berakhir' => '2027-09-15',
-                'tgl_pajak_berakhir' => '2027-09-15',
                 'keterangan' => 'Data dummy: Space Baliho Mitra wilayah Tanah Bumbu.',
             ],
             [
@@ -147,9 +126,6 @@ class TitikReklameSeeder extends Seeder
                 'spesifikasi_lampu' => 'Frontlite 4x100W',
                 'foto_papan' => null,
                 'status_titik' => 'Tersedia',
-                'no_izin' => null,
-                'tgl_izin_berakhir' => '2027-10-01',
-                'tgl_pajak_berakhir' => '2027-10-01',
                 'keterangan' => 'Data dummy: Space Baliho Mitra wilayah Balangan.',
             ],
         ];

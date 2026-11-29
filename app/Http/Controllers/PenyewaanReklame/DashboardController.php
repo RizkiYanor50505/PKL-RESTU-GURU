@@ -5,14 +5,19 @@ namespace App\Http\Controllers\PenyewaanReklame;
 use App\Http\Controllers\Controller;
 use App\Models\KontrakSewa;
 use App\Models\Pembayaran;
+use App\Models\Revisual;
 use App\Models\TitikReklame;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $searchQuery = trim((string) $request->query('q', ''));
+        $searchResults = collect();
+
         $summary = [
             'total' => 0,
             'tersedia' => 0,
@@ -25,7 +30,7 @@ class DashboardController extends Controller
         ];
         $kontrakAkanHabis = collect();
         $materiPerluDicopot = collect();
-        $izinPajakSegeraHabis = collect();
+        $revisualTerbaru = collect();
 
         if (Schema::hasTable('adv_titik_reklame')) {
             $summary['total'] = TitikReklame::count();
@@ -35,25 +40,42 @@ class DashboardController extends Controller
             $summary['internal'] = TitikReklame::where('kategori_space', 'internal')->count();
             $summary['mitra'] = TitikReklame::where('kategori_space', 'mitra')->count();
 
-            $batasIzinPajak = now()->addDays(30)->toDateString();
-            $izinPajakSegeraHabis = TitikReklame::query()
-                ->where(function ($q) use ($batasIzinPajak): void {
-                    $q->where(function ($sub) use ($batasIzinPajak): void {
-                        $sub->whereNotNull('tgl_izin_berakhir')
-                            ->whereDate('tgl_izin_berakhir', '<=', $batasIzinPajak);
-                    })->orWhere(function ($sub) use ($batasIzinPajak): void {
-                        $sub->whereNotNull('tgl_pajak_berakhir')
-                            ->whereDate('tgl_pajak_berakhir', '<=', $batasIzinPajak);
-                    });
-                })
-                ->orderByRaw('COALESCE(tgl_izin_berakhir, tgl_pajak_berakhir)')
-                ->get();
+            if ($searchQuery !== '') {
+                $like = '%' . $searchQuery . '%';
+                $searchResults = TitikReklame::query()
+                    ->with([
+                        'kontrakAktif.klien',
+                        'kontrakAktif.revisualTerbaru',
+                        'kontrakSewas' => fn ($q) => $q->with(['klien', 'revisuals'])->latest('tgl_penawaran'),
+                    ])
+                    ->where(function ($q) use ($like): void {
+                        $q->where('kode_titik', 'like', $like)
+                            ->orWhere('wilayah', 'like', $like)
+                            ->orWhere('alamat_lokasi', 'like', $like)
+                            ->orWhere('ukuran', 'like', $like)
+                            ->orWhereHas('kontrakSewas', function ($k) use ($like): void {
+                                $k->where('no_kontrak', 'like', $like)
+                                    ->orWhere('no_penawaran', 'like', $like)
+                                    ->orWhere('materi_iklan', 'like', $like)
+                                    ->orWhereHas('klien', fn ($kl) => $kl->where('nama_klien', 'like', $like))
+                                    ->orWhereHas('revisuals', fn ($rv) => $rv->where('materi_iklan', 'like', $like));
+                            });
+                    })
+                    ->orderBy('wilayah')
+                    ->orderBy('kode_titik')
+                    ->get();
+            }
         }
 
         if (Schema::hasTable('adv_kontrak_sewa')) {
             $batasPengingat = now()->addDays(14)->toDateString();
 
-            $summary['nilai_kontrak_aktif'] = (float) KontrakSewa::where('status_kontrak', 'aktif')->sum('nilai_kontrak');
+            $activeContractIds = KontrakSewa::where('status_kontrak', 'aktif')->pluck('id');
+            $nilaiKontrak = (float) KontrakSewa::where('status_kontrak', 'aktif')->sum('nilai_kontrak');
+            $nilaiRevisual = Schema::hasTable('adv_revisual') && $activeContractIds->isNotEmpty()
+                ? (float) Revisual::whereIn('kontrak_sewa_id', $activeContractIds)->sum('biaya_revisual')
+                : 0.0;
+            $summary['nilai_kontrak_aktif'] = $nilaiKontrak + $nilaiRevisual;
 
             $kontrakAkanHabis = KontrakSewa::query()
                 ->with(['titikReklame', 'klien'])
@@ -74,11 +96,22 @@ class DashboardController extends Controller
             $summary['total_terbayar'] = (float) Pembayaran::sum('jumlah_bayar');
         }
 
+        if (Schema::hasTable('adv_revisual')) {
+            $revisualTerbaru = Revisual::query()
+                ->with(['kontrakSewa.titikReklame', 'kontrakSewa.klien'])
+                ->latest('tgl_tayang_mulai')
+                ->latest('id')
+                ->limit(6)
+                ->get();
+        }
+
         return view('penyewaanreklame.dashboard', compact(
             'summary',
             'kontrakAkanHabis',
             'materiPerluDicopot',
-            'izinPajakSegeraHabis'
+            'revisualTerbaru',
+            'searchQuery',
+            'searchResults'
         ));
     }
 }

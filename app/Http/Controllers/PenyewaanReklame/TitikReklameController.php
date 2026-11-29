@@ -67,7 +67,8 @@ class TitikReklameController extends Controller
     {
         $titikReklame->load([
             'kontrakAktif.klien',
-            'kontrakSewas' => fn ($q) => $q->with('klien')->latest('tgl_penawaran'),
+            'kontrakAktif.revisualTerbaru',
+            'kontrakSewas' => fn ($q) => $q->with(['klien', 'revisuals'])->latest('tgl_penawaran'),
         ]);
 
         return view('penyewaanreklame.titik_reklame.show', compact('titikReklame'));
@@ -114,18 +115,36 @@ class TitikReklameController extends Controller
 
     public function katalog(Request $request): View
     {
-        $titikReklames = $this->filteredQuery($request)->orderBy('kode_titik')->get();
+        $activeStatus = $request->filled('status_titik')
+            ? $request->string('status_titik')->toString()
+            : 'Tersedia';
+
+        $query = $this->filteredQuery($request);
+        if (! $request->filled('status_titik')) {
+            $query->where('status_titik', 'Tersedia');
+        }
+
+        $titikReklames = $query->orderBy('wilayah')->orderBy('kode_titik')->get();
         $daftarWilayah = $this->distinctWilayah();
+        $globalStats = [
+            'total' => TitikReklame::count(),
+            'tersedia' => TitikReklame::where('status_titik', 'Tersedia')->count(),
+            'tersewa' => TitikReklame::where('status_titik', 'Tersewa')->count(),
+        ];
+        $isClientShareMode = $request->string('mode')->toString() === 'klien';
 
         return view('penyewaanreklame.katalog', compact(
             'titikReklames',
-            'daftarWilayah'
+            'daftarWilayah',
+            'activeStatus',
+            'globalStats',
+            'isClientShareMode'
         ));
     }
 
     public function katalogShow(TitikReklame $titikReklame): View
     {
-        $titikReklame->load('kontrakAktif.klien');
+        $titikReklame->load(['kontrakAktif.klien', 'kontrakAktif.revisualTerbaru']);
 
         return view('penyewaanreklame.katalog_show', compact('titikReklame'));
     }
@@ -152,9 +171,6 @@ class TitikReklameController extends Controller
                 'latitude',
                 'longitude',
                 'google_maps_url',
-                'no_izin',
-                'tgl_izin_berakhir',
-                'tgl_pajak_berakhir',
                 'keterangan',
             ]);
 
@@ -169,9 +185,6 @@ class TitikReklameController extends Controller
                 '-3.440512',
                 '114.832145',
                 'https://maps.google.com/?q=-3.440512,114.832145',
-                '',
-                '2027-06-30',
-                '2027-06-30',
                 'Contoh baris data impor CSV',
             ]);
 
@@ -334,9 +347,6 @@ class TitikReklameController extends Controller
                         'latitude' => is_numeric($assoc['latitude'] ?? null) ? (float) $assoc['latitude'] : null,
                         'longitude' => is_numeric($assoc['longitude'] ?? null) ? (float) $assoc['longitude'] : null,
                         'google_maps_url' => ($assoc['google_maps_url'] ?? '') !== '' ? $assoc['google_maps_url'] : null,
-                        'no_izin' => ($assoc['no_izin'] ?? '') !== '' ? $assoc['no_izin'] : null,
-                        'tgl_izin_berakhir' => $this->parseNullableDate($assoc['tgl_izin_berakhir'] ?? null),
-                        'tgl_pajak_berakhir' => $this->parseNullableDate($assoc['tgl_pajak_berakhir'] ?? null),
                         'keterangan' => ($assoc['keterangan'] ?? '') !== '' ? $assoc['keterangan'] : null,
                     ]
                 );
@@ -515,7 +525,10 @@ class TitikReklameController extends Controller
                 'tgl_acc' => $tglMulai?->toDateString() ?? now()->toDateString(),
                 'tgl_mulai' => $tglMulai?->toDateString(),
                 'tgl_berakhir' => $tglBerakhir?->toDateString(),
+                'tgl_tayang_mulai' => $tglMulai?->toDateString(),
+                'tgl_tayang_berakhir' => $tglBerakhir?->toDateString(),
                 'durasi_bulan' => $durasiBulan,
+                'harga_penawaran' => 0,
                 'nilai_kontrak' => 0,
                 'materi_iklan' => $materiSewa,
                 'tgl_pemasangan' => $tglMulai?->toDateString(),
@@ -563,26 +576,12 @@ class TitikReklameController extends Controller
         return null;
     }
 
-    private function parseNullableDate(?string $value): ?string
-    {
-        $trimmed = trim((string) $value);
-        if ($trimmed === '' || $trimmed === '-') {
-            return null;
-        }
-
-        try {
-            return Carbon::parse($trimmed)->format('Y-m-d');
-        } catch (\Throwable) {
-            return null;
-        }
-    }
-
     /**
      * @return Builder<TitikReklame>
      */
     private function filteredQuery(Request $request): Builder
     {
-        $query = TitikReklame::query()->with(['kontrakAktif.klien']);
+        $query = TitikReklame::query()->with(['kontrakAktif.klien', 'kontrakAktif.revisualTerbaru']);
 
         if ($request->filled('wilayah')) {
             $query->where('wilayah', $request->string('wilayah'));
@@ -592,7 +591,7 @@ class TitikReklameController extends Controller
             $query->where('kategori_space', $request->string('kategori_space'));
         }
 
-        if ($request->filled('status_titik')) {
+        if ($request->filled('status_titik') && $request->string('status_titik')->toString() !== 'semua') {
             $query->where('status_titik', $request->string('status_titik'));
         }
 
@@ -602,7 +601,9 @@ class TitikReklameController extends Controller
                 $sub->where('kode_titik', 'like', $keyword)
                     ->orWhere('alamat_lokasi', 'like', $keyword)
                     ->orWhere('wilayah', 'like', $keyword)
-                    ->orWhere('ukuran', 'like', $keyword);
+                    ->orWhere('ukuran', 'like', $keyword)
+                    ->orWhereHas('kontrakAktif.klien', fn ($k) => $k->where('nama_klien', 'like', $keyword))
+                    ->orWhereHas('kontrakAktif', fn ($c) => $c->where('materi_iklan', 'like', $keyword));
             });
         }
 
@@ -660,9 +661,6 @@ class TitikReklameController extends Controller
             'ukuran' => ['required', 'string', 'max:50'],
             'spesifikasi_lampu' => ['nullable', 'string', 'max:100'],
             'status_titik' => ['required', Rule::in(['Tersedia', 'Tersewa', 'Maintenance'])],
-            'no_izin' => ['nullable', 'string', 'max:100'],
-            'tgl_izin_berakhir' => ['nullable', 'date'],
-            'tgl_pajak_berakhir' => ['nullable', 'date'],
             'keterangan' => ['nullable', 'string'],
             'foto_papan' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);

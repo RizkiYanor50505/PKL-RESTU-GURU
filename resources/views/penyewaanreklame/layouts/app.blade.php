@@ -64,14 +64,28 @@
                 'active' => request()->routeIs('penyewaanreklame.laporan.*'),
             ],
         ];
+
+        $dueAlerts = collect();
+        if ($isLoggedIn && ! $isPublicView && \Illuminate\Support\Facades\Schema::hasTable('adv_kontrak_sewa')) {
+            $dueAlerts = \App\Models\KontrakSewa::query()
+                ->with(['titikReklame', 'klien'])
+                ->where('status_kontrak', 'aktif')
+                ->whereNotNull('tgl_berakhir')
+                ->whereDate('tgl_berakhir', '<=', now()->addDays(14)->toDateString())
+                ->orderBy('tgl_berakhir')
+                ->limit(8)
+                ->get();
+        }
     @endphp
 
+    @include('penyewaanreklame.partials.due_alert', ['dueAlerts' => $dueAlerts])
+
     <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
-        <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <div class="flex items-center gap-6">
                 <a href="{{ $isLoggedIn ? route('penyewaanreklame.dashboard') : route('penyewaanreklame.katalog') }}"
-                   class="flex items-center gap-3">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-obsidian text-emerald-400">
+                   class="flex items-center gap-2.5 sm:gap-3">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-obsidian text-emerald-400">
                         <i class="ph-fill ph-megaphone text-lg"></i>
                     </span>
                     <div>
@@ -92,8 +106,17 @@
                 @endif
             </div>
 
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2 sm:gap-2.5">
                 @if ($isLoggedIn)
+                    @if (isset($dueAlerts) && $dueAlerts->isNotEmpty())
+                        <button type="button" onclick="window.siprShowDueToast(true)"
+                                title="Lihat pengingat jatuh tempo"
+                                class="relative inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100">
+                            <i class="ph-fill ph-bell-ringing text-sm"></i>
+                            <span class="font-mono tabular-nums">{{ $dueAlerts->count() }}</span>
+                        </button>
+                    @endif
+
                     <a href="{{ route('penyewaanreklame.katalog') }}" target="_blank" rel="noopener"
                        class="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:inline-flex">
                         <i class="ph ph-globe text-sm text-emerald-600"></i>
@@ -134,6 +157,10 @@
                         {{ $item['label'] }}
                     </a>
                 @endforeach
+                <a href="{{ route('penyewaanreklame.katalog') }}" target="_blank" rel="noopener"
+                   class="shrink-0 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">
+                    Katalog Publik
+                </a>
             </nav>
         @endif
     </header>
