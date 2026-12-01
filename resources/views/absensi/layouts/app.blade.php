@@ -552,14 +552,24 @@
             background: var(--sage-recessed);
             border: 1px solid var(--sage-border);
             border-radius: 1rem;
-            overflow: hidden;
+            overflow: auto;
+            max-inline-size: 100%;
+            max-block-size: min(560px, 78vh);
+            container-type: inline-size;
             box-shadow: 0 1px 2px rgba(15, 46, 43, 0.035);
         }
 
         .sage-table {
             width: 100%;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
             text-align: left;
+        }
+
+        .sage-table thead {
+            position: sticky;
+            inset-block-start: 0;
+            z-index: 2;
         }
 
         .sage-table thead th {
@@ -572,6 +582,16 @@
             white-space: nowrap;
         }
 
+        .sage-table tbody th {
+            position: sticky;
+            inset-inline-start: 0;
+            z-index: 1;
+            background: var(--sage-recessed);
+            padding: 15px 18px;
+            border-bottom: 1px solid #DFEAE7;
+            vertical-align: middle;
+        }
+
         .sage-table tbody td {
             padding: 15px 18px;
             font-size: 13px;
@@ -580,6 +600,7 @@
             vertical-align: middle;
         }
 
+        .sage-table tbody tr:last-child th,
         .sage-table tbody tr:last-child td {
             border-bottom: 0;
         }
@@ -588,8 +609,63 @@
             transition: background-color 0.2s ease;
         }
 
-        .sage-table tbody tr:hover {
+        .sage-table tbody tr:hover,
+        .sage-table tbody tr:hover th {
             background-color: #FAFDFC;
+        }
+
+        @container (width < 600px) {
+            .sage-table-wrap {
+                max-block-size: none;
+                background: transparent;
+                border: 0;
+                box-shadow: none;
+            }
+
+            .sage-table.responsive-cards,
+            .sage-table.responsive-cards tbody,
+            .sage-table.responsive-cards tr,
+            .sage-table.responsive-cards th,
+            .sage-table.responsive-cards td {
+                display: block;
+                width: 100%;
+                min-width: 0;
+            }
+
+            .sage-table.responsive-cards thead {
+                display: none;
+            }
+
+            .sage-table.responsive-cards tbody tr {
+                margin-block-end: 0.75rem;
+                background: var(--sage-recessed);
+                border: 1px solid var(--sage-border);
+                border-radius: 0.875rem;
+                overflow: hidden;
+            }
+
+            .sage-table.responsive-cards tbody th {
+                position: sticky;
+                inset-block-start: 0;
+                z-index: 2;
+                background: #E2ECE9;
+                padding: 12px 14px;
+                border-bottom: 1px solid var(--sage-border);
+            }
+
+            .sage-table.responsive-cards tbody td {
+                padding: 10px 14px;
+                border-bottom: 1px solid #DFEAE7;
+                text-align: left;
+            }
+
+            .sage-table.responsive-cards tbody td[data-label]::before {
+                content: attr(data-label) ": ";
+                font-weight: 700;
+                font-size: 12px;
+                color: var(--muted);
+                margin-inline-end: 0.5rem;
+            }
         }
 
         .no-scrollbar::-webkit-scrollbar {
@@ -683,22 +759,28 @@
                            class="nav-link-pill {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
                            @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
                             <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                            <span>Manajemen</span>
+                            <span>Ringkasan</span>
                         </a>
-                        <a href="{{ route('admin.dashboard') }}#monthlyRecapCard" class="nav-link-pill">
+                        <a href="{{ route('admin.rekap') }}"
+                           class="nav-link-pill {{ request()->routeIs('admin.rekap', 'admin.karyawan.show') ? 'active' : '' }}"
+                           @if(request()->routeIs('admin.rekap', 'admin.karyawan.show')) aria-current="page" @endif>
                             <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
                             <span>Rekap</span>
                         </a>
-                        <a href="{{ route('admin.dashboard') }}#managementLeaveCard" class="nav-link-pill">
-                            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
-                            <span>Input Cuti</span>
-                        </a>
-                        <a href="{{ route('admin.dashboard') }}#leaveApprovalCard" class="nav-link-pill">
+                        <a href="{{ route('admin.izin') }}"
+                           class="nav-link-pill {{ request()->routeIs('admin.izin') ? 'active' : '' }}"
+                           @if(request()->routeIs('admin.izin')) aria-current="page" @endif>
                             <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
-                            <span>Izin</span>
+                            <span>Izin &amp; Cuti</span>
                             @if(($pendingLeaveCount ?? 0) > 0)
                                 <span id="navLeaveBadge" class="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-orange text-white tabular-nums">{{ $pendingLeaveCount }}</span>
                             @endif
+                        </a>
+                        <a href="{{ route('admin.pengaturan') }}"
+                           class="nav-link-pill {{ request()->routeIs('admin.pengaturan') ? 'active' : '' }}"
+                           @if(request()->routeIs('admin.pengaturan')) aria-current="page" @endif>
+                            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+                            <span>Pengaturan</span>
                         </a>
                         <a href="{{ route('admin.qr.display') }}"
                            class="nav-link-pill {{ request()->routeIs('admin.qr.display') ? 'active' : '' }}"

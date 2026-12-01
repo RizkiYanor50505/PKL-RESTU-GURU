@@ -255,197 +255,62 @@
 
     </div>
 
-    <!-- =========================================================
-         ROW 2: 7-DAY ARRIVAL RHYTHM & 8-LAYER LEDGER + ACTIVITY RAIL
-         ========================================================= -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- Left (8 cols): 7-Day Arrival Rhythm & 8-Layer Security Matrix -->
-        <div class="lg:col-span-8 space-y-6">
-
-            <!-- Arrival Rhythm Visual Chart -->
-            <section class="sage-card p-6 sm:p-7 space-y-5">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <span class="eyebrow-tag">Analisis Kedisiplinan</span>
-                        <h2 class="text-lg font-extrabold text-teal tracking-tight mt-2">
-                            Rata-rata kedatangan pukul 07:54 WIB (7 Hari Kerja)
-                        </h2>
-                        <p class="text-xs text-muted mt-1">
-                            Garis horizontal putus-putus menandai batas toleransi keterlambatan pukul 08:15 WIB.
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-4 text-xs font-semibold">
-                        <span class="inline-flex items-center gap-1.5 text-ink">
-                            <span class="w-2.5 h-2.5 rounded-full bg-teal" aria-hidden="true"></span>
-                            <span>Tepat Waktu</span>
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 text-orange-text">
-                            <span class="w-2.5 h-2.5 rounded-full bg-orange" aria-hidden="true"></span>
-                            <span>Lewat 08:15</span>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="sage-subcard p-4 sm:p-5 overflow-x-auto no-scrollbar">
-                    <div class="min-w-[520px]">
-                        <svg viewBox="0 0 680 185" class="w-full h-44 overflow-visible" role="img" aria-label="Grafik jam masuk 7 hari terakhir">
-                            <line x1="56" y1="24" x2="664" y2="24" stroke="rgba(15,118,110,0.16)" stroke-dasharray="3 3" stroke-width="1" />
-                            <line x1="56" y1="68" x2="664" y2="68" stroke="#EA580C" stroke-dasharray="5 4" stroke-width="1.3" />
-                            <line x1="56" y1="112" x2="664" y2="112" stroke="rgba(15,118,110,0.16)" stroke-dasharray="3 3" stroke-width="1" />
-                            <line x1="56" y1="154" x2="664" y2="154" stroke="rgba(15,118,110,0.34)" stroke-width="1.2" />
-
-                            <text x="0" y="28" fill="#3D5754" font-size="11.5" font-family="JetBrains Mono, monospace">08:30</text>
-                            <text x="0" y="72" fill="#9A3412" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">08:15</text>
-                            <text x="0" y="116" fill="#3D5754" font-size="11.5" font-family="JetBrains Mono, monospace">07:55</text>
-                            <text x="0" y="158" fill="#3D5754" font-size="11.5" font-family="JetBrains Mono, monospace">07:35</text>
-
-                            <!-- 23 Okt -->
-                            <rect x="82" y="100" width="42" height="54" rx="6" fill="#0F766E" />
-                            <text x="103" y="92" text-anchor="middle" fill="#0F2E2B" font-size="11.5" font-weight="600" font-family="JetBrains Mono, monospace">07:50</text>
-                            <text x="103" y="174" text-anchor="middle" fill="#3D5754" font-size="11.5" font-weight="600">23 Okt</text>
-
-                            <!-- 26 Okt -->
-                            <rect x="168" y="103" width="42" height="51" rx="6" fill="#0F766E" />
-                            <text x="189" y="95" text-anchor="middle" fill="#0F2E2B" font-size="11.5" font-weight="600" font-family="JetBrains Mono, monospace">07:49</text>
-                            <text x="189" y="174" text-anchor="middle" fill="#3D5754" font-size="11.5" font-weight="600">26 Okt</text>
-
-                            <!-- 27 Okt -->
-                            <rect x="254" y="90" width="42" height="64" rx="6" fill="#0F766E" />
-                            <text x="275" y="82" text-anchor="middle" fill="#0F2E2B" font-size="11.5" font-weight="600" font-family="JetBrains Mono, monospace">07:55</text>
-                            <text x="275" y="174" text-anchor="middle" fill="#3D5754" font-size="11.5" font-weight="600">27 Okt</text>
-
-                            <!-- 29 Okt -->
-                            <rect x="340" y="98" width="42" height="56" rx="6" fill="#0F766E" />
-                            <text x="361" y="90" text-anchor="middle" fill="#0F2E2B" font-size="11.5" font-weight="600" font-family="JetBrains Mono, monospace">07:51</text>
-                            <text x="361" y="174" text-anchor="middle" fill="#3D5754" font-size="11.5" font-weight="600">29 Okt</text>
-
-                            <!-- 30 Okt (Terlambat - Orange #F97316) -->
-                            <rect x="426" y="40" width="42" height="114" rx="6" fill="#F97316" />
-                            <text x="447" y="32" text-anchor="middle" fill="#9A3412" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">08:24</text>
-                            <text x="447" y="174" text-anchor="middle" fill="#9A3412" font-size="11.5" font-weight="700">30 Okt</text>
-
-                            <!-- 31 Okt -->
-                            <rect x="512" y="106" width="42" height="48" rx="6" fill="#0F766E" />
-                            <text x="533" y="98" text-anchor="middle" fill="#0F2E2B" font-size="11.5" font-weight="600" font-family="JetBrains Mono, monospace">07:48</text>
-                            <text x="533" y="174" text-anchor="middle" fill="#3D5754" font-size="11.5" font-weight="600">31 Okt</text>
-
-                            <!-- 1 Nov (Hari Ini) -->
-                            <rect x="598" y="96" width="42" height="58" rx="6" fill="#115E59" />
-                            <text x="619" y="88" text-anchor="middle" fill="#0F766E" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">07:52</text>
-                            <text x="619" y="174" text-anchor="middle" fill="#0F766E" font-size="11.5" font-weight="800">Hari Ini</text>
-                        </svg>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 8-Layer Verification Ledger -->
-            <section class="sage-card p-6 sm:p-7 space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-sage-border">
-                    <div>
-                        <span class="eyebrow-tag">Audit Telemetri Server</span>
-                        <h2 class="text-lg font-extrabold text-teal tracking-tight mt-2">
-                            Bukti Pemeriksaan Keamanan Cabang
-                        </h2>
-                    </div>
-                    <span class="font-mono text-xs font-bold text-teal bg-sage-recessed border border-sage-recessedBorder px-3 py-1.5 rounded-full tabular-nums">
-                        LOG #ATT-20261101-081
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div class="sage-subcard p-4 flex items-center justify-between gap-2">
-                        <div>
-                            <div class="text-xs font-bold text-ink">1. Cabang &amp; Kode QR</div>
-                            <div class="font-mono text-xs text-muted mt-0.5">{{ $lokasi->nama_lokasi }} ({{ $lokasi->kode_cabang ?? 'CBG' }})</div>
-                        </div>
-                        <span class="badge-pill badge-teal-solid">Terkunci</span>
-                    </div>
-
-                    <div class="sage-subcard p-4 flex items-center justify-between gap-2">
-                        <div>
-                            <div class="text-xs font-bold text-ink">2. Sesi &amp; Identitas Akun</div>
-                            <div class="font-mono text-xs text-muted mt-0.5">{{ $user?->nik ?? session('auth_user.nik') }}</div>
-                        </div>
-                        <span class="badge-pill badge-teal-solid">Sah</span>
-                    </div>
-
-                    <div class="sage-subcard p-4 flex items-center justify-between gap-2">
-                        <div>
-                            <div class="text-xs font-bold text-ink">3. IP Publik Wi-Fi Cabang</div>
-                            <div class="font-mono text-xs text-muted mt-0.5 tabular-nums">{{ $clientIp }}</div>
-                        </div>
-                        <span class="badge-pill {{ $ipAllowed ? 'badge-teal-solid' : 'badge-orange-solid' }}">{{ $ipAllowed ? 'Wi-Fi Sah' : 'Bukan Wi-Fi' }}</span>
-                    </div>
-
-                    <div class="sage-subcard p-4 flex items-center justify-between gap-2">
-                        <div>
-                            <div class="text-xs font-bold text-ink">4. Batas Radius Geofence</div>
-                            <div class="font-mono text-xs text-muted mt-0.5 tabular-nums"><= {{ number_format($lokasi->radius_meters, 0, ',', '.') }} meter</div>
-                        </div>
-                        <span class="badge-pill badge-teal-solid">Aktif</span>
-                    </div>
-                </div>
-            </section>
-
+    <!-- ROW 2: RIWAYAT TERBARU -->
+    <section class="sage-card p-6 sm:p-7 space-y-4">
+        <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-sage-border">
+            <div>
+                <h2 id="recentHistoryHeading" class="text-lg font-extrabold text-teal tracking-tight">Riwayat Kehadiran Terbaru</h2>
+                <p class="text-xs text-muted mt-0.5">5 catatan presensi terakhir bulan {{ $monthName }}.</p>
+            </div>
+            <a href="{{ route('karyawan.riwayat') }}" class="btn-cta-secondary !min-h-[36px] !py-1.5 !px-4 text-xs shrink-0">
+                <span>Lihat Semua</span>
+            </a>
         </div>
 
-        <!-- Right (4 cols): Recent Activity & Bound Hardware Card -->
-        <aside class="lg:col-span-4 space-y-6">
-
-            <!-- Activity Feed -->
-            <section class="sage-card p-6 space-y-5">
-                <div class="flex items-center justify-between pb-3.5 border-b border-sage-border">
-                    <div>
-                        <span class="eyebrow-tag">Jurnal Presensi</span>
-                        <h2 class="text-base font-extrabold text-teal tracking-tight mt-1.5">Aktivitas Terakhir</h2>
-                    </div>
-                    <span class="font-mono text-xs font-bold text-teal bg-sage-recessed border border-sage-recessedBorder px-2.5 py-1 rounded-full">4 Log</span>
-                </div>
-
-                <div class="space-y-3">
-                    <div class="sage-subcard p-3.5 flex items-center justify-between gap-2">
-                        <div>
-                            <div class="text-xs font-bold text-ink">Absen Masuk (Hari Ini)</div>
-                            <div class="font-mono text-[11px] text-muted mt-0.5 tabular-nums">1 Nov · 07:52 WIB · 18 m</div>
-                        </div>
-                        <span class="badge-pill badge-teal-solid">Valid</span>
-                    </div>
-
-                    <div class="sage-subcard p-3.5 flex items-center justify-between gap-2">
-                        <div>
-                            <div class="text-xs font-bold text-ink">Absen Pulang</div>
-                            <div class="font-mono text-[11px] text-muted mt-0.5 tabular-nums">31 Okt · 17:04 WIB · 9j 16m</div>
-                        </div>
-                        <span class="badge-pill badge-neutral">Selesai</span>
-                    </div>
-
-                    <div class="sage-subcard p-3.5 flex items-center justify-between gap-2">
-                        <div>
-                            <div class="text-xs font-bold text-ink">Absen Masuk (Telat)</div>
-                            <div class="font-mono text-[11px] text-muted mt-0.5 tabular-nums">30 Okt · 08:24 WIB · +24m</div>
-                        </div>
-                        <span class="badge-pill badge-orange-solid">Telat</span>
-                    </div>
-
-                    <div class="sage-subcard p-3.5 flex items-center justify-between gap-2">
-                        <div>
-                            <div class="text-xs font-bold text-ink">Cuti Tahunan</div>
-                            <div class="font-mono text-[11px] text-muted mt-0.5 tabular-nums">28 Okt · 1 Hari · HRD</div>
-                        </div>
-                        <span class="badge-pill badge-teal-solid">Disetujui</span>
-                    </div>
-                </div>
-
-                <a href="{{ route('karyawan.riwayat') }}" class="btn-cta-secondary w-full text-xs">
-                    <span>Lihat Seluruh Riwayat (22)</span>
-                    <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-                </a>
-            </section>
-
-        </aside>
-
-    </div>
+        <div tabindex="0" role="region" aria-labelledby="recentHistoryHeading" class="sage-table-wrap">
+            <table class="sage-table responsive-cards">
+                <caption class="sr-only">5 catatan presensi terakhir</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Tanggal</th>
+                        <th scope="col">Masuk &amp; Pulang</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($recentRecords as $record)
+                        @php
+                            $isLeaveRow = $record->isLeaveStatus();
+                            $isLate = $record->isLate();
+                            $badgeClass = $isLeaveRow ? 'badge-emerald' : ($isLate ? 'badge-orange-solid' : 'badge-teal-solid');
+                            $statusText = $isLeaveRow
+                                ? ucfirst($record->status)
+                                : ($isLate ? 'Telat '.$record->late_minutes.'m' : 'Tepat Waktu');
+                            $masukStr = $record->masuk_at ? $record->masukLocal()->format('H:i').' WIB' : '-';
+                            $pulangStr = $record->pulang_at ? $record->pulangLocal()->format('H:i').' WIB' : '-';
+                        @endphp
+                        <tr>
+                            <th scope="row" class="font-normal font-bold text-ink">
+                                {{ $record->attendance_date->locale('id')->translatedFormat('l, j M Y') }}
+                            </th>
+                            <td data-label="Masuk &amp; Pulang" class="font-mono text-xs text-ink tabular-nums">
+                                {{ $isLeaveRow ? 'Seharian' : $masukStr.' · '.$pulangStr }}
+                            </td>
+                            <td data-label="Status">
+                                <span class="badge-pill {{ $badgeClass }}">{{ $statusText }}</span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="3" class="text-center text-xs text-muted py-8">
+                                Belum ada catatan presensi pada bulan {{ $monthName }}.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
 
 </div>
 @endsection

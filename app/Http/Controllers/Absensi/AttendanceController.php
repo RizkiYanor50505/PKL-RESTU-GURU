@@ -8,6 +8,7 @@ use App\Models\PengajuanIzin;
 use App\Models\Presensi;
 use App\Models\User;
 use App\Services\AttendanceRecapService;
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -72,6 +73,7 @@ class AttendanceController extends Controller
             'leaveDaysThisMonth' => $monthRecords->filter(fn (Presensi $record) => $record->isLeaveStatus())->count(),
             'workingDays' => $this->countWorkingDays($now),
             'lateRecords' => $monthRecords->filter(fn (Presensi $record) => $record->isLate()),
+            'recentRecords' => $monthRecords->take(5),
             'latestRecord' => $monthRecords->first(fn (Presensi $record) => $record->masuk_at !== null)
                 ?? Presensi::query()->where('nik', $nik)->whereNotNull('masuk_at')->latest('masuk_at')->first(),
             'usedAnnualDays' => $usedAnnualDays,
@@ -150,7 +152,7 @@ class AttendanceController extends Controller
     }
 
     /**
-     * Show the Manajemen command center scoped to the selected or assigned branch.
+     * Show today's attendance summary and today's verification log for the selected branch.
      */
     public function adminDashboard(Request $request): View
     {
@@ -190,30 +192,14 @@ class AttendanceController extends Controller
                 ->count();
         }
 
-        $pendingLeaves = PengajuanIzin::query()
-            ->with('user')
+        $pendingLeaveCount = PengajuanIzin::query()
             ->whereHas('user', fn ($query) => $query->where('lokasi_id', $lokasi->id))
             ->where('status_izin', PengajuanIzin::STATUS_PENDING)
-            ->oldest()
-            ->get();
-
-        $selectedMonth = (string) $request->query('month', $now->format('Y-m'));
-        $recap = $this->recapService->monthlyBranchRecap($lokasi, $selectedMonth, $branchEmployees);
+            ->count();
 
         if ($manager !== null && ! $manager->isSuperAdmin()) {
-            $request->attributes->set('_pending_leave_count', $pendingLeaves->count());
+            $request->attributes->set('_pending_leave_count', $pendingLeaveCount);
         }
-
-        $availableMonths = collect(range(0, 5))
-            ->map(function (int $offset) use ($now): array {
-                $dt = $now->copy()->startOfMonth()->subMonths($offset);
-
-                return [
-                    'value' => $dt->format('Y-m'),
-                    'label' => $dt->copy()->locale('id')->translatedFormat('F Y'),
-                ];
-            })
-            ->all();
 
         $divisions = $branchEmployees
             ->pluck('division')
@@ -226,18 +212,169 @@ class AttendanceController extends Controller
             'lokasi' => $lokasi,
             'branches' => $branches,
             'isSuperAdmin' => $manager === null || $manager->isSuperAdmin(),
-            'isCentralManager' => $manager === null || $manager->isSuperAdmin(),
-            'branchEmployees' => $branchEmployees,
+            'totalEmployees' => $branchEmployees->count(),
             'todayLogs' => $todayLogs,
             'onTimeTodayCount' => $onTimeTodayCount,
             'lateTodayCount' => $lateTodayCount,
             'presentTodayCount' => $presentTodayCount,
             'onLeaveTodayCount' => $onLeaveTodayCount,
-            'pendingLeaves' => $pendingLeaves,
-            'recap' => $recap,
-            'availableMonths' => $availableMonths,
+            'pendingLeaveCount' => $pendingLeaveCount,
             'divisions' => $divisions,
         ]);
+    }
+
+    /**
+     * Show monthly attendance and lateness recap for the selected branch.
+     */
+    public function adminRekap(Request $request): View
+    {
+        $tz = config('attendance.timezone', 'Asia/Jakarta');
+        $now = now($tz);
+
+        $manager = $this->currentUser($request);
+        $branches = $this->accessibleBranches($request);
+        $lokasi = $this->resolveManagedBranch($request, $request->integer('lokasi_id') ?: null);
+        $selectedMonth = (string) $request->query('month', $now->format('Y-m'));
+
+        $branchEmployees = User::query()
+            ->where('role', 'karyawan')
+            ->where('is_active', true)
+            ->where('lokasi_id', $lokasi->id)
+            ->orderBy('name')
+            ->get();
+
+        $recap = $this->recapService->monthlyBranchRecap($lokasi, $selectedMonth, $branchEmployees);
+
+        return view('absensi.admin.rekap', [
+            'lokasi' => $lokasi,
+            'branches' => $branches,
+            'isSuperAdmin' => $manager === null || $manager->isSuperAdmin(),
+            'recap' => $recap,
+            'availableMonths' => $this->availableMonths($now),
+        ]);
+    }
+
+    /**
+     * Show leave approval queue and direct management leave input for the branch.
+     */
+    public function adminIzin(Request $request): View
+    {
+        $manager = $this->currentUser($request);
+        $branches = $this->accessibleBranches($request);
+        $lokasi = $this->resolveManagedBranch($request, $request->integer('lokasi_id') ?: null);
+
+        $branchEmployees = User::query()
+            ->where('role', 'karyawan')
+            ->where('is_active', true)
+            ->where('lokasi_id', $lokasi->id)
+            ->orderBy('name')
+            ->get();
+
+        $pendingLeaves = PengajuanIzin::query()
+            ->with('user')
+            ->whereHas('user', fn ($query) => $query->where('lokasi_id', $lokasi->id))
+            ->where('status_izin', PengajuanIzin::STATUS_PENDING)
+            ->oldest()
+            ->get();
+
+        if ($manager !== null && ! $manager->isSuperAdmin()) {
+            $request->attributes->set('_pending_leave_count', $pendingLeaves->count());
+        }
+
+        return view('absensi.admin.izin', [
+            'lokasi' => $lokasi,
+            'branches' => $branches,
+            'isSuperAdmin' => $manager === null || $manager->isSuperAdmin(),
+            'branchEmployees' => $branchEmployees,
+            'pendingLeaves' => $pendingLeaves,
+        ]);
+    }
+
+    /**
+     * Show branch geofence, Wi-Fi IP, QR, and location history settings.
+     */
+    public function adminPengaturan(Request $request): View
+    {
+        $manager = $this->currentUser($request);
+        $branches = $this->accessibleBranches($request);
+        $lokasi = $this->resolveManagedBranch($request, $request->integer('lokasi_id') ?: null);
+
+        return view('absensi.admin.pengaturan', [
+            'lokasi' => $lokasi,
+            'branches' => $branches,
+            'isSuperAdmin' => $manager === null || $manager->isSuperAdmin(),
+        ]);
+    }
+
+    /**
+     * Show dedicated monthly attendance & leave detail page for a single employee.
+     */
+    public function adminEmployeeDetail(Request $request, User $user): View
+    {
+        $manager = $this->currentUser($request);
+        if ($manager !== null && ! $manager->isSuperAdmin() && $user->lokasi_id !== $manager->lokasi_id) {
+            abort(403, 'Anda tidak memiliki otoritas melihat detail karyawan cabang lain.');
+        }
+
+        $user->loadMissing(['lokasi', 'shift']);
+        $tz = config('attendance.timezone', 'Asia/Jakarta');
+        $now = now($tz);
+        $selectedMonth = (string) $request->query('month', $now->format('Y-m'));
+
+        $parsedMonth = preg_match('/^\d{4}-\d{2}$/', $selectedMonth) === 1
+            ? Carbon::createFromFormat('Y-m', $selectedMonth, $tz)->startOfMonth()
+            : $now->copy()->startOfMonth();
+
+        $monthStart = $parsedMonth->copy()->startOfMonth()->toDateString();
+        $monthEnd = $parsedMonth->copy()->endOfMonth()->toDateString();
+        $lokasi = $user->lokasi ?? $this->resolveManagedBranch($request, $request->integer('lokasi_id') ?: null);
+
+        $presensis = Presensi::query()
+            ->where('user_id', $user->id)
+            ->whereDate('attendance_date', '>=', $monthStart)
+            ->whereDate('attendance_date', '<=', $monthEnd)
+            ->orderByDesc('attendance_date')
+            ->get();
+
+        $leaves = PengajuanIzin::query()
+            ->with('approver')
+            ->where('user_id', $user->id)
+            ->where(function ($query) use ($monthStart, $monthEnd): void {
+                $query->whereDate('tgl_mulai', '<=', $monthEnd)
+                    ->whereDate('tgl_selesai', '>=', $monthStart);
+            })
+            ->orderByDesc('tgl_mulai')
+            ->get();
+
+        $recap = $this->recapService->monthlyBranchRecap($lokasi, $parsedMonth->format('Y-m'), collect([$user]));
+        $employeeRecap = $recap['rows'][0] ?? null;
+
+        return view('absensi.admin.karyawan-show', [
+            'employee' => $user,
+            'lokasi' => $lokasi,
+            'recap' => $recap,
+            'employeeRecap' => $employeeRecap,
+            'presensis' => $presensis,
+            'leaves' => $leaves,
+            'availableMonths' => $this->availableMonths($now),
+        ]);
+    }
+
+    /**
+     * @return array<int, array{value: string, label: string}>
+     */
+    private function availableMonths(CarbonInterface $now): array
+    {
+        return collect(range(0, 5))
+            ->map(function (int $offset) use ($now): array {
+                $dt = $now->copy()->startOfMonth()->subMonths($offset);
+
+                return [
+                    'value' => $dt->format('Y-m'),
+                    'label' => $dt->copy()->locale('id')->translatedFormat('F Y'),
+                ];
+            })
+            ->all();
     }
 
     /**

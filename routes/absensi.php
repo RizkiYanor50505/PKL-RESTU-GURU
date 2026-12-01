@@ -46,6 +46,10 @@ Route::prefix('karyawan')->name('karyawan.')->middleware('role:karyawan')->group
 
 Route::prefix('admin')->name('admin.')->middleware('role:super_admin,manajer')->group(function () {
     Route::get('/dashboard', [AttendanceController::class, 'adminDashboard'])->name('dashboard');
+    Route::get('/rekap', [AttendanceController::class, 'adminRekap'])->name('rekap');
+    Route::get('/izin', [AttendanceController::class, 'adminIzin'])->name('izin');
+    Route::get('/pengaturan', [AttendanceController::class, 'adminPengaturan'])->name('pengaturan');
+    Route::get('/karyawan/{user}', [AttendanceController::class, 'adminEmployeeDetail'])->name('karyawan.show');
     Route::post('/lokasi', [AttendanceController::class, 'updateLokasi'])->name('lokasi.update');
     Route::delete('/lokasi/{lokasi}/riwayat/{index}', [AttendanceController::class, 'deleteLokasiHistory'])->whereNumber('index')->name('lokasi.history.delete');
     Route::post('/lokasi/{lokasi}/rotate-qr', [AttendanceController::class, 'rotateQr'])->name('lokasi.rotate-qr');
