@@ -192,7 +192,7 @@
             @if($records->hasPages())
                 <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div class="small text-muted">Menampilkan {{ $records->firstItem() }}–{{ $records->lastItem() }} dari {{ $records->total() }} servis</div>
-                    {{ $records->links() }}
+                    {{ $records->links('pagination::bootstrap-4') }}
                 </div>
             @endif
         @endif

@@ -142,7 +142,7 @@
             @if($reports->hasPages())
                 <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div class="small text-muted">Menampilkan {{ $reports->firstItem() }}–{{ $reports->lastItem() }} dari {{ $reports->total() }} laporan</div>
-                    {{ $reports->links() }}
+                    {{ $reports->links('pagination::bootstrap-4') }}
                 </div>
             @endif
         @endif

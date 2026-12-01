@@ -183,7 +183,7 @@
             @if($assets->hasPages())
                 <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div class="small text-muted">Menampilkan {{ $assets->firstItem() }}–{{ $assets->lastItem() }} dari {{ $assets->total() }} aset</div>
-                    {{ $assets->links() }}
+                    {{ $assets->links('pagination::bootstrap-4') }}
                 </div>
             @endif
         @endif
