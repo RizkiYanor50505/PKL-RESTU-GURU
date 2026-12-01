@@ -67,7 +67,7 @@ class KontrakSewaController extends Controller
 
     public function create(Request $request): View
     {
-        $titikReklames = TitikReklame::orderByRaw("FIELD(status_titik, 'Tersedia', 'Tersewa', 'Maintenance')")
+        $titikReklames = TitikReklame::orderByRaw("CASE status_titik WHEN 'Tersedia' THEN 1 WHEN 'Tersewa' THEN 2 WHEN 'Maintenance' THEN 3 ELSE 4 END")
             ->orderBy('kode_titik')
             ->get();
         $kliens = Klien::orderBy('nama_klien')->get();
