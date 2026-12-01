@@ -16,12 +16,16 @@ class Lokasi extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'kode_cabang',
         'nama_lokasi',
         'latitude',
         'longitude',
         'radius_meters',
         'qr_token',
         'allowed_ips',
+        'qr_rotated_at',
+        'qr_auto_rotate_minutes',
+        'location_history',
     ];
 
     /**
@@ -34,7 +38,18 @@ class Lokasi extends Model
             'longitude' => 'float',
             'radius_meters' => 'integer',
             'allowed_ips' => 'array',
+            'qr_rotated_at' => 'datetime',
+            'qr_auto_rotate_minutes' => 'integer',
+            'location_history' => 'array',
         ];
+    }
+
+    /**
+     * @return HasMany<User, $this>
+     */
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
     }
 
     /**

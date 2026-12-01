@@ -25,6 +25,6 @@ return [
 
     'radius_meters' => (float) env('ATTENDANCE_RADIUS_METERS', 100),
 
-    'max_accuracy_meters' => (float) env('ATTENDANCE_MAX_ACCURACY_METERS', 50),
+    'max_accuracy_meters' => (float) env('ATTENDANCE_MAX_ACCURACY_METERS', 250),
 
 ];

@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Absensi;
 
 use App\Http\Controllers\Controller;
 use App\Models\PengajuanIzin;
+use App\Models\Presensi;
 use App\Models\User;
+use Carbon\CarbonPeriod;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -80,8 +84,60 @@ class LeaveController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Pengajuan izin Anda telah masuk ke antrean verifikasi HRD.',
+            'message' => 'Pengajuan izin Anda telah masuk ke antrean verifikasi Manajemen.',
             'id' => $leave->id,
+        ], 201);
+    }
+
+    /**
+     * Direct leave (cuti) input by Manajemen that immediately marks attendance status as cuti.
+     */
+    public function storeByManagement(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'tgl_mulai' => ['required', 'date'],
+            'tgl_selesai' => ['required', 'date', 'after_or_equal:tgl_mulai'],
+            'alasan' => ['required', 'string', 'max:1000'],
+            'foto_bukti' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:2048'],
+        ]);
+
+        $manager = $this->currentManager($request);
+        $employee = User::query()->whereKey($validated['user_id'])->where('role', 'karyawan')->firstOrFail();
+
+        if ($manager !== null && ! $manager->isSuperAdmin() && $employee->lokasi_id !== $manager->lokasi_id) {
+            abort(403, 'Anda hanya dapat menginput cuti untuk karyawan cabang Anda sendiri.');
+        }
+
+        $path = $request->hasFile('foto_bukti')
+            ? $request->file('foto_bukti')->store(self::PROOF_DIRECTORY, self::PROOF_DISK)
+            : null;
+
+        $leave = DB::transaction(function () use ($validated, $employee, $manager, $path): PengajuanIzin {
+            $leave = PengajuanIzin::create([
+                'user_id' => $employee->id,
+                'jenis' => 'Cuti Tahunan',
+                'tgl_mulai' => $validated['tgl_mulai'],
+                'tgl_selesai' => $validated['tgl_selesai'],
+                'alasan' => trim($validated['alasan']),
+                'foto_bukti' => $path,
+                'status_izin' => PengajuanIzin::STATUS_APPROVED,
+                'approved_by' => $manager?->id,
+                'catatan_admin' => 'Diinput langsung oleh Manajemen.',
+            ]);
+
+            $this->syncPresensiForApprovedLeave($leave, $employee, true);
+
+            return $leave;
+        });
+
+        $daysCount = $leave->durationDays();
+
+        return response()->json([
+            'success' => true,
+            'id' => $leave->id,
+            'days_count' => $daysCount,
+            'message' => 'Cuti '.$employee->name.' ('.$daysCount.' hari) disimpan dan status presensi otomatis ditandai Cuti.',
         ], 201);
     }
 
@@ -95,6 +151,13 @@ class LeaveController extends Controller
             'catatan_admin' => ['nullable', 'string', 'max:500'],
         ]);
 
+        $izin->loadMissing('user');
+        $manager = $this->currentManager($request);
+
+        if ($manager !== null && ! $manager->isSuperAdmin() && $izin->user?->lokasi_id !== $manager->lokasi_id) {
+            abort(403, 'Anda tidak memiliki otoritas memutuskan izin karyawan cabang lain.');
+        }
+
         if (! $izin->isPending()) {
             return response()->json([
                 'success' => false,
@@ -102,19 +165,33 @@ class LeaveController extends Controller
             ], 409);
         }
 
-        $izin->update([
-            'status_izin' => $validated['status'],
-            'approved_by' => User::query()->where('nik', $request->session()->get('auth_user.nik'))->value('id'),
-            'catatan_admin' => $validated['catatan_admin'] ?? null,
-        ]);
-
         $approved = $validated['status'] === PengajuanIzin::STATUS_APPROVED;
+
+        DB::transaction(function () use ($izin, $validated, $manager, $approved): void {
+            $izin->update([
+                'status_izin' => $validated['status'],
+                'approved_by' => $manager?->id,
+                'catatan_admin' => $validated['catatan_admin'] ?? null,
+            ]);
+
+            if ($approved && $izin->user !== null) {
+                $this->syncPresensiForApprovedLeave($izin, $izin->user, false);
+            }
+        });
+
+        $pendingQuery = PengajuanIzin::query()->where('status_izin', PengajuanIzin::STATUS_PENDING);
+        $branchId = ($manager !== null && ! $manager->isSuperAdmin())
+            ? $manager->lokasi_id
+            : $izin->user?->lokasi_id;
+        if ($branchId !== null) {
+            $pendingQuery->whereHas('user', fn ($query) => $query->where('lokasi_id', $branchId));
+        }
 
         return response()->json([
             'success' => true,
             'status' => $izin->status_izin,
             'message' => 'Izin '.$izin->user->name.($approved ? ' telah disetujui.' : ' telah ditolak.'),
-            'pending_count' => PengajuanIzin::query()->where('status_izin', PengajuanIzin::STATUS_PENDING)->count(),
+            'pending_count' => $pendingQuery->count(),
         ]);
     }
 
@@ -124,14 +201,76 @@ class LeaveController extends Controller
     public function proof(Request $request, PengajuanIzin $izin): BinaryFileResponse
     {
         abort_unless($izin->foto_bukti !== null, 404);
+        $izin->loadMissing('user');
 
         $role = $request->session()->get('auth_role');
         if ($role === 'karyawan') {
             $user = User::query()->where('nik', $request->session()->get('auth_user.nik'))->first();
             abort_unless($user !== null && $izin->user_id === $user->id, 403, 'Anda tidak berhak melihat berkas ini.');
+        } else {
+            $manager = $this->currentManager($request);
+            if ($manager !== null && ! $manager->isSuperAdmin() && $izin->user?->lokasi_id !== $manager->lokasi_id) {
+                abort(403, 'Anda tidak berhak melihat lampiran karyawan cabang lain.');
+            }
         }
 
         return response()->file(Storage::disk(self::PROOF_DISK)->path($izin->foto_bukti));
+    }
+
+    /**
+     * Sync full-day approved leaves (Cuti, Sakit, Izin Khusus) into presensis so dates stay non-empty.
+     */
+    private function syncPresensiForApprovedLeave(PengajuanIzin $leave, User $employee, bool $overwriteExisting): void
+    {
+        // Izin Terlambat keeps the scan late_minutes intact so recap highlights Kuning automatically
+        if ($leave->jenis === 'Izin Terlambat' || ! is_string($employee->nik) || $employee->nik === '') {
+            return;
+        }
+
+        $status = match ($leave->jenis) {
+            'Sakit' => Presensi::STATUS_SICK,
+            'Izin Khusus' => Presensi::STATUS_EXCUSED,
+            default => Presensi::STATUS_LEAVE,
+        };
+
+        $note = $leave->jenis.' - '.Str::limit($leave->alasan, 180);
+
+        foreach (CarbonPeriod::create($leave->tgl_mulai, $leave->tgl_selesai) as $date) {
+            $dateStr = $date->toDateString();
+            $existing = Presensi::query()
+                ->where('nik', $employee->nik)
+                ->whereDate('attendance_date', $dateStr)
+                ->first();
+
+            if ($existing !== null && $existing->masuk_at !== null && ! $overwriteExisting) {
+                continue;
+            }
+
+            Presensi::updateOrCreate(
+                [
+                    'nik' => $employee->nik,
+                    'attendance_date' => $dateStr,
+                ],
+                [
+                    'user_id' => $employee->id,
+                    'lokasi_id' => $employee->lokasi_id,
+                    'pengajuan_izin_id' => $leave->id,
+                    'status' => $status,
+                    'late_minutes' => 0,
+                    'keterangan' => $note,
+                ]
+            );
+        }
+    }
+
+    private function currentManager(Request $request): ?User
+    {
+        $nik = $request->session()->get('auth_user.nik');
+        if (! is_string($nik) || $nik === '') {
+            return null;
+        }
+
+        return User::query()->where('nik', $nik)->first();
     }
 
     /**

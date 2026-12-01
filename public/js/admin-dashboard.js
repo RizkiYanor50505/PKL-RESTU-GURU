@@ -68,7 +68,7 @@
 
         const countEl = document.getElementById('adminRowCount');
         if (countEl) {
-            countEl.textContent = `${visibleCount} dari 45 catatan`;
+            countEl.textContent = `${visibleCount} dari ${rows.length} catatan`;
         }
 
         const emptyState = document.getElementById('adminEmptyState');
@@ -135,29 +135,29 @@
         const sitiPill = document.getElementById('rowSitiStatusPill');
         if (sitiPill) {
             sitiPill.textContent = outcome ? 'Disetujui' : 'Ditolak';
-            sitiPill.className = 'badge-pill ' + (outcome ? 'badge-emerald' : 'badge-rose');
+            sitiPill.className = 'badge-pill ' + (outcome ? 'badge-teal' : 'badge-papaya-alert');
         }
 
         const queueBadge = document.getElementById('approvalQueueBadge');
         if (queueBadge) {
             queueBadge.textContent = pending > 0 ? pending + ' Menunggu' : 'Semua Selesai';
-            queueBadge.className = 'badge-pill ' + (pending > 0 ? 'badge-amber' : 'badge-emerald');
+            queueBadge.className = 'badge-pill ' + (pending > 0 ? 'badge-papaya' : 'badge-teal');
         }
 
         const kpiSub = document.getElementById('kpiLeaveSub');
         if (kpiSub) {
             kpiSub.textContent = pending + ' Menunggu Keputusan';
-            kpiSub.className = 'text-[11px] font-semibold ' + (pending > 0 ? 'text-amber-800' : 'text-emerald-700');
+            kpiSub.className = 'text-[11px] font-semibold ' + (pending > 0 ? 'text-papaya-text' : 'text-teal');
         }
 
         const hero = document.getElementById('heroPendingLeave');
-        if (hero) hero.textContent = pending > 0 ? pending + ' berkas izin' : 'tidak ada berkas izin';
+        if (hero) hero.textContent = pending > 0 ? pending + ' Berkas Izin Menunggu' : '0 Berkas Izin Menunggu';
 
         const list = document.getElementById('approvalList');
         if (list && pending === 0 && !document.getElementById('approvalEmpty')) {
             const empty = document.createElement('div');
             empty.id = 'approvalEmpty';
-            empty.className = 'sub-tray p-4 text-xs font-semibold ' + (outcome ? 'text-emerald-700' : 'text-rose-700');
+            empty.className = 'sub-tray p-4 text-xs font-semibold ' + (outcome ? 'text-teal-deep' : 'text-papaya-strong');
             empty.textContent = 'Tidak ada pengajuan izin yang menunggu keputusan.';
             list.appendChild(empty);
         }
@@ -220,16 +220,6 @@
         }
     }
 
-    function handleDeviceReset(e) {
-        if (e && typeof e.preventDefault === 'function') e.preventDefault();
-        const input = document.getElementById('resetDeviceNik');
-        const target = input ? (input.value.trim() || 'Karyawan') : 'Karyawan';
-        if (typeof window.showToast === 'function') {
-            window.showToast('Perangkat Direset', 'Kunci perangkat untuk ' + target + ' telah dibuka.', true);
-        }
-        if (input) input.value = '';
-    }
-
     // =========================================================
     // QR CODE MODAL, GENERATION & ROTATION
     // =========================================================
@@ -246,8 +236,8 @@
                     text: safeToken,
                     width: 176,
                     height: 176,
-                    colorDark: '#0B0F14',
-                    colorLight: '#FFFFFF',
+                    colorDark: '#093C3F',
+                    colorLight: '#F4F6F7',
                     correctLevel: QRCode.CorrectLevel.M
                 });
                 rendered = true;
@@ -292,8 +282,10 @@
     }
 
     function generateNewQrTokenField() {
-        const randomHex = Math.floor(1000 + Math.random() * 9000).toString(16).toUpperCase();
-        const newToken = 'LOC-PST-' + randomHex;
+        const cfg = getConfig();
+        const prefix = cfg.kodeCabang || 'CBG';
+        const randomHex = Math.floor(4096 + Math.random() * 61440).toString(16).toUpperCase();
+        const newToken = 'LOC-' + prefix + '-' + randomHex;
         const qrInput = document.getElementById('lokasiQrTokenInput');
         if (qrInput) {
             qrInput.value = newToken;
@@ -302,53 +294,123 @@
     }
 
     async function rotateQrToken() {
-        const newToken = generateNewQrTokenField();
-        const tokenEl = document.getElementById('activeQrTokenText');
-        if (tokenEl) {
-            tokenEl.textContent = 'Token: ' + newToken;
+        const cfg = getConfig();
+        const rotateUrl = cfg.rotateQrUrl;
+
+        if (!rotateUrl) {
+            return;
         }
 
-        renderModalQr(newToken);
-
-        if (typeof window.showToast === 'function') {
-            window.showToast('Token QR Diperbarui', 'Token baru: ' + newToken + '. Menyimpan ke database...', true);
-        }
-
-        // Auto-save silently to backend
         try {
-            const cfg = getConfig();
-            const latInput = document.getElementById('lokasiLatInput');
-            const lngInput = document.getElementById('lokasiLngInput');
-            const radiusInput = document.getElementById('lokasiRadiusInput');
-            const namaInput = document.getElementById('lokasiNamaInput');
-            const ipInput = document.getElementById('lokasiAllowedIpsInput');
-
-            const payload = {
-                nama_lokasi: namaInput ? namaInput.value : cfg.officeName,
-                latitude: parseCoord(latInput ? latInput.value : null, cfg.latitude),
-                longitude: parseCoord(lngInput ? lngInput.value : null, cfg.longitude),
-                radius_meters: parseInt(radiusInput ? radiusInput.value : cfg.radiusMeters, 10) || 10,
-                qr_token: newToken,
-                allowed_ips: ipInput ? ipInput.value : ''
-            };
-
-            const res = await fetch(cfg.updateLokasiUrl, {
+            const res = await fetch(rotateUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': cfg.csrfToken
                 },
-                body: JSON.stringify(payload)
+                body: JSON.stringify({})
             });
             const data = await res.json();
             if (res.ok && data.success) {
+                const newToken = data.qr_token;
+                const qrInput = document.getElementById('lokasiQrTokenInput');
+                if (qrInput) qrInput.value = newToken;
+                const tokenEl = document.getElementById('activeQrTokenText');
+                if (tokenEl) tokenEl.textContent = 'Token: ' + newToken;
+                renderModalQr(newToken);
                 if (typeof window.showToast === 'function') {
-                    window.showToast('Token QR Tersimpan', 'Token aktif ' + newToken + ' berhasil disimpan permanen.', true);
+                    window.showToast('Token QR Diperbarui', 'Token aktif ' + newToken + ' tersimpan di server.', true);
                 }
+            } else if (typeof window.showToast === 'function') {
+                window.showToast('Gagal Rotasi QR', data.message || 'Tidak dapat memperbarui token QR.', false);
             }
         } catch (err) {
-            console.warn('[hadir.in] Auto-save token deferred:', err);
+            if (typeof window.showToast === 'function') {
+                window.showToast('Kesalahan Jaringan', 'Tidak dapat menghubungi server.', false);
+            }
+        }
+    }
+
+    function downloadQrImage() {
+        const container = document.getElementById('modalQrCodeContainer');
+        let qrSource = container ? (container.querySelector('canvas') || container.querySelector('img')) : null;
+        if (!qrSource && typeof QRCode === 'undefined') {
+            if (typeof window.showToast === 'function') {
+                window.showToast('QR Belum Siap', 'Buka modal QR terlebih dahulu sebelum mengunduh.', false);
+            }
+            return;
+        }
+
+        const cfg = getConfig();
+        const officeName = document.getElementById('modalQrOfficeName')?.textContent || cfg.officeName || 'Cabang';
+        const token = document.getElementById('lokasiQrTokenInput')?.value || cfg.qrToken || 'QR';
+        const code = cfg.kodeCabang || 'CBG';
+
+        let tempContainer = null;
+        if (typeof QRCode !== 'undefined') {
+            tempContainer = document.createElement('div');
+            tempContainer.style.position = 'fixed';
+            tempContainer.style.left = '-9999px';
+            tempContainer.style.top = '0';
+            document.body.appendChild(tempContainer);
+            new QRCode(tempContainer, {
+                text: token,
+                width: 336,
+                height: 336,
+                colorDark: '#000000',
+                colorLight: '#FFFFFF',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+            const hiContrastSource = tempContainer.querySelector('canvas') || tempContainer.querySelector('img');
+            if (hiContrastSource) {
+                qrSource = hiContrastSource;
+            }
+        }
+
+        const out = document.createElement('canvas');
+        out.width = 520;
+        out.height = 610;
+        const ctx = out.getContext('2d');
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillRect(0, 0, out.width, out.height);
+
+        ctx.fillStyle = '#0F766E';
+        ctx.font = 'bold 22px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(officeName, out.width / 2, 52);
+
+        ctx.fillStyle = '#3D5754';
+        ctx.font = '600 13px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillText('hadir.in · QR Presensi Resmi Cabang', out.width / 2, 76);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(60, 100, 400, 400);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(qrSource, 92, 132, 336, 336);
+
+        if (tempContainer) {
+            tempContainer.remove();
+        }
+
+        ctx.fillStyle = '#0F2E2B';
+        ctx.font = 'bold 20px "JetBrains Mono", monospace';
+        ctx.fillText(token, out.width / 2, 548);
+
+        ctx.fillStyle = '#3D5754';
+        ctx.font = '500 12px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillText('Kode Cabang: ' + code, out.width / 2, 574);
+
+        const link = document.createElement('a');
+        link.href = out.toDataURL('image/png');
+        link.download = 'QR_' + code + '_' + token + '.png';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        if (typeof window.showToast === 'function') {
+            window.showToast('QR Diunduh', 'Gambar QR_' + code + '_' + token + '.png berhasil diunduh.', true);
         }
     }
 
@@ -374,16 +436,16 @@
             '<meta charset="UTF-8">' +
             '<title>Lembar QR Presensi - ' + officeName + '</title>' +
             '<style>' +
-            'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 95vh; margin: 0; padding: 24px; background: #fff; color: #0F172A; }' +
-            '.card { border: 2.5px dashed #0F172A; border-radius: 28px; padding: 48px 40px; max-width: 440px; text-align: center; }' +
-            '.brand { font-size: 30px; font-weight: 800; letter-spacing: -0.04em; color: #059669; margin-bottom: 2px; }' +
-            '.badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; background: #ECFDF5; color: #059669; padding: 4px 12px; border-radius: 9999px; margin-bottom: 16px; border: 1px solid #A7F3D0; }' +
-            '.title { font-size: 16px; font-weight: 700; color: #0F172A; margin: 0 0 4px; }' +
-            '.subtitle { font-size: 13.5px; color: #64748B; margin: 0 0 24px; font-weight: 500; }' +
-            '.qr-wrap { display: inline-flex; align-items: center; justify-content: center; padding: 16px; border: 1.5px solid #E2E8F0; border-radius: 20px; background: #FFF; margin-bottom: 20px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.06); }' +
+            'body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 95vh; margin: 0; padding: 24px; background: #E6EAEB; color: #093C3F; }' +
+            '.card { border: 2px solid #0E6E73; border-radius: 24px; padding: 44px 38px; max-width: 440px; text-align: center; background: #F4F6F7; }' +
+            '.brand { font-size: 30px; font-weight: 800; letter-spacing: -0.04em; color: #0E6E73; margin-bottom: 4px; }' +
+            '.badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; background: #FF9459; color: #082F32; padding: 4px 14px; border-radius: 9999px; margin-bottom: 16px; }' +
+            '.title { font-size: 16px; font-weight: 700; color: #093C3F; margin: 0 0 4px; }' +
+            '.subtitle { font-size: 13.5px; color: #3B5558; margin: 0 0 24px; font-weight: 500; }' +
+            '.qr-wrap { display: inline-flex; align-items: center; justify-content: center; padding: 16px; border: 1.5px solid #D7DCDF; border-radius: 18px; background: #FFFFFF; margin-bottom: 20px; }' +
             '.qr-wrap img { display: block; width: 220px; height: 220px; }' +
-            '.token-box { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: 700; background: #F1F5F9; color: #0F172A; padding: 8px 18px; border-radius: 9999px; display: inline-block; letter-spacing: 0.05em; border: 1px solid #CBD5E1; }' +
-            '.instructions { margin-top: 24px; font-size: 11.5px; color: #64748B; line-height: 1.6; border-top: 1px solid #E2E8F0; padding-top: 18px; }' +
+            '.token-box { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; font-weight: 700; background: #D7DCDF; color: #093C3F; padding: 8px 18px; border-radius: 9999px; display: inline-block; letter-spacing: 0.05em; }' +
+            '.instructions { margin-top: 24px; font-size: 11.5px; color: #3B5558; line-height: 1.6; border-top: 1px solid #D7DCDF; padding-top: 18px; }' +
             '</style>' +
             '</head>' +
             '<body>' +
@@ -507,10 +569,10 @@
 
             geofenceCircle = L.circle([initialLat, initialLng], {
                 radius: initialRadius,
-                color: '#059669',
+                color: '#0E6E73',
                 weight: 2,
-                fillColor: '#10B981',
-                fillOpacity: 0.18
+                fillColor: '#0E6E73',
+                fillOpacity: 0.16
             }).addTo(geofenceMap);
 
             updateReverseGeocode(initialLat, initialLng);
@@ -594,35 +656,7 @@
                 });
             }
 
-            // GPS button
-            const btnGps = document.getElementById('btnUseMyGps');
-            if (btnGps) {
-                btnGps.addEventListener('click', function () {
-                    if (!('geolocation' in navigator)) {
-                        if (typeof window.showToast === 'function') {
-                            window.showToast('GPS Tidak Didukung', 'Browser Anda tidak mendukung Geolocation API.', false);
-                        }
-                        return;
-                    }
-                    if (typeof window.showToast === 'function') {
-                        window.showToast('Mencari Titik GPS...', 'Mengambil koordinat presisi dari perangkat Anda.', true);
-                    }
-                    navigator.geolocation.getCurrentPosition(
-                        function (pos) {
-                            setMapPinPosition(pos.coords.latitude, pos.coords.longitude, true);
-                            if (typeof window.showToast === 'function') {
-                                window.showToast('Titik GPS Ditemukan', 'Akurasi ±' + Math.round(pos.coords.accuracy) + ' meter.', true);
-                            }
-                        },
-                        function () {
-                            if (typeof window.showToast === 'function') {
-                                window.showToast('Gagal Mengambil GPS', 'Pastikan izin lokasi browser diaktifkan.', false);
-                            }
-                        },
-                        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-                    );
-                });
-            }
+            // GPS button handled globally via bindCurrentLocationButtons()
 
             // Search place
             const searchInput = document.getElementById('mapSearchInput');
@@ -643,7 +677,7 @@
             const statusEl = document.getElementById('mapStatusIndicator');
             if (statusEl) {
                 statusEl.classList.remove('hidden');
-                statusEl.innerHTML = '<div class="p-6 text-center text-xs text-rose-600 font-mono"><b>Gagal memuat peta:</b> ' + (err.message || err) + '</div>';
+                statusEl.innerHTML = '<div class="p-6 text-center text-xs text-papaya-strong font-mono"><b>Gagal memuat peta:</b> ' + (err.message || err) + '</div>';
             }
         }
     }
@@ -725,15 +759,15 @@
             const items = await res.json();
 
             if (!Array.isArray(items) || items.length === 0) {
-                resultsBox.innerHTML = '<div class="p-3 text-xs text-rose-700 font-semibold">Lokasi tidak ditemukan. Coba kata kunci lain.</div>';
+                resultsBox.innerHTML = '<div class="p-3 text-xs text-papaya-strong font-semibold">Lokasi tidak ditemukan. Coba kata kunci lain.</div>';
                 return;
             }
 
             resultsBox.innerHTML = items.map(item => {
                 const safeName = (item.name || item.display_name || '').replace(/"/g, '&quot;');
-                return '<button type="button" class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-500/10 transition-colors flex items-start gap-2.5" ' +
+                return '<button type="button" class="w-full text-left px-3.5 py-2.5 hover:bg-teal-soft transition-colors flex items-start gap-2.5" ' +
                     'data-lat="' + item.lat + '" data-lng="' + item.lon + '" data-name="' + safeName + '">' +
-                    '<i class="ph-fill ph-map-pin text-emerald-600 text-sm mt-0.5 shrink-0"></i>' +
+                    '<i class="ph-fill ph-map-pin text-teal text-sm mt-0.5 shrink-0"></i>' +
                     '<span class="text-xs text-ink font-semibold leading-snug line-clamp-2">' + item.display_name + '</span>' +
                     '</button>';
             }).join('');
@@ -747,7 +781,222 @@
                 });
             });
         } catch (e) {
-            resultsBox.innerHTML = '<div class="p-3 text-xs text-rose-700">Gagal menghubungi layanan pencarian peta.</div>';
+            resultsBox.innerHTML = '<div class="p-3 text-xs text-papaya-strong">Gagal menghubungi layanan pencarian peta.</div>';
+        }
+    }
+
+    function useCurrentLocation(triggerBtn) {
+        if (!('geolocation' in navigator)) {
+            if (typeof window.showToast === 'function') {
+                window.showToast('GPS Tidak Didukung', 'Browser Anda tidak mendukung fitur lokasi GPS.', false);
+            }
+            return;
+        }
+        if (!window.isSecureContext) {
+            if (typeof window.showToast === 'function') {
+                window.showToast('Lokasi Diblokir', 'Akses GPS memerlukan HTTPS atau localhost.', false);
+            }
+            return;
+        }
+
+        const labelSpan = triggerBtn ? triggerBtn.querySelector('span') : null;
+        const originalText = labelSpan ? labelSpan.textContent : null;
+        if (triggerBtn) triggerBtn.disabled = true;
+        if (labelSpan) labelSpan.textContent = 'Mengambil GPS...';
+
+        if (typeof window.showToast === 'function') {
+            window.showToast('Mencari Lokasi Saat Ini', 'Mengambil koordinat GPS perangkat Anda...', true);
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            function (pos) {
+                if (triggerBtn) triggerBtn.disabled = false;
+                if (labelSpan && originalText) labelSpan.textContent = originalText;
+
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                if (geofenceMap && officeMarker && geofenceCircle) {
+                    setMapPinPosition(lat, lng, true);
+                } else {
+                    syncCoordInputs(lat, lng, true);
+                }
+
+                if (typeof window.showToast === 'function') {
+                    window.showToast('Lokasi Saat Ini Diambil', 'Koordinat terisi (akurasi ±' + Math.round(pos.coords.accuracy) + ' m). Klik Simpan Konfigurasi untuk menyimpan.', true);
+                }
+            },
+            function (err) {
+                if (triggerBtn) triggerBtn.disabled = false;
+                if (labelSpan && originalText) labelSpan.textContent = originalText;
+
+                const reasons = {
+                    1: 'Izin lokasi ditolak browser.',
+                    2: 'Sinyal GPS/lokasi tidak tersedia.',
+                    3: 'Waktu pencarian lokasi habis.'
+                };
+                if (typeof window.showToast === 'function') {
+                    window.showToast('Gagal Mengambil Lokasi', reasons[err.code] || 'Pastikan izin lokasi browser diaktifkan.', false);
+                }
+            },
+            { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+        );
+    }
+
+    function applyHistoryLocation(lat, lng, radius, nama) {
+        const namaInput = document.getElementById('lokasiNamaInput');
+        if (namaInput && nama) {
+            namaInput.value = nama;
+        }
+
+        const parsedRadius = parseInt(radius, 10) || 100;
+        const radiusInput = document.getElementById('lokasiRadiusInput');
+        const radiusSlider = document.getElementById('lokasiRadiusSlider');
+        if (radiusInput) radiusInput.value = parsedRadius;
+        if (radiusSlider) radiusSlider.value = Math.min(1000, Math.max(10, parsedRadius));
+        applyRadiusToCircle(parsedRadius);
+
+        if (geofenceMap && officeMarker && geofenceCircle) {
+            setMapPinPosition(lat, lng, true);
+        } else {
+            syncCoordInputs(lat, lng, true);
+        }
+
+        if (typeof window.showToast === 'function') {
+            window.showToast('Koordinat Riwayat Dimuat', 'Klik Simpan Konfigurasi Cabang untuk mengaktifkan titik ini.', true);
+        }
+    }
+
+    function renderLocationHistory(items) {
+        const list = document.getElementById('locationHistoryList');
+        const countEl = document.getElementById('locationHistoryCount');
+        if (!list) return;
+
+        const entries = Array.isArray(items) ? items : [];
+        if (countEl) {
+            countEl.textContent = entries.length + ' riwayat';
+        }
+
+        list.innerHTML = '';
+
+        if (entries.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'md:col-span-2 lg:col-span-3 sage-subcard p-4 text-xs text-muted text-center';
+            empty.textContent = 'Belum ada riwayat perubahan koordinat untuk cabang ini. Riwayat tersimpan otomatis saat Anda menekan Simpan Konfigurasi Cabang.';
+            list.appendChild(empty);
+            return;
+        }
+
+        entries.forEach((item, index) => {
+            const lat = Number(item.latitude || 0);
+            const lng = Number(item.longitude || 0);
+            const rad = parseInt(item.radius_meters || 100, 10);
+            const nama = String(item.nama_lokasi || '');
+
+            const card = document.createElement('div');
+            card.className = 'sage-subcard p-4 flex flex-col justify-between gap-3';
+
+            const top = document.createElement('div');
+            top.className = 'space-y-1.5 min-w-0';
+
+            const head = document.createElement('div');
+            head.className = 'flex items-start justify-between gap-2';
+
+            const title = document.createElement('span');
+            title.className = 'text-xs font-bold text-ink truncate';
+            title.textContent = nama;
+
+            const radPill = document.createElement('span');
+            radPill.className = 'badge-pill badge-neutral font-mono !text-[11px] shrink-0';
+            radPill.textContent = rad + 'm';
+
+            head.appendChild(title);
+            head.appendChild(radPill);
+            top.appendChild(head);
+
+            const coords = document.createElement('div');
+            coords.className = 'font-mono text-xs font-semibold text-teal tabular-nums';
+            coords.textContent = lat.toFixed(6) + ', ' + lng.toFixed(6);
+            top.appendChild(coords);
+
+            if (item.address) {
+                const addr = document.createElement('p');
+                addr.className = 'text-[11px] text-muted truncate';
+                addr.title = String(item.address);
+                addr.textContent = String(item.address);
+                top.appendChild(addr);
+            }
+
+            const footer = document.createElement('div');
+            footer.className = 'flex items-center justify-between gap-2 pt-2.5 border-t border-sage-recessedBorder';
+
+            const meta = document.createElement('span');
+            meta.className = 'font-mono text-[11px] text-muted truncate';
+            meta.textContent = (item.saved_at || '-') + (item.updated_by ? ' · ' + item.updated_by : '');
+
+            const actionGroup = document.createElement('div');
+            actionGroup.className = 'flex items-center gap-1.5 shrink-0';
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-cta-secondary !min-h-[32px] !py-1 !px-3 text-[11px] shrink-0';
+            const btnLabel = document.createElement('span');
+            btnLabel.textContent = 'Gunakan Lagi';
+            btn.appendChild(btnLabel);
+            btn.addEventListener('click', () => applyHistoryLocation(lat, lng, rad, nama));
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#F7D8D8] text-[#8A1C24] border border-[#DF9EA3] hover:bg-[#F2C5C5] transition-colors duration-200 shrink-0 cursor-pointer';
+            delBtn.title = 'Hapus riwayat lokasi';
+            delBtn.setAttribute('aria-label', 'Hapus riwayat lokasi');
+            delBtn.innerHTML = '<svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+            delBtn.addEventListener('click', () => deleteHistoryLocation(index, delBtn));
+
+            actionGroup.appendChild(btn);
+            actionGroup.appendChild(delBtn);
+
+            footer.appendChild(meta);
+            footer.appendChild(actionGroup);
+
+            card.appendChild(top);
+            card.appendChild(footer);
+            list.appendChild(card);
+        });
+    }
+
+    async function deleteHistoryLocation(index, triggerBtn) {
+        const cfg = getConfig();
+        if (!cfg.deleteLokasiHistoryUrl) return;
+
+        if (triggerBtn) triggerBtn.disabled = true;
+
+        try {
+            const url = cfg.deleteLokasiHistoryUrl.replace('__INDEX__', String(index));
+            const res = await fetch(url, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': cfg.csrfToken
+                }
+            });
+            const data = await res.json();
+
+            if (res.ok && data.success) {
+                renderLocationHistory(data.location_history || []);
+                if (typeof window.showToast === 'function') {
+                    window.showToast('Riwayat Dihapus', data.message, true);
+                }
+            } else {
+                if (triggerBtn) triggerBtn.disabled = false;
+                if (typeof window.showToast === 'function') {
+                    window.showToast('Gagal Menghapus', data.message || 'Tidak dapat menghapus riwayat lokasi.', false);
+                }
+            }
+        } catch (err) {
+            if (triggerBtn) triggerBtn.disabled = false;
+            if (typeof window.showToast === 'function') {
+                window.showToast('Kesalahan Jaringan', 'Tidak dapat menghubungi server.', false);
+            }
         }
     }
 
@@ -761,20 +1010,28 @@
         if (btnLabel) btnLabel.textContent = 'Menyimpan ke Server...';
 
         const cfg = getConfig();
+        const lokasiIdVal = document.getElementById('lokasiIdInput') ? document.getElementById('lokasiIdInput').value : cfg.lokasiId;
         const latVal = document.getElementById('lokasiLatInput') ? document.getElementById('lokasiLatInput').value : null;
         const lngVal = document.getElementById('lokasiLngInput') ? document.getElementById('lokasiLngInput').value : null;
         const radVal = document.getElementById('lokasiRadiusInput') ? document.getElementById('lokasiRadiusInput').value : null;
         const tokenVal = document.getElementById('lokasiQrTokenInput') ? document.getElementById('lokasiQrTokenInput').value : cfg.qrToken;
         const nameVal = document.getElementById('lokasiNamaInput') ? document.getElementById('lokasiNamaInput').value : cfg.officeName;
         const ipVal = document.getElementById('lokasiAllowedIpsInput') ? document.getElementById('lokasiAllowedIpsInput').value : '';
+        const rotVal = document.getElementById('lokasiRotateIntervalInput') ? document.getElementById('lokasiRotateIntervalInput').value : 0;
+        const addrEl = document.getElementById('reverseGeocodeText');
+        const rawAddr = addrEl ? addrEl.textContent.trim() : '';
+        const addressVal = rawAddr && !rawAddr.startsWith('Memuat') && !rawAddr.startsWith('Geser pin') ? rawAddr : '';
 
         const payload = {
+            lokasi_id: parseInt(lokasiIdVal, 10) || cfg.lokasiId,
             nama_lokasi: nameVal,
             latitude: parseCoord(latVal, cfg.latitude),
             longitude: parseCoord(lngVal, cfg.longitude),
             radius_meters: parseInt(radVal, 10) || 10,
             qr_token: tokenVal,
-            allowed_ips: ipVal
+            allowed_ips: ipVal,
+            qr_auto_rotate_minutes: parseInt(rotVal, 10) || 0,
+            address: addressVal
         };
 
         try {
@@ -793,11 +1050,12 @@
             if (response.ok && data.success) {
                 const lok = data.lokasi;
                 const banner = document.getElementById('bannerOfficeLabel');
-                if (banner) banner.textContent = 'EXECUTIVE HRD · ' + lok.nama_lokasi.toUpperCase() + ' (' + lok.radius_meters + 'M)';
+                if (banner) banner.textContent = 'Manajemen · ' + lok.nama_lokasi + ' (' + lok.radius_meters + 'm)';
                 const modalOffice = document.getElementById('modalQrOfficeName');
                 if (modalOffice) modalOffice.textContent = lok.nama_lokasi;
                 const activeToken = document.getElementById('activeQrTokenText');
                 if (activeToken) activeToken.textContent = 'Token: ' + lok.qr_token;
+                renderLocationHistory(lok.location_history || []);
                 if (typeof window.showToast === 'function') {
                     window.showToast('Lokasi Diperbarui', data.message, true);
                 }
@@ -822,6 +1080,7 @@
     window.closeQrModal = closeQrModal;
     window.renderModalQr = renderModalQr;
     window.rotateQrToken = rotateQrToken;
+    window.downloadQrImage = downloadQrImage;
     window.printQrSheet = printQrSheet;
     window.generateNewQrTokenField = generateNewQrTokenField;
     window.appendCurrentClientIp = appendCurrentClientIp;
@@ -830,7 +1089,6 @@
     window.filterAdminDivision = filterAdminDivision;
     window.searchAdminLogs = searchAdminLogs;
     window.decideLeave = decideLeave;
-    window.handleDeviceReset = handleDeviceReset;
 
     window.initGeofenceMap = initGeofenceMap;
     window.setMapPinPosition = setMapPinPosition;
@@ -838,10 +1096,119 @@
     window.saveLokasiConfig = saveLokasiConfig;
     window.applyRadiusToCircle = applyRadiusToCircle;
     window.syncCoordInputs = syncCoordInputs;
+    window.useCurrentLocation = useCurrentLocation;
+    window.applyHistoryLocation = applyHistoryLocation;
+    window.deleteHistoryLocation = deleteHistoryLocation;
+
+    function initManagementLeaveForm() {
+        const form = document.getElementById('formInputCuti');
+        if (!form) return;
+
+        const startInput = document.getElementById('cutiTglMulai');
+        const endInput = document.getElementById('cutiTglSelesai');
+        if (startInput && endInput) {
+            const syncMinEnd = () => {
+                endInput.min = startInput.value;
+                if (endInput.value && endInput.value < startInput.value) {
+                    endInput.value = startInput.value;
+                }
+            };
+            startInput.addEventListener('change', syncMinEnd);
+            syncMinEnd();
+        }
+
+        // Keep aria-invalid and polite error links synchronized after user interaction
+        const flagged = new WeakSet();
+        const linkError = (field, show) => {
+            const errorId = field.dataset?.error;
+            if (!errorId) return;
+            const errEl = document.getElementById(errorId);
+            if (errEl) errEl.classList.toggle('hidden', !show);
+            const ids = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+            if (show) ids.push(errorId);
+            if (ids.length) field.setAttribute('aria-describedby', ids.join(' '));
+            else field.removeAttribute('aria-describedby');
+        };
+        const syncAria = (field) => {
+            if (!field.matches?.('input, select, textarea')) return;
+            const invalid = field.matches(':user-invalid');
+            if (invalid) {
+                field.setAttribute('aria-invalid', 'true');
+                linkError(field, true);
+                flagged.add(field);
+            } else if (flagged.has(field) || field.getAttribute('aria-invalid') !== 'true') {
+                field.setAttribute('aria-invalid', 'false');
+                linkError(field, false);
+                flagged.delete(field);
+            }
+        };
+        form.querySelectorAll('input, select, textarea').forEach((field) => {
+            field.setAttribute('aria-invalid', 'false');
+        });
+        form.addEventListener('blur', (e) => syncAria(e.target), true);
+        form.addEventListener('change', (e) => syncAria(e.target), true);
+        form.addEventListener('input', (e) => {
+            if (e.target.hasAttribute('aria-invalid')) syncAria(e.target);
+        });
+        form.addEventListener('invalid', (e) => syncAria(e.target), true);
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (!form.checkValidity()) {
+                const firstInvalid = form.querySelector(':invalid');
+                if (firstInvalid) firstInvalid.focus();
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmitCuti');
+            const label = document.getElementById('btnSubmitCutiLabel');
+            const defaultLabel = label ? label.textContent : 'Simpan Cuti & Tandai Presensi';
+            if (btn) btn.disabled = true;
+            if (label) label.textContent = 'Menyimpan Cuti...';
+
+            try {
+                const cfg = getConfig();
+                const res = await fetch(cfg.managementLeaveUrl || form.action, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': cfg.csrfToken
+                    },
+                    body: new FormData(form)
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('Cuti Disimpan', data.message, true);
+                    }
+                    setTimeout(() => window.location.reload(), 900);
+                } else {
+                    const firstErr = data.errors ? Object.values(data.errors).flat()[0] : null;
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('Gagal Menyimpan Cuti', firstErr || data.message || 'Periksa kembali isian form.', false);
+                    }
+                    if (btn) btn.disabled = false;
+                    if (label) label.textContent = defaultLabel;
+                }
+            } catch (err) {
+                if (typeof window.showToast === 'function') {
+                    window.showToast('Kesalahan Jaringan', 'Tidak dapat menghubungi server.', false);
+                }
+                if (btn) btn.disabled = false;
+                if (label) label.textContent = defaultLabel;
+            }
+        });
+    }
 
     // Boot on load
     function boot() {
+        const btnGps = document.getElementById('btnUseMyGps');
+        if (btnGps) {
+            btnGps.addEventListener('click', () => useCurrentLocation(btnGps));
+        }
         initGeofenceMap();
+        initManagementLeaveForm();
         if (window.location.hash === '#modalQr') {
             setTimeout(openQrModal, 250);
         }
