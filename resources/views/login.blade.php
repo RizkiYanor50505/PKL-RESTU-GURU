@@ -149,8 +149,8 @@
                 </span>
             </button>
 
-            <div class="space-y-3">
-                <p class="text-sm text-muted">Akun demo, langsung masuk sebagai:</p>
+            <div id="absensiDemoSection" class="space-y-3">
+                <p class="text-sm text-muted">Akun demo Absensi, langsung masuk sebagai:</p>
                 <div class="grid grid-cols-3 gap-2.5">
                     <button type="button" data-demo-role="karyawan" data-demo-email="ahmad.fauzi@perusahaan.co.id"
                             class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/20 bg-cloud text-xs sm:text-sm font-bold text-ink transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Karyawan</button>
@@ -208,6 +208,17 @@
             form.requestSubmit();
         });
     }
+
+    const absensiDemoSection = document.getElementById('absensiDemoSection');
+    function syncDemoSectionByModule() {
+        if (!absensiDemoSection) return;
+        const selectedModule = document.querySelector('input[name="module"]:checked')?.value || 'absensi';
+        absensiDemoSection.classList.toggle('hidden', selectedModule !== 'absensi');
+    }
+    document.querySelectorAll('input[name="module"]').forEach((radio) => {
+        radio.addEventListener('change', syncDemoSectionByModule);
+    });
+    syncDemoSectionByModule();
 </script>
 </body>
 </html>
