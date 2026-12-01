@@ -4,10 +4,10 @@
     $userName = auth()->user()?->name ?? $sessionUser['name'] ?? 'Staf Operasional';
     $userFirstName = explode(' ', trim($userName))[0] ?? 'User';
     $userEmail = auth()->user()?->email ?? $sessionUser['email'] ?? 'staf@restuguru.id';
-    $userJabatan = auth()->user()?->jabatan ?? $sessionUser['division'] ?? ($sessionRole === 'manajer' ? 'Manajer Operasional' : 'Operator');
-    $isManager = ($sessionRole === 'manajer') || (auth()->user()?->isAdmin() ?? false);
-    $canHandleReports = ($sessionRole === 'manajer') || (auth()->user()?->canHandleReports() ?? false);
-    $isAdmin = ($sessionRole === 'manajer') || (auth()->user()?->isAdmin() ?? false);
+    $userJabatan = auth()->user()?->jabatan ?? $sessionUser['division'] ?? (in_array($sessionRole, ['super_admin', 'manajer'], true) ? 'Manajer Operasional' : 'Operator');
+    $isManager = in_array($sessionRole, ['super_admin', 'manajer'], true) || (auth()->user()?->isAdmin() ?? false);
+    $canHandleReports = in_array($sessionRole, ['super_admin', 'manajer'], true) || (auth()->user()?->canHandleReports() ?? false);
+    $isAdmin = in_array($sessionRole, ['super_admin', 'manajer'], true) || (auth()->user()?->isAdmin() ?? false);
     $waitingCount = \App\Models\Report::where('status', \App\Enums\ReportStatus::Menunggu->value)->count();
 @endphp
 
