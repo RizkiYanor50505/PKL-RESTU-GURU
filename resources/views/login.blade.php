@@ -85,7 +85,7 @@
         <div class="space-y-8 lg:space-y-[3vh]">
             <div class="rise space-y-4 lg:space-y-[1.5vh]" style="animation-delay: 80ms">
                 <h1 class="text-5xl font-extrabold leading-[1.04] tracking-[-0.04em] text-surface sm:text-6xl lg:text-[clamp(2rem,7.2vh,4.25rem)]">
-                    Satu akun,<br>empat layanan.
+                    Satu portal,<br>empat layanan.
                 </h1>
                 <div class="h-1.5 w-24 rounded-full bg-papaya" aria-hidden="true"></div>
                 <p class="max-w-md text-base leading-relaxed text-cloud [@media(max-height:640px)]:hidden">
