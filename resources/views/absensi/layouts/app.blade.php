@@ -711,9 +711,9 @@
 
                 <!-- Right Floating Pill: IP, User Info, Orange Keluar Button -->
                 <div class="nav-pill flex items-center gap-2.5 p-1.5 sm:pl-3.5 sm:pr-1.5 sm:py-1.5 shrink-0">
-                    <div class="hidden sm:flex items-center gap-2 pr-2.5 border-r border-white/20">
-                        <span class="inline-flex rounded-full h-2 w-2 bg-teal-active" aria-hidden="true"></span>
-                        <span class="font-mono text-xs font-medium text-[#F8FAFC] tabular-nums">{{ request()->ip() }}</span>
+                    <div class="hidden sm:flex items-center gap-2 pr-2.5 border-r border-white/20 min-w-0">
+                        <span class="inline-flex rounded-full h-2 w-2 bg-teal-active shrink-0" aria-hidden="true"></span>
+                        <span class="font-mono text-xs font-medium text-[#F8FAFC] tabular-nums max-w-[115px] truncate" title="{{ request()->ip() }}">{{ request()->ip() }}</span>
                     </div>
 
                     <div class="hidden lg:block text-right pr-1">
