@@ -941,9 +941,11 @@ a:hover { color: var(--teal-deep); }
 .demo-box button:hover { color: var(--teal); }
 
 /* ---------- Misc ---------- */
-.pagination { margin: 0; }
-.page-link { border-radius: 8px !important; margin: 0 2px; border-color: var(--sage-border); color: var(--muted); font-size: .85rem; background: var(--sage-recessed); }
+.pagination { margin: 0; gap: 4px; }
+.page-link { border-radius: 8px !important; margin: 0; border-color: var(--sage-border); color: var(--muted); font-size: .85rem; font-weight: 600; background: var(--sage-recessed); min-width: 34px; text-align: center; }
+.page-link:hover { background: var(--sage-soft); border-color: var(--teal); color: var(--teal); }
 .page-item.active .page-link { background: var(--teal); border-color: var(--teal); color: #FFFFFF; }
+.page-item.disabled .page-link { background: var(--sage); border-color: var(--sage-border); color: var(--muted); opacity: .55; }
 .dropdown-menu { border-radius: 14px; border: 1px solid var(--sage-border); box-shadow: 0 12px 30px -8px rgba(15, 46, 43, 0.18); padding: .5rem; background: var(--sage-recessed); }
 .dropdown-item { border-radius: 8px; font-size: .88rem; padding: .5rem .75rem; color: var(--ink); font-weight: 500; transition: all .15s ease; }
 .dropdown-item:hover, .dropdown-item:focus { background-color: var(--sage-soft); color: var(--teal); }
