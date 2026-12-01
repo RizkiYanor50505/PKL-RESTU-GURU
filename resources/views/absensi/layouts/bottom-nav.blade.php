@@ -7,19 +7,19 @@
      style="bottom: max(0.75rem, env(safe-area-inset-bottom, 0.75rem));"
      aria-label="Mobile">
     <div class="nav-pill pointer-events-auto w-full max-w-md px-1.5 py-1.5">
-        @if($mobileRole === 'manajer')
+        @if(in_array($mobileRole, ['super_admin', 'manajer'], true))
             <div class="grid grid-cols-4 items-center gap-1">
                 <a href="{{ route('admin.dashboard') }}"
                    class="flex flex-col items-center justify-center min-h-[48px] px-2 rounded-full text-xs font-semibold transition-colors duration-200 active:scale-95 {{ request()->routeIs('admin.dashboard') ? 'bg-teal-active text-white font-bold' : 'text-[#F8FAFC]/85 hover:text-white hover:bg-white/10' }}"
                    @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                    <span class="text-[11px] mt-1 leading-none">Command</span>
+                    <span class="text-[11px] mt-1 leading-none">Cabang</span>
                 </a>
 
-                <a href="{{ route('admin.dashboard') }}#geofenceMapCard"
+                <a href="{{ route('admin.dashboard') }}#monthlyRecapCard"
                    class="flex flex-col items-center justify-center min-h-[48px] px-2 rounded-full text-xs font-semibold text-[#F8FAFC]/85 hover:text-white hover:bg-white/10 transition-colors duration-200 active:scale-95">
-                    <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
-                    <span class="text-[11px] mt-1 leading-none">Peta</span>
+                    <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+                    <span class="text-[11px] mt-1 leading-none">Rekap</span>
                 </a>
 
                 <a href="{{ route('admin.dashboard') }}#leaveApprovalCard"
@@ -33,11 +33,12 @@
                     <span id="mobileLeaveText" class="text-[11px] mt-1 leading-none">Izin{{ ($pendingLeaveCount ?? 0) > 0 ? ' ('.$pendingLeaveCount.')' : '' }}</span>
                 </a>
 
-                <button type="button" onclick="openQrModal();"
-                        class="flex flex-col items-center justify-center min-h-[48px] px-2 rounded-full text-xs font-semibold text-[#F8FAFC]/85 hover:text-white hover:bg-white/10 transition-colors duration-200 active:scale-95">
+                <a href="{{ route('admin.qr.display') }}"
+                   class="flex flex-col items-center justify-center min-h-[48px] px-2 rounded-full text-xs font-semibold transition-colors duration-200 active:scale-95 {{ request()->routeIs('admin.qr.display') ? 'bg-teal-active text-white font-bold' : 'text-[#F8FAFC]/85 hover:text-white hover:bg-white/10' }}"
+                   @if(request()->routeIs('admin.qr.display')) aria-current="page" @endif>
                     <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM19 19h2v2h-2z"/></svg>
-                    <span class="text-[11px] mt-1 leading-none">Token QR</span>
-                </button>
+                    <span class="text-[11px] mt-1 leading-none">Monitor QR</span>
+                </a>
             </div>
         @else
             <div class="grid grid-cols-4 items-center gap-1">

@@ -22,12 +22,17 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="inline-flex items-center gap-2 text-xs font-semibold text-teal bg-sage-recessed px-3.5 py-1.5 rounded-full border border-sage-recessedBorder">
                     <span class="w-2 h-2 rounded-full bg-teal" aria-hidden="true"></span>
-                    <span>Shift Pagi · 08:00 - 17:00 WIB</span>
+                    <span>{{ $lokasi->nama_lokasi }} · Shift Pagi 08:00 - 17:00 WIB</span>
                 </div>
                 @if ($today === null)
                     <span class="badge-pill badge-orange-solid">
                         <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h14M5 22h14M7 2v4.5a5 5 0 0 0 5 5 5 5 0 0 0 5-5V2M7 22v-4.5a5 5 0 0 1 5-5 5 5 0 0 1 5 5V22"/></svg>
                         <span>Belum Presensi</span>
+                    </span>
+                @elseif ($today->isLeaveStatus())
+                    <span class="badge-pill badge-emerald">
+                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                        <span>Status: {{ ucfirst($today->status) }} Resmi</span>
                     </span>
                 @elseif ($today->isLate())
                     <span class="badge-pill badge-orange-solid">
@@ -54,9 +59,11 @@
                     </h1>
                     <p class="text-xs sm:text-[13px] text-muted leading-relaxed max-w-md mx-auto sm:mx-0">
                         @if ($today === null)
-                            Belum ada presensi masuk hari ini. Buka pemindai QR di kantor untuk memvalidasi kehadiran.
+                            Belum ada presensi masuk hari ini. Buka pemindai QR di {{ $lokasi->nama_lokasi }} untuk memvalidasi kehadiran.
+                        @elseif ($today->isLeaveStatus())
+                            Hari ini Anda berstatus <strong class="text-teal">{{ ucfirst($today->status) }} Resmi</strong>{{ $today->keterangan ? ' ('.$today->keterangan.')' : '' }}.
                         @else
-                            Presensi masuk tercatat pukul <strong class="text-ink font-mono tabular-nums">{{ $today->masukLocal()->format('H:i') }} WIB</strong>@if ($today->isLate()) (terlambat {{ $today->late_minutes }} menit)@else (tepat waktu)@endif.
+                            Presensi masuk tercatat pukul <strong class="text-ink font-mono tabular-nums">{{ $today->masukLocal()?->format('H:i') ?? '--:--' }} WIB</strong>@if ($today->isLate()) (terlambat {{ $today->late_minutes }} menit)@else (tepat waktu)@endif.
                         @endif
                         Sesi absen pulang dibuka pukul <strong class="text-ink font-mono tabular-nums">{{ config('attendance.checkout_opens_at') }} WIB</strong>.
                     </p>
@@ -73,18 +80,18 @@
                             {{ $today?->latestDistance() !== null ? number_format($today->latestDistance(), 0, ',', '.').' m' : '- m' }}
                         </div>
                         <div class="text-[11px] text-muted mt-1">
-                            Maks. Radius ≤ {{ number_format(config('attendance.radius_meters'), 0, ',', '.') }}m
+                            Maks. Radius <= {{ number_format($lokasi->radius_meters, 0, ',', '.') }}m
                         </div>
                         <div class="mt-3.5 pt-3 border-t border-sage-recessedBorder flex items-center justify-center">
-                            @if ($today?->latestDistance() !== null && $today->latestDistance() <= config('attendance.radius_meters'))
+                            @if ($today?->latestDistance() !== null && $today->latestDistance() <= $lokasi->radius_meters)
                                 <span class="badge-pill badge-teal-solid">
                                     <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
                                     <span>Dalam Radius</span>
                                 </span>
                             @else
-                                <span class="badge-pill badge-teal-solid">
+                                <span class="badge-pill {{ $ipAllowed ? 'badge-teal-solid' : 'badge-orange-solid' }}">
                                     <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-                                    <span>GPS Aktif</span>
+                                    <span>{{ $ipAllowed ? 'Wi-Fi Cabang OK' : 'Luar Wi-Fi Kantor' }}</span>
                                 </span>
                             @endif
                         </div>
@@ -99,15 +106,33 @@
                         <div>
                             <div class="flex items-center gap-1.5 text-xs font-bold text-ink">
                                 <span>Presensi Masuk</span>
-                                @if ($today !== null)
+                                @if ($today !== null && $today->masuk_at !== null)
+                                    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-teal shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+                                @elseif ($today !== null && $today->isLeaveStatus())
                                     <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-teal shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
                                 @else
                                     <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-orange shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h14M5 22h14M7 2v4.5a5 5 0 0 0 5 5 5 5 0 0 0 5-5V2M7 22v-4.5a5 5 0 0 1 5-5 5 5 0 0 1 5 5V22"/></svg>
                                 @endif
                             </div>
-                            <div class="text-[11px] text-muted mt-1">{{ $today !== null ? 'Tercatat · '.number_format($today->masuk_distance, 0, ',', '.').' m dari kantor' : 'Mulai '.config('attendance.shift_start').' WIB' }}</div>
+                            <div class="text-[11px] text-muted mt-1">
+                                @if ($today !== null && $today->isLeaveStatus())
+                                    Status: {{ ucfirst($today->status) }}
+                                @elseif ($today !== null && $today->masuk_at !== null)
+                                    Tercatat · {{ number_format((float) ($today->masuk_distance ?? 0), 0, ',', '.') }} m dari kantor
+                                @else
+                                    Mulai {{ config('attendance.shift_start') }} WIB
+                                @endif
+                            </div>
                         </div>
-                        <div class="font-mono text-lg font-extrabold text-teal sm:mt-2 tabular-nums">{{ $today !== null ? $today->masukLocal()->format('H:i:s').' WIB' : '--:-- WIB' }}</div>
+                        <div class="font-mono text-lg font-extrabold text-teal sm:mt-2 tabular-nums">
+                            @if ($today !== null && $today->isLeaveStatus())
+                                {{ strtoupper($today->status) }}
+                            @elseif ($today !== null && $today->masuk_at !== null)
+                                {{ $today->masukLocal()->format('H:i:s') }} WIB
+                            @else
+                                --:-- WIB
+                            @endif
+                        </div>
                     </div>
 
                     <div class="sage-subcard p-4 flex sm:block items-center justify-between">
@@ -221,7 +246,7 @@
                         <span class="text-2xl sm:text-3xl font-extrabold text-teal font-mono tabular-nums tracking-tight">{{ $latestRecord !== null ? '±'.number_format($latestRecord->pulang_accuracy ?? $latestRecord->masuk_accuracy, 1, ',', '.') : '-' }}</span>
                         <span class="text-xs font-semibold text-muted">meter</span>
                     </div>
-                    <div class="text-[11px] text-muted mt-1.5">Batas presisi ≤ {{ number_format(config('attendance.max_accuracy_meters'), 1, ',', '.') }} m</div>
+                    <div class="text-[11px] text-muted mt-1.5">Batas presisi &lt;= {{ number_format($maxAccuracy, 0, ',', '.') }} m</div>
                 </div>
                 <div class="text-[11px] font-bold text-teal">{{ $latestRecord !== null ? 'Presisi GPS terverifikasi' : 'Belum ada data GPS' }}</div>
             </div>
@@ -320,7 +345,7 @@
                     <div>
                         <span class="eyebrow-tag">Audit Telemetri Server</span>
                         <h2 class="text-lg font-extrabold text-teal tracking-tight mt-2">
-                            Bukti Pemeriksaan 8 Lapisan Keamanan
+                            Bukti Pemeriksaan Keamanan Cabang
                         </h2>
                     </div>
                     <span class="font-mono text-xs font-bold text-teal bg-sage-recessed border border-sage-recessedBorder px-3 py-1.5 rounded-full tabular-nums">
@@ -331,34 +356,34 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div class="sage-subcard p-4 flex items-center justify-between gap-2">
                         <div>
-                            <div class="text-xs font-bold text-ink">1. Token QR Lokasi</div>
-                            <div class="font-mono text-xs text-muted mt-0.5">LOC-PST-99A</div>
+                            <div class="text-xs font-bold text-ink">1. Cabang &amp; Kode QR</div>
+                            <div class="font-mono text-xs text-muted mt-0.5">{{ $lokasi->nama_lokasi }} ({{ $lokasi->kode_cabang ?? 'CBG' }})</div>
                         </div>
-                        <span class="badge-pill badge-teal-solid">Cocok</span>
+                        <span class="badge-pill badge-teal-solid">Terkunci</span>
                     </div>
 
                     <div class="sage-subcard p-4 flex items-center justify-between gap-2">
                         <div>
-                            <div class="text-xs font-bold text-ink">2. Device Binding</div>
-                            <div class="font-mono text-xs text-muted mt-0.5">dev-a54-98a3</div>
+                            <div class="text-xs font-bold text-ink">2. Sesi &amp; Identitas Akun</div>
+                            <div class="font-mono text-xs text-muted mt-0.5">{{ $user?->nik ?? session('auth_user.nik') }}</div>
                         </div>
-                        <span class="badge-pill badge-teal-solid">Terikat</span>
+                        <span class="badge-pill badge-teal-solid">Sah</span>
                     </div>
 
                     <div class="sage-subcard p-4 flex items-center justify-between gap-2">
                         <div>
-                            <div class="text-xs font-bold text-ink">3. IP Publik Wi-Fi Kantor</div>
-                            <div class="font-mono text-xs text-muted mt-0.5 tabular-nums">103.14.88.19</div>
+                            <div class="text-xs font-bold text-ink">3. IP Publik Wi-Fi Cabang</div>
+                            <div class="font-mono text-xs text-muted mt-0.5 tabular-nums">{{ $clientIp }}</div>
                         </div>
-                        <span class="badge-pill badge-teal-solid">Subnet Sah</span>
+                        <span class="badge-pill {{ $ipAllowed ? 'badge-teal-solid' : 'badge-orange-solid' }}">{{ $ipAllowed ? 'Wi-Fi Sah' : 'Bukan Wi-Fi' }}</span>
                     </div>
 
                     <div class="sage-subcard p-4 flex items-center justify-between gap-2">
                         <div>
-                            <div class="text-xs font-bold text-ink">4. Jarak Haversine</div>
-                            <div class="font-mono text-xs text-muted mt-0.5 tabular-nums">18,0 m (≤ 100 m)</div>
+                            <div class="text-xs font-bold text-ink">4. Batas Radius Geofence</div>
+                            <div class="font-mono text-xs text-muted mt-0.5 tabular-nums"><= {{ number_format($lokasi->radius_meters, 0, ',', '.') }} meter</div>
                         </div>
-                        <span class="badge-pill badge-teal-solid">Dalam Radius</span>
+                        <span class="badge-pill badge-teal-solid">Aktif</span>
                     </div>
                 </div>
             </section>
@@ -416,33 +441,6 @@
                     <span>Lihat Seluruh Riwayat (22)</span>
                     <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
                 </a>
-            </section>
-
-            <!-- Bound Device Identity -->
-            <section class="sage-card p-6 space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-3">
-                        <span class="stat-icon-box" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-                        </span>
-                        <div>
-                            <h2 class="text-sm font-extrabold text-ink">Perangkat Terikat</h2>
-                            <p class="text-[11px] text-muted">Kunci Hardware Aktif</p>
-                        </div>
-                    </div>
-                    <span class="badge-pill badge-teal-solid">Terkunci</span>
-                </div>
-
-                <div class="sage-subcard p-4 space-y-2.5 text-xs">
-                    <div class="flex justify-between items-center pb-2 border-b border-sage-recessedBorder">
-                        <span class="text-muted">Perangkat</span>
-                        <span class="font-bold text-ink">Samsung Galaxy A54</span>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-muted">Device Hash</span>
-                        <span class="font-mono font-bold text-teal">dev-a54-98a3</span>
-                    </div>
-                </div>
             </section>
 
         </aside>

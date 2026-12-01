@@ -85,7 +85,7 @@
                 <span class="eyebrow-tag">Administrasi Kehadiran</span>
                 <h1 class="text-2xl font-extrabold text-teal tracking-tight mt-2">Formulir Pengajuan Izin &amp; Cuti</h1>
                 <p class="text-xs sm:text-[13px] text-muted mt-1 leading-relaxed">
-                    Pilih kategori izin, rentang tanggal, serta unggah dokumen pendukung untuk diverifikasi oleh Manajer HRD.
+                    Pilih kategori izin, rentang tanggal, serta unggah dokumen pendukung untuk diverifikasi oleh Manajemen.
                 </p>
             </div>
 
@@ -298,11 +298,11 @@
         selectedLeaveCategory = type;
         document.querySelectorAll('.leave-type-card').forEach(el => {
             el.className = 'leave-type-card sage-subcard p-4 flex items-start justify-between gap-3 cursor-pointer hover:border-teal transition-all duration-200';
-            const iconWrap = el.querySelector('span:last-child');
+            const iconWrap = el.querySelector(':scope > span:last-child');
             if (iconWrap) iconWrap.className = 'w-8 h-8 rounded-lg bg-sage border border-sage-border text-teal flex items-center justify-center shrink-0';
         });
         element.className = 'leave-type-card sage-subcard p-4 flex items-start justify-between gap-3 cursor-pointer ring-2 ring-teal bg-[#F8FBFA] transition-all duration-200';
-        const activeIconWrap = element.querySelector('span:last-child');
+        const activeIconWrap = element.querySelector(':scope > span:last-child');
         if (activeIconWrap) activeIconWrap.className = 'w-8 h-8 rounded-lg bg-teal text-white flex items-center justify-center shrink-0';
 
         const jamTibaField = document.getElementById('fieldJamTiba');

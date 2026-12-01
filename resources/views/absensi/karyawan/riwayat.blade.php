@@ -5,7 +5,9 @@
 @section('content')
 @php
     $totalEntries = $records->count() + $leaveRecords->count();
-    $onTimeCount = max(0, $records->count() - $lateRecords->count());
+    $presentOnlyRecords = $records->filter(fn ($r) => $r->isPresentStatus());
+    $leavePresensiCount = $records->filter(fn ($r) => $r->isLeaveStatus())->count();
+    $onTimeCount = $records->where('status', \App\Models\Presensi::STATUS_ON_TIME)->count();
 @endphp
 <div class="space-y-6">
 
@@ -19,7 +21,7 @@
                 </span>
             </div>
             <div class="mt-1 flex items-baseline gap-1.5">
-                <span class="text-3xl font-extrabold font-mono text-teal tabular-nums">{{ $records->count() }}</span>
+                <span class="text-3xl font-extrabold font-mono text-teal tabular-nums">{{ $presentOnlyRecords->count() }}</span>
                 <span class="text-xs font-semibold text-muted">hari</span>
             </div>
             <div class="text-[11px] font-bold text-teal">{{ $onTimeCount }} Hari Tepat Waktu</div>
@@ -133,7 +135,7 @@
                     <button type="button" onclick="filterHistory('izin', this)"
                             class="history-filter-chip island-link shrink-0 cursor-pointer"
                             style="touch-action: pan-x;">
-                        Izin &amp; Cuti ({{ $leaveRecords->count() }})
+                        Izin &amp; Cuti ({{ $leaveRecords->count() + $leavePresensiCount }})
                     </button>
                 </div>
             </div>
@@ -167,18 +169,24 @@
 
                     @foreach ($records as $record)
                         @php
+                            $isLeaveRow = $record->isLeaveStatus();
                             $isLate = $record->isLate();
                             $dateLabel = $record->attendance_date->locale('id')->translatedFormat('l, j F Y');
                             $dateShort = $record->attendance_date->locale('id')->translatedFormat('l, j M Y');
-                            $masukLabel = $record->masukLocal()->format('H:i').' WIB';
-                            $pulangLabel = $record->pulang_at !== null ? $record->pulangLocal()->format('H:i').' WIB' : 'Belum tercatat';
-                            $statusLabel = $isLate ? 'Terlambat '.$record->late_minutes.' Menit' : 'Hadir Tepat Waktu';
-                            $distanceLabel = number_format($record->latestDistance(), 0, ',', '.').' meter (≤ '.number_format(config('attendance.radius_meters'), 0, ',', '.').' m)';
+                            $masukLabel = $record->masukLocal() !== null ? $record->masukLocal()->format('H:i').' WIB' : ucfirst($record->status);
+                            $pulangLabel = $record->pulang_at !== null ? $record->pulangLocal()->format('H:i').' WIB' : ($isLeaveRow ? '-' : 'Belum tercatat');
+                            $statusLabel = $isLeaveRow
+                                ? ucfirst($record->status).' Resmi'
+                                : ($isLate ? 'Terlambat '.$record->late_minutes.' Menit' : 'Hadir Tepat Waktu');
+                            $distanceLabel = $record->latestDistance() !== null
+                                ? number_format($record->latestDistance(), 0, ',', '.').' meter (<= '.number_format($lokasi->radius_meters, 0, ',', '.').' m)'
+                                : 'Status '.$record->status.' (Manajemen)';
                             $duration = $record->workDurationLabel();
+                            $rowStatusFilter = $isLeaveRow ? 'izin' : ($isLate ? 'telat' : 'hadir');
                         @endphp
                         <tr class="history-card"
-                            data-status="{{ $isLate ? 'telat' : 'hadir' }}"
-                            data-search="{{ strtolower($dateShort.' '.$statusLabel.' '.$record->masuk_ip) }}">
+                            data-status="{{ $rowStatusFilter }}"
+                            data-search="{{ strtolower($dateShort.' '.$statusLabel.' '.($record->masuk_ip ?? '').' '.($record->keterangan ?? '')) }}">
                             <td>
                                 <div class="flex items-center gap-3">
                                     <span class="w-9 h-9 rounded-xl {{ $isLate ? 'bg-orange text-white' : 'bg-teal text-white' }} flex items-center justify-center shrink-0">
@@ -191,15 +199,25 @@
                                     <div class="min-w-0">
                                         <div class="font-bold text-ink leading-snug">{{ $dateLabel }}</div>
                                         <div class="text-xs text-muted mt-0.5 tabular-nums">
-                                            Shift Pagi · @if ($duration !== null)Durasi {{ $duration }} · @endif IP {{ $record->masuk_ip }}
+                                            @if ($isLeaveRow)
+                                                {{ $record->keterangan ?? 'Cuti / Izin resmi tercatat oleh Manajemen' }}
+                                            @else
+                                                Shift Pagi · @if ($duration !== null)Durasi {{ $duration }} · @endif IP {{ $record->masuk_ip ?? '-' }}
+                                            @endif
                                         </div>
                                     </div>
                                 </div>
                             </td>
                             <td>
-                                <span class="badge-pill {{ $isLate ? 'badge-orange-solid' : 'badge-teal-solid' }}">
-                                    <span>{{ $isLate ? 'Telat '.$record->late_minutes.'m' : 'Tepat Waktu' }}</span>
-                                </span>
+                                @if ($isLeaveRow)
+                                    <span class="badge-pill badge-emerald">
+                                        <span>{{ ucfirst($record->status) }}</span>
+                                    </span>
+                                @else
+                                    <span class="badge-pill {{ $isLate ? 'badge-orange-solid' : 'badge-teal-solid' }}">
+                                        <span>{{ $isLate ? 'Telat '.$record->late_minutes.'m' : 'Tepat Waktu' }}</span>
+                                    </span>
+                                @endif
                             </td>
                             <td class="font-mono font-bold tabular-nums {{ $isLate ? 'text-orange-text' : 'text-teal' }}">
                                 {{ $masukLabel }}
@@ -208,10 +226,10 @@
                                 {{ $record->pulang_at !== null ? $pulangLabel : '--:--' }}
                             </td>
                             <td class="font-mono font-bold text-teal tabular-nums">
-                                {{ number_format($record->latestDistance(), 0, ',', '.') }} m
+                                {{ $record->latestDistance() !== null ? number_format($record->latestDistance(), 0, ',', '.').' m' : '-' }}
                             </td>
                             <td class="text-right">
-                                <button type="button" onclick="openDetailModal(@json($dateShort, 15), @json($masukLabel, 15), @json($pulangLabel, 15), @json($statusLabel, 15), @json($distanceLabel, 15), @json($record->masuk_ip, 15))"
+                                <button type="button" onclick="openDetailModal(@json($dateShort, 15), @json($masukLabel, 15), @json($pulangLabel, 15), @json($statusLabel, 15), @json($distanceLabel, 15), @json($record->masuk_ip ?? '-', 15))"
                                         class="btn-cta-secondary !min-h-[36px] !py-1.5 !px-3.5 text-xs">
                                     <span>Audit</span>
                                 </button>

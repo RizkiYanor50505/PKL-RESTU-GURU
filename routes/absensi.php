@@ -14,13 +14,10 @@ use Illuminate\Support\Facades\Route;
 | Modul lain (chatbotwa, pemeliharaanalat, penyewaanreklame) didaftarkan di bootstrap/app.php.
 */
 
-// ---------------------------------------------------------------------
-// Rute bersama semua modul
-// ---------------------------------------------------------------------
 Route::get('/', function (Request $request) {
     $role = $request->session()->get('auth_role');
 
-    if ($role === 'manajer') {
+    if (in_array($role, ['super_admin', 'manajer', 'manajemen'], true)) {
         return redirect()->route('admin.dashboard');
     }
 
@@ -35,16 +32,9 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// ---------------------------------------------------------------------
-// Modul ABSENSI: portal karyawan
-// ---------------------------------------------------------------------
 Route::prefix('karyawan')->name('karyawan.')->middleware('role:karyawan')->group(function () {
     Route::get('/dashboard', [AttendanceController::class, 'dashboard'])->name('dashboard');
-
-    Route::get('/scan', function () {
-        return view('absensi.karyawan.scan');
-    })->name('scan');
-
+    Route::get('/scan', [AttendanceController::class, 'scan'])->name('scan');
     Route::post('/scan/verify', [AttendanceController::class, 'verify'])->name('scan.verify');
 
     Route::get('/izin', [LeaveController::class, 'index'])->name('izin');
@@ -54,12 +44,14 @@ Route::prefix('karyawan')->name('karyawan.')->middleware('role:karyawan')->group
     Route::get('/riwayat', [AttendanceController::class, 'history'])->name('riwayat');
 });
 
-// ---------------------------------------------------------------------
-// Modul ABSENSI: portal manajer / HRD
-// ---------------------------------------------------------------------
-Route::prefix('admin')->name('admin.')->middleware('role:manajer')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware('role:super_admin,manajer')->group(function () {
     Route::get('/dashboard', [AttendanceController::class, 'adminDashboard'])->name('dashboard');
     Route::post('/lokasi', [AttendanceController::class, 'updateLokasi'])->name('lokasi.update');
+    Route::delete('/lokasi/{lokasi}/riwayat/{index}', [AttendanceController::class, 'deleteLokasiHistory'])->whereNumber('index')->name('lokasi.history.delete');
+    Route::post('/lokasi/{lokasi}/rotate-qr', [AttendanceController::class, 'rotateQr'])->name('lokasi.rotate-qr');
+    Route::get('/qr-display/{lokasi?}', [AttendanceController::class, 'qrDisplay'])->name('qr.display');
+    Route::get('/rekap/export', [AttendanceController::class, 'exportRecap'])->name('rekap.export');
+    Route::post('/cuti', [LeaveController::class, 'storeByManagement'])->name('cuti.store');
     Route::post('/izin/{izin}/keputusan', [LeaveController::class, 'decide'])->name('izin.decide');
     Route::get('/izin/{izin}/bukti', [LeaveController::class, 'proof'])->name('izin.bukti');
 });

@@ -15,14 +15,34 @@ class EnsureUserRole
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        $currentRole = $request->session()->get('auth_role');
+        $currentRole = $this->normalizeRole($request->session()->get('auth_role'));
+        $nik = $request->session()->get('auth_user.nik');
 
-        if (! is_string($currentRole) || $currentRole === '') {
+        if ($currentRole === null || ! is_string($nik) || $nik === '') {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Sesi login telah berakhir. Silakan masuk kembali.',
+                ], 401);
+            }
+
             return redirect()->route('login');
         }
 
-        if (! in_array($currentRole, $roles, true)) {
-            $targetRoute = $currentRole === 'manajer'
+        $allowedRoles = array_filter(array_map(
+            fn (string $role) => $this->normalizeRole($role),
+            $roles
+        ));
+
+        if (! in_array($currentRole, $allowedRoles, true)) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Akses ditolak. Peran Anda tidak memiliki izin untuk aksi ini.',
+                ], 403);
+            }
+
+            $targetRoute = in_array($currentRole, ['super_admin', 'manajer'], true)
                 ? 'admin.dashboard'
                 : 'karyawan.dashboard';
 
@@ -30,5 +50,18 @@ class EnsureUserRole
         }
 
         return $next($request);
+    }
+
+    private function normalizeRole(mixed $role): ?string
+    {
+        if (! is_string($role) || $role === '') {
+            return null;
+        }
+
+        return match ($role) {
+            'manajemen' => 'manajer',
+            'superadmin' => 'super_admin',
+            default => $role,
+        };
     }
 }

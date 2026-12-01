@@ -17,12 +17,19 @@ class Presensi extends Model
 
     public const STATUS_LATE = 'terlambat';
 
+    public const STATUS_LEAVE = 'cuti';
+
+    public const STATUS_SICK = 'sakit';
+
+    public const STATUS_EXCUSED = 'izin';
+
     /**
      * @var list<string>
      */
     protected $fillable = [
         'user_id',
         'lokasi_id',
+        'pengajuan_izin_id',
         'nik',
         'attendance_date',
         'status',
@@ -39,6 +46,7 @@ class Presensi extends Model
         'pulang_accuracy',
         'pulang_distance',
         'pulang_ip',
+        'keterangan',
     ];
 
     /**
@@ -61,6 +69,16 @@ class Presensi extends Model
     public function isLate(): bool
     {
         return $this->status === self::STATUS_LATE;
+    }
+
+    public function isLeaveStatus(): bool
+    {
+        return in_array($this->status, [self::STATUS_LEAVE, self::STATUS_SICK, self::STATUS_EXCUSED], true);
+    }
+
+    public function isPresentStatus(): bool
+    {
+        return in_array($this->status, [self::STATUS_ON_TIME, self::STATUS_LATE], true);
     }
 
     public function masukLocal(): ?CarbonInterface
@@ -109,5 +127,13 @@ class Presensi extends Model
     public function lokasi(): BelongsTo
     {
         return $this->belongsTo(Lokasi::class);
+    }
+
+    /**
+     * @return BelongsTo<PengajuanIzin, $this>
+     */
+    public function pengajuanIzin(): BelongsTo
+    {
+        return $this->belongsTo(PengajuanIzin::class);
     }
 }

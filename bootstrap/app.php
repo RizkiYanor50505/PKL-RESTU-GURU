@@ -13,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         then: function (): void {
             foreach (['chatbotwa', 'pemeliharaanalat', 'penyewaanreklame'] as $module) {
-                Route::middleware(['web', 'role:karyawan,manajer'])
+                Route::middleware(['web', 'role:karyawan,manajer,super_admin'])
                     ->prefix($module)
                     ->name($module.'.')
                     ->group(base_path("routes/{$module}.php"));

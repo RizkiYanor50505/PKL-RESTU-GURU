@@ -22,9 +22,30 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer(['absensi.layouts.app', 'absensi.layouts.bottom-nav'], function ($view): void {
-            $view->with('pendingLeaveCount', session('auth_role') === 'manajer'
-                ? PengajuanIzin::query()->where('status_izin', PengajuanIzin::STATUS_PENDING)->count()
-                : 0);
+            $request = request();
+
+            if ($request->attributes->has('_pending_leave_count')) {
+                $view->with('pendingLeaveCount', (int) $request->attributes->get('_pending_leave_count'));
+
+                return;
+            }
+
+            $role = session('auth_role');
+            $pendingCount = 0;
+
+            if (in_array($role, ['super_admin', 'manajer'], true)) {
+                $query = PengajuanIzin::query()->where('status_izin', PengajuanIzin::STATUS_PENDING);
+                $lokasiId = session('auth_user.lokasi_id');
+
+                if ($role === 'manajer' && is_numeric($lokasiId)) {
+                    $query->whereHas('user', fn ($q) => $q->where('lokasi_id', (int) $lokasiId));
+                }
+
+                $pendingCount = $query->count();
+            }
+
+            $request->attributes->set('_pending_leave_count', $pendingCount);
+            $view->with('pendingLeaveCount', $pendingCount);
         });
     }
 }

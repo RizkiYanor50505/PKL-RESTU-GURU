@@ -129,6 +129,21 @@
             outline-offset: 2px;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+        }
+
+        section[id],
+        div[id] {
+            scroll-margin-top: 6rem;
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             background-color: var(--canvas);
@@ -405,6 +420,24 @@
             border: 1px solid var(--orange-text);
         }
 
+        .badge-recap-hijau {
+            background: #D8EFE5;
+            color: #0F5132;
+            border: 1px solid #9CD3BA;
+        }
+
+        .badge-recap-kuning {
+            background: #F6ECCB;
+            color: #784B00;
+            border: 1px solid #DFC46F;
+        }
+
+        .badge-recap-merah {
+            background: #F7D8D8;
+            color: #8A1C24;
+            border: 1px solid #DF9EA3;
+        }
+
         .badge-neutral {
             background: var(--sage-recessed);
             color: var(--ink);
@@ -490,6 +523,19 @@
         .haptic-input:not([type="range"]):user-invalid,
         .haptic-textarea:user-invalid {
             border-color: var(--orange-hover);
+            background: #FDF3ED;
+        }
+
+        .visually-hidden:where(:not(:focus-within, :active)) {
+            position: absolute !important;
+            clip-path: inset(50%) !important;
+            overflow: hidden !important;
+            width: 1px !important;
+            height: 1px !important;
+            margin: -1px !important;
+            padding: 0 !important;
+            border: 0 !important;
+            white-space: nowrap !important;
         }
 
         @media (min-width: 768px) {
@@ -570,7 +616,8 @@
     @php
         $authRole = session('auth_role');
         $authUser = session('auth_user', []);
-        $isManager = $authRole === 'manajer';
+        $isSuperAdmin = $authRole === 'super_admin';
+        $isManager = in_array($authRole, ['super_admin', 'manajer'], true);
         $isEmployee = $authRole === 'karyawan';
         $isAuthPage = request()->routeIs('login');
         $homeRoute = $isManager ? route('admin.dashboard') : ($isEmployee ? route('karyawan.dashboard') : route('login'));
@@ -579,11 +626,11 @@
     @if(!$isAuthPage && $authRole)
         <!-- 3 Separate Floating Teal Pills Navigation -->
         <header class="sticky top-3 sm:top-4 z-30 px-4 md:px-8 pt-1.5">
-            <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 min-w-0">
 
                 <!-- Left Floating Pill: Brand hadir.in -->
-                <a href="{{ $homeRoute }}" class="nav-pill inline-flex items-center gap-2.5 pl-2.5 pr-4 py-1.5 shrink-0 group">
-                    <span class="w-8 h-8 rounded-full bg-teal-active text-white flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                <a href="{{ $homeRoute }}" class="nav-pill inline-flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 min-w-0 flex-1 md:flex-initial md:shrink-0 group">
+                    <span class="w-8 h-8 rounded-full bg-teal-active text-white flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
                         <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
                             <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
@@ -596,10 +643,10 @@
                             <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
                         </svg>
                     </span>
-                    <div>
+                    <div class="min-w-0">
                         <span class="block text-sm font-extrabold tracking-tight text-[#F8FAFC] leading-none">hadir.in</span>
-                        <span class="block font-mono text-[10.5px] text-[#CCFBF1] mt-0.5 leading-none">
-                            {{ $isManager ? 'Executive HRD' : 'Geofence v2.4' }}
+                        <span class="block font-mono text-[10.5px] text-[#CCFBF1] mt-0.5 leading-tight truncate">
+                            {{ $isSuperAdmin ? 'Super Admin · Pusat' : ($isManager ? 'Manajemen · '.($authUser['branch_name'] ?? 'Cabang') : ($authUser['branch_name'] ?? 'Cabang Aktif')) }}
                         </span>
                     </div>
                 </a>
@@ -636,31 +683,37 @@
                            class="nav-link-pill {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
                            @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
                             <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                            <span>Command Center</span>
+                            <span>Manajemen</span>
                         </a>
-                        <a href="{{ route('admin.dashboard') }}#geofenceMapCard" class="nav-link-pill">
-                            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
-                            <span>Peta &amp; Geofence</span>
+                        <a href="{{ route('admin.dashboard') }}#monthlyRecapCard" class="nav-link-pill">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+                            <span>Rekap</span>
+                        </a>
+                        <a href="{{ route('admin.dashboard') }}#managementLeaveCard" class="nav-link-pill">
+                            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
+                            <span>Input Cuti</span>
                         </a>
                         <a href="{{ route('admin.dashboard') }}#leaveApprovalCard" class="nav-link-pill">
                             <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
-                            <span>Persetujuan Izin</span>
+                            <span>Izin</span>
                             @if(($pendingLeaveCount ?? 0) > 0)
                                 <span id="navLeaveBadge" class="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-orange text-white tabular-nums">{{ $pendingLeaveCount }}</span>
                             @endif
                         </a>
-                        <button type="button" onclick="if (typeof openQrModal === 'function') { openQrModal(); } else { window.location.href = '{{ route('admin.dashboard') }}#modalQr'; }" class="nav-link-pill">
-                            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/><path d="M9.5 12.5l1.75 1.75L15 10.5"/></svg>
-                            <span>Otorisasi QR Statis</span>
-                        </button>
+                        <a href="{{ route('admin.qr.display') }}"
+                           class="nav-link-pill {{ request()->routeIs('admin.qr.display') ? 'active' : '' }}"
+                           @if(request()->routeIs('admin.qr.display')) aria-current="page" @endif>
+                            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM19 19h2v2h-2z"/></svg>
+                            <span>Monitor QR</span>
+                        </a>
                     @endif
                 </nav>
 
                 <!-- Right Floating Pill: IP, User Info, Orange Keluar Button -->
-                <div class="nav-pill flex items-center gap-2.5 pl-3.5 pr-1.5 py-1.5">
+                <div class="nav-pill flex items-center gap-2.5 p-1.5 sm:pl-3.5 sm:pr-1.5 sm:py-1.5 shrink-0">
                     <div class="hidden sm:flex items-center gap-2 pr-2.5 border-r border-white/20">
                         <span class="inline-flex rounded-full h-2 w-2 bg-teal-active" aria-hidden="true"></span>
-                        <span class="font-mono text-xs font-medium text-[#F8FAFC] tabular-nums">103.14.88.19</span>
+                        <span class="font-mono text-xs font-medium text-[#F8FAFC] tabular-nums">{{ request()->ip() }}</span>
                     </div>
 
                     <div class="hidden lg:block text-right pr-1">
@@ -675,7 +728,7 @@
                     <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
                         <button type="submit"
-                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-orange hover:bg-orange-hover text-white text-xs font-bold transition-colors duration-200 active:scale-95"
+                                class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-orange hover:bg-orange-hover text-white text-xs font-bold whitespace-nowrap transition-colors duration-200 active:scale-95"
                                 title="Keluar Sesi">
                             <span>Keluar</span>
                             <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,7 +17,6 @@ class AuthController extends Controller
         $role = $request->session()->get('auth_role');
         $targetModule = $request->query('module');
 
-        // Jika user sudah login sebelumnya:
         if ($role) {
             if ($targetModule === 'chatbotwa') {
                 return redirect()->route('chatbotwa.dashboard');
@@ -27,13 +27,8 @@ class AuthController extends Controller
             if ($targetModule === 'penyewaanreklame') {
                 return redirect()->route('penyewaanreklame.dashboard');
             }
-            if ($targetModule === 'absensi') {
-                return $role === 'manajer'
-                    ? redirect()->route('admin.dashboard')
-                    : redirect()->route('karyawan.dashboard');
-            }
 
-            return $role === 'manajer'
+            return in_array($role, ['super_admin', 'manajer', 'manajemen'], true)
                 ? redirect()->route('admin.dashboard')
                 : redirect()->route('karyawan.dashboard');
         }
@@ -55,7 +50,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'email' => ['required', 'string'],
             'password' => ['required', 'string'],
-            'role' => ['nullable', 'string', 'in:karyawan,manajer'],
+            'role' => ['nullable', 'string', 'in:karyawan,manajer,manajemen,super_admin'],
             'module' => ['nullable', 'string', 'in:absensi,chatbotwa,pemeliharaanalat,penyewaanreklame'],
         ]);
 
@@ -63,33 +58,64 @@ class AuthController extends Controller
         $explicitRole = $validated['role'] ?? null;
         $targetModule = $validated['module'] ?? 'absensi';
 
-        $isManager = $explicitRole === 'manajer'
-            || str_contains($email, 'manajer')
-            || str_contains($email, 'manager')
-            || str_contains($email, 'admin')
-            || str_contains($email, 'hrd');
+        $dbUser = User::query()
+            ->with('lokasi')
+            ->whereRaw('LOWER(email) = ?', [$email])
+            ->first();
 
-        if ($isManager) {
-            $request->session()->put('auth_role', 'manajer');
+        if ($dbUser !== null) {
+            if (! $dbUser->is_active) {
+                return back()->withErrors(['email' => 'Akun ini sedang dinonaktifkan oleh Super Admin.'])->withInput();
+            }
+
+            $isSuperAdmin = $dbUser->isSuperAdmin();
+            $isAdminArea = $dbUser->isManager();
+            $sessionRole = $isSuperAdmin ? 'super_admin' : ($isAdminArea ? 'manajer' : 'karyawan');
+            $roleLabel = $isSuperAdmin ? 'Super Admin' : ($isAdminArea ? 'Manajemen Cabang' : 'Karyawan');
+
+            $request->session()->put('auth_role', $sessionRole);
             $request->session()->put('auth_user', [
-                'name' => 'Budi Santoso',
-                'email' => 'manajer.hrd@perusahaan.co.id',
-                'nik' => 'MGR-2026-014',
-                'division' => 'Manajer Operasional & HRD',
-                'role_label' => 'Manajer / HRD',
+                'id' => $dbUser->id,
+                'name' => $dbUser->name,
+                'email' => $dbUser->email,
+                'nik' => $dbUser->nik,
+                'division' => $dbUser->division ?? ($isSuperAdmin ? 'Super Admin Pusat' : ($isAdminArea ? 'Manajemen Cabang' : 'Operasional')),
+                'lokasi_id' => $dbUser->lokasi_id,
+                'branch_name' => $isSuperAdmin ? 'Semua Cabang (Pusat)' : ($dbUser->lokasi?->nama_lokasi ?? 'Cabang Belum Ditentukan'),
+                'role_label' => $roleLabel,
             ]);
         } else {
-            $request->session()->put('auth_role', 'karyawan');
+            $isSuperAdmin = $explicitRole === 'super_admin' || str_contains($email, 'superadmin');
+            $isAdminArea = $isSuperAdmin
+                || in_array($explicitRole, ['manajer', 'manajemen'], true)
+                || str_contains($email, 'manajer')
+                || str_contains($email, 'manajemen')
+                || str_contains($email, 'manager')
+                || str_contains($email, 'admin')
+                || str_contains($email, 'hrd');
+
+            $fallbackQuery = User::query()->with('lokasi')->orderBy('id');
+            if ($isSuperAdmin) {
+                $fallbackQuery->where('role', 'super_admin');
+            } else {
+                $fallbackQuery->where('role', $isAdminArea ? 'manajer' : 'karyawan');
+            }
+            $fallbackUser = $fallbackQuery->first();
+
+            $sessionRole = $isSuperAdmin ? 'super_admin' : ($isAdminArea ? 'manajer' : 'karyawan');
+            $request->session()->put('auth_role', $sessionRole);
             $request->session()->put('auth_user', [
-                'name' => 'Ahmad Fauzi',
-                'email' => 'ahmad.fauzi@perusahaan.co.id',
-                'nik' => 'PKL-2026-081',
-                'division' => 'Divisi IT Development',
-                'role_label' => 'Karyawan',
+                'id' => $fallbackUser?->id,
+                'name' => $fallbackUser?->name ?? ($isSuperAdmin ? 'Budi Santoso' : ($isAdminArea ? 'Hendra Wijaya' : 'Ahmad Fauzi')),
+                'email' => $fallbackUser?->email ?? ($isSuperAdmin ? 'superadmin@perusahaan.co.id' : ($isAdminArea ? 'manajemen.banjarmasin@perusahaan.co.id' : 'ahmad.fauzi@perusahaan.co.id')),
+                'nik' => $fallbackUser?->nik ?? ($isSuperAdmin ? 'SA-2026-001' : ($isAdminArea ? 'MGR-BJM-001' : 'PKL-2026-081')),
+                'division' => $fallbackUser?->division ?? ($isSuperAdmin ? 'Super Admin Pusat' : ($isAdminArea ? 'Manajemen Cabang' : 'Divisi IT Development')),
+                'lokasi_id' => $fallbackUser?->lokasi_id,
+                'branch_name' => $isSuperAdmin ? 'Semua Cabang (Pusat)' : ($fallbackUser?->lokasi?->nama_lokasi ?? 'Cabang Banjarmasin'),
+                'role_label' => $isSuperAdmin ? 'Super Admin' : ($isAdminArea ? 'Manajemen Cabang' : 'Karyawan'),
             ]);
         }
 
-        // Pengalihan ke modul yang dipilih
         if ($targetModule === 'chatbotwa') {
             return redirect()->route('chatbotwa.dashboard');
         }
@@ -102,8 +128,7 @@ class AuthController extends Controller
             return redirect()->route('penyewaanreklame.dashboard');
         }
 
-        // Default: Modul Absensi (sesuai peran)
-        return $isManager
+        return $isAdminArea
             ? redirect()->route('admin.dashboard')
             : redirect()->route('karyawan.dashboard');
     }
