@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ChatbotWa\WhatsAppWebhookController;
 use App\Http\Middleware\EnsureUserRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -12,6 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/absensi.php',
         health: '/up',
         then: function (): void {
+            // Webhook WhatsApp Gateway publik (tanpa middleware auth web/role)
+            Route::post('/api/webhook/whatsapp', [WhatsAppWebhookController::class, 'handle'])
+                ->name('api.webhook.whatsapp');
+
             foreach (['chatbotwa', 'pemeliharaanalat', 'penyewaanreklame'] as $module) {
                 Route::middleware(['web', 'role:karyawan,manajer,super_admin'])
                     ->prefix($module)
@@ -21,6 +26,13 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->validateCsrfTokens(except: [
+            'chatbotwa/webhook/whatsapp',
+            'chatbotwa/api/webhook/whatsapp',
+            'api/webhook/whatsapp',
+            'chatbotwa/api/*',
+        ]);
+
         $middleware->alias([
             'role' => EnsureUserRole::class,
         ]);
