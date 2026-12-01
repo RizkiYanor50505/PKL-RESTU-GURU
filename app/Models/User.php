@@ -35,6 +35,9 @@ class User extends Authenticatable
         'division',
         'shift_id',
         'lokasi_id',
+        'branch_id',
+        'status',
+        'jabatan',
     ];
 
     /**
@@ -96,11 +99,72 @@ class User extends Authenticatable
 
     public function isManager(): bool
     {
-        return in_array($this->role, [self::ROLE_SUPER_ADMIN, self::ROLE_MANAGER, 'manajemen', 'hrd', 'admin'], true);
+        return in_array($this->role, [self::ROLE_SUPER_ADMIN, self::ROLE_MANAGER, 'manajemen', 'hrd', 'admin'], true)
+            || in_array(session('auth_role'), [self::ROLE_SUPER_ADMIN, self::ROLE_MANAGER], true);
     }
 
     public function isCentralManager(): bool
     {
         return $this->isSuperAdmin();
+    }
+
+    public function isAdmin(): bool
+    {
+        return in_array($this->role, [self::ROLE_SUPER_ADMIN, self::ROLE_MANAGER, 'manajemen', 'admin'], true)
+            || in_array(session('auth_role'), [self::ROLE_SUPER_ADMIN, self::ROLE_MANAGER], true);
+    }
+
+    public function isTechnician(): bool
+    {
+        return $this->role === 'teknisi' || str_contains(strtolower((string) $this->division), 'teknisi');
+    }
+
+    public function canHandleReports(): bool
+    {
+        return in_array($this->role, [self::ROLE_SUPER_ADMIN, self::ROLE_MANAGER, 'manajemen', 'admin', 'teknisi'], true)
+            || in_array(session('auth_role'), [self::ROLE_SUPER_ADMIN, self::ROLE_MANAGER], true);
+    }
+
+    public function isActive(): bool
+    {
+        return (bool) $this->is_active;
+    }
+
+    public function getStatusAttribute(): \App\Enums\UserStatus
+    {
+        return $this->is_active ? \App\Enums\UserStatus::Aktif : \App\Enums\UserStatus::Nonaktif;
+    }
+
+    public function setStatusAttribute(\App\Enums\UserStatus|string|null $value): void
+    {
+        $val = $value instanceof \App\Enums\UserStatus ? $value->value : (string) $value;
+        $this->attributes['is_active'] = ($val === \App\Enums\UserStatus::Aktif->value || $val === '1' || $val === 'true' || $val === true);
+    }
+
+    public function getJabatanAttribute(): ?string
+    {
+        return $this->attributes['jabatan'] ?? $this->division ?? null;
+    }
+
+    public function setJabatanAttribute(?string $value): void
+    {
+        $this->attributes['division'] = $value;
+    }
+
+    public function initials(): string
+    {
+        return collect(explode(' ', trim((string) $this->name)))
+            ->filter()
+            ->take(2)
+            ->map(fn (string $w) => strtoupper(substr($w, 0, 1)))
+            ->implode('');
+    }
+
+    /**
+     * @return BelongsTo<Branch, $this>
+     */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
     }
 }

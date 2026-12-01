@@ -129,7 +129,10 @@ class DatabaseSeeder extends Seeder
             $this->seedMonthlyLogsForEmployee($user, $branch, $centralManager, $spec['profile'], $now);
         }
 
-        $this->call(IzinSeeder::class);
+        $this->call([
+            IzinSeeder::class,
+            PemeliharaanAlatSeeder::class,
+        ]);
     }
 
     /**
