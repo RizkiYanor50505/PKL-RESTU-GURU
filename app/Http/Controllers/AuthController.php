@@ -50,7 +50,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'email' => ['required', 'string'],
             'password' => ['required', 'string'],
-            'role' => ['nullable', 'string', 'in:karyawan,manajer,manajemen,super_admin'],
+            'role' => ['nullable', 'string', 'in:karyawan,manajer,manajemen,super_admin,admin,teknisi,pegawai'],
             'module' => ['nullable', 'string', 'in:absensi,chatbotwa,pemeliharaanalat,penyewaanreklame'],
         ]);
 
@@ -68,10 +68,27 @@ class AuthController extends Controller
                 return back()->withErrors(['email' => 'Akun ini sedang dinonaktifkan oleh Super Admin.'])->withInput();
             }
 
-            $isSuperAdmin = $dbUser->isSuperAdmin();
-            $isAdminArea = $dbUser->isManager();
-            $sessionRole = $isSuperAdmin ? 'super_admin' : ($isAdminArea ? 'manajer' : 'karyawan');
-            $roleLabel = $isSuperAdmin ? 'Super Admin' : ($isAdminArea ? 'Manajemen Cabang' : 'Karyawan');
+            $isTechnician = $explicitRole === 'teknisi' || $dbUser->role === 'teknisi';
+            $isSuperAdmin = ! $isTechnician && $dbUser->isSuperAdmin();
+            $isAdminArea = ! $isTechnician && ($dbUser->isManager() || $explicitRole === 'admin');
+
+            if ($isTechnician) {
+                $sessionRole = 'teknisi';
+                $roleLabel = 'Teknisi';
+                $division = 'Tim Teknisi';
+            } elseif ($isSuperAdmin) {
+                $sessionRole = 'super_admin';
+                $roleLabel = $explicitRole === 'admin' ? 'Admin' : 'Super Admin';
+                $division = $dbUser->division ?? 'Super Admin Pusat';
+            } elseif ($isAdminArea) {
+                $sessionRole = 'manajer';
+                $roleLabel = $explicitRole === 'admin' ? 'Admin' : 'Manajemen Cabang';
+                $division = $dbUser->division ?? 'Manajemen Cabang';
+            } else {
+                $sessionRole = 'karyawan';
+                $roleLabel = $explicitRole === 'pegawai' ? 'Pegawai / Operator' : 'Karyawan';
+                $division = $dbUser->division ?? 'Operasional';
+            }
 
             $request->session()->put('auth_role', $sessionRole);
             $request->session()->put('auth_user', [
@@ -79,40 +96,74 @@ class AuthController extends Controller
                 'name' => $dbUser->name,
                 'email' => $dbUser->email,
                 'nik' => $dbUser->nik,
-                'division' => $dbUser->division ?? ($isSuperAdmin ? 'Super Admin Pusat' : ($isAdminArea ? 'Manajemen Cabang' : 'Operasional')),
+                'division' => $division,
                 'lokasi_id' => $dbUser->lokasi_id,
                 'branch_name' => $isSuperAdmin ? 'Semua Cabang (Pusat)' : ($dbUser->lokasi?->nama_lokasi ?? 'Cabang Belum Ditentukan'),
                 'role_label' => $roleLabel,
             ]);
         } else {
-            $isSuperAdmin = $explicitRole === 'super_admin' || str_contains($email, 'superadmin');
-            $isAdminArea = $isSuperAdmin
-                || in_array($explicitRole, ['manajer', 'manajemen'], true)
+            $isTechnician = $explicitRole === 'teknisi' || str_contains($email, 'teknisi');
+            $isSuperAdmin = ! $isTechnician && ($explicitRole === 'super_admin' || str_contains($email, 'superadmin'));
+            $isAdminArea = ! $isTechnician && (
+                $isSuperAdmin
+                || in_array($explicitRole, ['manajer', 'manajemen', 'admin'], true)
                 || str_contains($email, 'manajer')
                 || str_contains($email, 'manajemen')
                 || str_contains($email, 'manager')
                 || str_contains($email, 'admin')
-                || str_contains($email, 'hrd');
+                || str_contains($email, 'hrd')
+            );
 
             $fallbackQuery = User::query()->with('lokasi')->orderBy('id');
             if ($isSuperAdmin) {
                 $fallbackQuery->where('role', 'super_admin');
+            } elseif ($isTechnician) {
+                $fallbackQuery->where('role', 'teknisi');
             } else {
                 $fallbackQuery->where('role', $isAdminArea ? 'manajer' : 'karyawan');
             }
             $fallbackUser = $fallbackQuery->first();
 
-            $sessionRole = $isSuperAdmin ? 'super_admin' : ($isAdminArea ? 'manajer' : 'karyawan');
+            if ($isTechnician) {
+                $sessionRole = 'teknisi';
+                $roleLabel = 'Teknisi';
+                $defaultName = 'Teknisi Lapangan';
+                $defaultEmail = 'teknisi.alat@perusahaan.co.id';
+                $defaultNik = 'TEK-2026-001';
+                $defaultDivision = 'Tim Teknisi';
+            } elseif ($isSuperAdmin) {
+                $sessionRole = 'super_admin';
+                $roleLabel = $explicitRole === 'admin' ? 'Admin' : 'Super Admin';
+                $defaultName = 'Budi Santoso';
+                $defaultEmail = 'superadmin@perusahaan.co.id';
+                $defaultNik = 'SA-2026-001';
+                $defaultDivision = 'Super Admin Pusat';
+            } elseif ($isAdminArea) {
+                $sessionRole = 'manajer';
+                $roleLabel = $explicitRole === 'admin' ? 'Admin' : 'Manajemen Cabang';
+                $defaultName = 'Hendra Wijaya';
+                $defaultEmail = 'manajemen.banjarmasin@perusahaan.co.id';
+                $defaultNik = 'MGR-BJM-001';
+                $defaultDivision = 'Manajemen Cabang';
+            } else {
+                $sessionRole = 'karyawan';
+                $roleLabel = $explicitRole === 'pegawai' ? 'Pegawai / Operator' : 'Karyawan';
+                $defaultName = 'Ahmad Fauzi';
+                $defaultEmail = 'ahmad.fauzi@perusahaan.co.id';
+                $defaultNik = 'PKL-2026-081';
+                $defaultDivision = 'Divisi IT Development';
+            }
+
             $request->session()->put('auth_role', $sessionRole);
             $request->session()->put('auth_user', [
                 'id' => $fallbackUser?->id,
-                'name' => $fallbackUser?->name ?? ($isSuperAdmin ? 'Budi Santoso' : ($isAdminArea ? 'Hendra Wijaya' : 'Ahmad Fauzi')),
-                'email' => $fallbackUser?->email ?? ($isSuperAdmin ? 'superadmin@perusahaan.co.id' : ($isAdminArea ? 'manajemen.banjarmasin@perusahaan.co.id' : 'ahmad.fauzi@perusahaan.co.id')),
-                'nik' => $fallbackUser?->nik ?? ($isSuperAdmin ? 'SA-2026-001' : ($isAdminArea ? 'MGR-BJM-001' : 'PKL-2026-081')),
-                'division' => $fallbackUser?->division ?? ($isSuperAdmin ? 'Super Admin Pusat' : ($isAdminArea ? 'Manajemen Cabang' : 'Divisi IT Development')),
+                'name' => $fallbackUser?->name ?? $defaultName,
+                'email' => $fallbackUser?->email ?? $defaultEmail,
+                'nik' => $fallbackUser?->nik ?? $defaultNik,
+                'division' => $fallbackUser?->division ?? $defaultDivision,
                 'lokasi_id' => $fallbackUser?->lokasi_id,
                 'branch_name' => $isSuperAdmin ? 'Semua Cabang (Pusat)' : ($fallbackUser?->lokasi?->nama_lokasi ?? 'Cabang Banjarmasin'),
-                'role_label' => $isSuperAdmin ? 'Super Admin' : ($isAdminArea ? 'Manajemen Cabang' : 'Karyawan'),
+                'role_label' => $roleLabel,
             ]);
         }
 

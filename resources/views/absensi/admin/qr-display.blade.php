@@ -244,7 +244,7 @@
 
         ctx.fillStyle = '#3D5754';
         ctx.font = '600 13px "Plus Jakarta Sans", system-ui, sans-serif';
-        ctx.fillText('hadir.in · QR Presensi Resmi Cabang', out.width / 2, 76);
+        ctx.fillText('RGP Portal · QR Presensi Resmi Cabang', out.width / 2, 76);
 
         // White quiet-zone card with pure black-on-white QR modules
         ctx.fillStyle = '#FFFFFF';

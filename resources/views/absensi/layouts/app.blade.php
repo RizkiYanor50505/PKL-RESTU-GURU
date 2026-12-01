@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#CBD5D1">
-    <title>@yield('title', 'Presensi Karyawan') · hadir.in</title>
+    <title>@yield('title', 'Presensi Karyawan') · RGP Portal</title>
 
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -628,7 +628,7 @@
         <header class="sticky top-3 sm:top-4 z-30 px-4 md:px-8 pt-1.5">
             <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 min-w-0">
 
-                <!-- Left Floating Pill: Brand hadir.in -->
+                <!-- Left Floating Pill: Brand RGP Portal -->
                 <a href="{{ $homeRoute }}" class="nav-pill inline-flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 min-w-0 flex-1 md:flex-initial md:shrink-0 group">
                     <span class="w-8 h-8 rounded-full bg-teal-active text-white flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
                         <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -644,7 +644,7 @@
                         </svg>
                     </span>
                     <div class="min-w-0">
-                        <span class="block text-sm font-extrabold tracking-tight text-[#F8FAFC] leading-none">hadir.in</span>
+                        <span class="block text-sm font-extrabold tracking-tight text-[#F8FAFC] leading-none">RGP Portal</span>
                         <span class="block font-mono text-[10.5px] text-[#CCFBF1] mt-0.5 leading-tight truncate">
                             {{ $isSuperAdmin ? 'Super Admin · Pusat' : ($isManager ? 'Manajemen · '.($authUser['branch_name'] ?? 'Cabang') : ($authUser['branch_name'] ?? 'Cabang Aktif')) }}
                         </span>

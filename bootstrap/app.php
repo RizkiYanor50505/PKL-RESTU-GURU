@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->name('api.webhook.whatsapp');
 
             foreach (['chatbotwa', 'pemeliharaanalat', 'penyewaanreklame'] as $module) {
-                Route::middleware(['web', 'role:karyawan,manajer,super_admin'])
+                Route::middleware(['web', 'role:karyawan,manajer,super_admin,teknisi'])
                     ->prefix($module)
                     ->name($module.'.')
                     ->group(base_path("routes/{$module}.php"));

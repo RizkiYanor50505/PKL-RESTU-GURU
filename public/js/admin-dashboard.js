@@ -1,5 +1,5 @@
 /**
- * hadir.in - Command Center & Interactive Geofence Manager
+ * RGP Portal - Command Center & Interactive Geofence Manager
  * Version 2.5
  */
 (function (window, document) {
@@ -242,7 +242,7 @@
                 });
                 rendered = true;
             } catch (err) {
-                console.warn('[hadir.in] QRCode JS fallback:', err);
+                console.warn('[RGP Portal] QRCode JS fallback:', err);
                 container.innerHTML = '';
             }
         }
@@ -383,7 +383,7 @@
 
         ctx.fillStyle = '#3D5754';
         ctx.font = '600 13px "Plus Jakarta Sans", system-ui, sans-serif';
-        ctx.fillText('hadir.in · QR Presensi Resmi Cabang', out.width / 2, 76);
+        ctx.fillText('RGP Portal · QR Presensi Resmi Cabang', out.width / 2, 76);
 
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(60, 100, 400, 400);
@@ -450,7 +450,7 @@
             '</head>' +
             '<body>' +
             '<div class="card">' +
-            '<div class="brand">hadir.in</div>' +
+            '<div class="brand">RGP Portal</div>' +
             '<div class="badge">LEMBAR PRESENSI QR RESMI</div>' +
             '<div class="title">' + officeName + '</div>' +
             '<div class="subtitle">Validasi Multi-Faktor Geofence & Jaringan</div>' +
@@ -461,7 +461,7 @@
             '<div class="token-box">TOKEN: ' + token + '</div>' +
             '</div>' +
             '<div class="instructions">' +
-            'Buka aplikasi <b>hadir.in</b> &rarr; arahkan kamera presensi ke lembar ini.<br>' +
+            'Buka aplikasi <b>RGP Portal</b> &rarr; arahkan kamera presensi ke lembar ini.<br>' +
             'Server memverifikasi token QR statis, radius GPS Haversine, dan subnet IP Wi-Fi kantor secara serentak.' +
             '</div>' +
             '</div>' +
@@ -500,13 +500,13 @@
         if (!mapContainer) return;
 
         if (typeof L === 'undefined') {
-            console.log('[hadir.in] Menunggu modul Leaflet dimuat...');
+            console.log('[RGP Portal] Menunggu modul Leaflet dimuat...');
             if (!window._leafletFallbackAttempted) {
                 window._leafletFallbackAttempted = true;
                 const cdnScript = document.createElement('script');
                 cdnScript.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
                 cdnScript.onload = function () {
-                    console.log('[hadir.in] CDN Leaflet berhasil dimuat.');
+                    console.log('[RGP Portal] CDN Leaflet berhasil dimuat.');
                     setTimeout(initGeofenceMap, 100);
                 };
                 document.head.appendChild(cdnScript);
@@ -673,7 +673,7 @@
                 });
             }
         } catch (err) {
-            console.error('[hadir.in] Error saat inisialisasi peta Leaflet:', err);
+            console.error('[RGP Portal] Error saat inisialisasi peta Leaflet:', err);
             const statusEl = document.getElementById('mapStatusIndicator');
             if (statusEl) {
                 statusEl.classList.remove('hidden');

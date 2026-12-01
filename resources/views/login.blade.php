@@ -13,7 +13,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0F766E">
-    <title>Masuk · hadir.in</title>
+    <title>Masuk · RGP Portal</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,7 +79,7 @@
             <span class="flex h-10 w-10 items-center justify-center rounded-full bg-papaya text-papaya-ink">
                 <i class="ph-fill ph-fingerprint text-xl" aria-hidden="true"></i>
             </span>
-            <span class="text-lg font-extrabold tracking-tight text-surface">hadir.in</span>
+            <span class="text-lg font-extrabold tracking-tight text-surface">RGP Portal</span>
         </div>
 
         <div class="space-y-8 lg:space-y-[3vh]">
@@ -149,7 +149,7 @@
                 </span>
             </button>
 
-            <div id="absensiDemoSection" class="space-y-3">
+            <div data-module-demo="absensi" class="space-y-3">
                 <p class="text-sm text-muted">Akun demo Absensi, langsung masuk sebagai:</p>
                 <div class="grid grid-cols-3 gap-2.5">
                     <button type="button" data-demo-role="karyawan" data-demo-email="ahmad.fauzi@perusahaan.co.id"
@@ -173,6 +173,34 @@
                         <option value="karyawan|fajar.nugroho@perusahaan.co.id">Karyawan Banjarbaru · Fajar Nugroho</option>
                         <option value="karyawan|nadia.lestari@perusahaan.co.id">Karyawan Pelaihari · Nadia Lestari</option>
                     </select>
+                </div>
+            </div>
+
+            <div data-module-demo="chatbotwa" class="hidden space-y-3">
+                <p class="text-sm text-muted">Akun demo Chatbot WA, langsung masuk sebagai:</p>
+                <button type="button" data-demo-role="admin" data-demo-email="manajemen.banjarmasin@perusahaan.co.id"
+                        class="h-12 w-full rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/35 bg-teal-soft text-xs sm:text-sm font-bold text-teal-deep transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Admin Chatbot WA</button>
+            </div>
+
+            <div data-module-demo="penyewaanreklame" class="hidden space-y-3">
+                <p class="text-sm text-muted">Akses Penyewaan Reklame:</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" data-demo-role="admin" data-demo-email="manajemen.banjarmasin@perusahaan.co.id"
+                            class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/35 bg-teal-soft text-xs sm:text-sm font-bold text-teal-deep transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Admin Reklame</button>
+                    <a href="{{ route('penyewaanreklame.katalog') }}"
+                       class="flex items-center justify-center h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/20 bg-cloud text-xs sm:text-sm font-bold text-ink transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Katalog Publik</a>
+                </div>
+            </div>
+
+            <div data-module-demo="pemeliharaanalat" class="hidden space-y-3">
+                <p class="text-sm text-muted">Akun demo Pemeliharaan Alat, langsung masuk sebagai:</p>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <button type="button" data-demo-role="pegawai" data-demo-email="ahmad.fauzi@perusahaan.co.id"
+                            class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/20 bg-cloud text-xs sm:text-sm font-bold text-ink transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Pegawai</button>
+                    <button type="button" data-demo-role="teknisi" data-demo-email="teknisi.alat@perusahaan.co.id"
+                            class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/20 bg-cloud text-xs sm:text-sm font-bold text-ink transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Teknisi</button>
+                    <button type="button" data-demo-role="admin" data-demo-email="superadmin@perusahaan.co.id"
+                            class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/35 bg-teal-soft text-xs sm:text-sm font-bold text-teal-deep transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Admin</button>
                 </div>
             </div>
         </div>
@@ -209,11 +237,12 @@
         });
     }
 
-    const absensiDemoSection = document.getElementById('absensiDemoSection');
+    const moduleDemoSections = document.querySelectorAll('[data-module-demo]');
     function syncDemoSectionByModule() {
-        if (!absensiDemoSection) return;
         const selectedModule = document.querySelector('input[name="module"]:checked')?.value || 'absensi';
-        absensiDemoSection.classList.toggle('hidden', selectedModule !== 'absensi');
+        moduleDemoSections.forEach((section) => {
+            section.classList.toggle('hidden', section.dataset.moduleDemo !== selectedModule);
+        });
     }
     document.querySelectorAll('input[name="module"]').forEach((radio) => {
         radio.addEventListener('change', syncDemoSectionByModule);

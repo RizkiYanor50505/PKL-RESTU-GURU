@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\UserStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -116,13 +117,15 @@ class User extends Authenticatable
 
     public function isTechnician(): bool
     {
-        return $this->role === 'teknisi' || str_contains(strtolower((string) $this->division), 'teknisi');
+        return $this->role === 'teknisi'
+            || str_contains(strtolower((string) $this->division), 'teknisi')
+            || session('auth_role') === 'teknisi';
     }
 
     public function canHandleReports(): bool
     {
         return in_array($this->role, [self::ROLE_SUPER_ADMIN, self::ROLE_MANAGER, 'manajemen', 'admin', 'teknisi'], true)
-            || in_array(session('auth_role'), [self::ROLE_SUPER_ADMIN, self::ROLE_MANAGER], true);
+            || in_array(session('auth_role'), [self::ROLE_SUPER_ADMIN, self::ROLE_MANAGER, 'teknisi'], true);
     }
 
     public function isActive(): bool
@@ -130,15 +133,15 @@ class User extends Authenticatable
         return (bool) $this->is_active;
     }
 
-    public function getStatusAttribute(): \App\Enums\UserStatus
+    public function getStatusAttribute(): UserStatus
     {
-        return $this->is_active ? \App\Enums\UserStatus::Aktif : \App\Enums\UserStatus::Nonaktif;
+        return $this->is_active ? UserStatus::Aktif : UserStatus::Nonaktif;
     }
 
-    public function setStatusAttribute(\App\Enums\UserStatus|string|null $value): void
+    public function setStatusAttribute(UserStatus|string|null $value): void
     {
-        $val = $value instanceof \App\Enums\UserStatus ? $value->value : (string) $value;
-        $this->attributes['is_active'] = ($val === \App\Enums\UserStatus::Aktif->value || $val === '1' || $val === 'true' || $val === true);
+        $val = $value instanceof UserStatus ? $value->value : (string) $value;
+        $this->attributes['is_active'] = ($val === UserStatus::Aktif->value || $val === '1' || $val === 'true' || $val === true);
     }
 
     public function getJabatanAttribute(): ?string

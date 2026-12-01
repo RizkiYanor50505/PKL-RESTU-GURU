@@ -886,7 +886,7 @@
         try {
             decodedText = await decodeQrFromImageFile(file);
         } catch (err) {
-            console.error('[hadir.in] Gallery QR decode failed:', err);
+            console.error('[RGP Portal] Gallery QR decode failed:', err);
             showToast('QR Tidak Terbaca', 'Pastikan gambar berisi kode QR yang jelas dan tidak terpotong.', false);
             const input = el('qrGalleryInput');
             if (input) input.value = '';
