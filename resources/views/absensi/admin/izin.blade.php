@@ -18,10 +18,7 @@
         <!-- Left (7 cols): Antrean Persetujuan Izin -->
         <section id="leaveApprovalCard" class="lg:col-span-7 sage-card p-6 space-y-5">
             <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-sage-border">
-                <div>
-                    <h1 class="text-lg font-extrabold text-teal tracking-tight">Antrean Persetujuan Izin</h1>
-                    <p class="text-xs text-muted mt-0.5">Pengajuan izin dan cuti karyawan cabang {{ $lokasi->nama_lokasi }}.</p>
-                </div>
+                <h1 class="text-lg font-extrabold text-teal tracking-tight">Antrean Izin</h1>
                 <span id="approvalQueueBadge" class="badge-pill {{ $pendingLeaves->isEmpty() ? 'badge-teal-solid' : 'badge-orange-solid' }}">
                     {{ $pendingLeaves->isEmpty() ? 'Semua Selesai' : $pendingLeaves->count().' Menunggu' }}
                 </span>
@@ -60,7 +57,7 @@
                         </div>
                     </div>
                 @empty
-                    <div id="approvalEmpty" class="sage-subcard p-5 text-xs font-semibold text-teal text-center">Tidak ada pengajuan izin yang menunggu keputusan di cabang ini.</div>
+                    <div id="approvalEmpty" class="sage-subcard p-5 text-xs font-semibold text-teal text-center">Tidak ada pengajuan menunggu.</div>
                 @endforelse
             </div>
         </section>
@@ -68,8 +65,7 @@
         <!-- Right (5 cols): Input Cuti Langsung -->
         <section id="managementLeaveCard" class="lg:col-span-5 sage-card p-6 space-y-5">
             <div class="pb-3.5 border-b border-sage-border">
-                <h2 id="managementLeaveTitle" class="text-lg font-extrabold text-teal tracking-tight">Input Cuti Langsung</h2>
-                <p class="text-xs text-muted mt-0.5">Otomatis menandai presensi karyawan berstatus Cuti selama rentang tanggal.</p>
+                <h2 id="managementLeaveTitle" class="text-lg font-extrabold text-teal tracking-tight">Input Cuti</h2>
             </div>
 
             <form id="formInputCuti" method="POST" action="{{ route('admin.cuti.store') }}" enctype="multipart/form-data" aria-labelledby="managementLeaveTitle" class="space-y-4">
@@ -99,7 +95,7 @@
                 <div class="space-y-1">
                     <label for="cutiAlasan" class="block text-xs font-bold text-ink">Keterangan / Alasan Cuti <span aria-hidden="true">*</span></label>
                     <textarea id="cutiAlasan" name="alasan" rows="2" required data-error="cutiAlasanError"
-                              placeholder="Misal: Cuti tahunan disetujui sesuai surat permohonan."
+                              placeholder="Misal: Cuti tahunan."
                               class="haptic-textarea text-xs"></textarea>
                     <p id="cutiAlasanError" class="hidden text-[11px] font-semibold text-orange-strong">Error: Masukkan keterangan cuti.</p>
                 </div>
@@ -111,7 +107,7 @@
                 </div>
 
                 <button type="submit" id="btnSubmitCuti" class="btn-cta-orange w-full text-xs sm:text-sm">
-                    <span id="btnSubmitCutiLabel">Simpan Cuti &amp; Tandai Presensi</span>
+                    <span id="btnSubmitCutiLabel">Simpan Cuti</span>
                 </button>
             </form>
         </section>

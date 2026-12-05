@@ -16,24 +16,19 @@
     ])
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('admin.qr.display', $lokasi) }}" target="_blank" rel="noopener" class="btn-cta-teal !min-h-[38px] !py-1.5 !px-4 text-xs">
-                <span>Layar Monitor QR</span>
+                <span>Monitor QR</span>
             </a>
             <button type="button" onclick="openQrModal()" class="btn-cta-secondary !min-h-[38px] !py-1.5 !px-4 text-xs">
-                <span>Kelola QR Cabang</span>
+                <span>Kelola QR</span>
             </button>
         </div>
     @endcomponent
 
     <section id="geofenceMapCard" class="sage-card p-6 sm:p-7 space-y-6">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-sage-border">
-            <div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-teal tracking-tight">
-                    Konfigurasi Titik Cabang, Radius &amp; Wi-Fi ({{ $lokasi->nama_lokasi }})
-                </h1>
-                <p class="text-xs sm:text-[13px] text-muted mt-1">
-                    Cari alamat gedung, geser pin pada peta, atau perbarui IP Wi-Fi kantor untuk mengunci validasi scan QR cabang ini.
-                </p>
-            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-teal tracking-tight">
+                Pengaturan Cabang ({{ $lokasi->nama_lokasi }})
+            </h1>
 
             <div class="flex flex-wrap items-center gap-2">
                 <span id="liveCoordPill" class="font-mono text-xs font-bold text-teal bg-sage-recessed border border-sage-recessedBorder px-3 py-1 rounded-full tabular-nums">
@@ -50,7 +45,7 @@
                 <div class="relative z-20 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <div class="relative flex-1">
                         <input type="search" id="mapSearchInput"
-                               placeholder="Cari gedung atau jalan (misal: Banjarmasin, Martapura, Banjarbaru)..."
+                               placeholder="Cari alamat atau gedung..."
                                autocomplete="off"
                                aria-label="Cari lokasi pada peta"
                                class="haptic-input h-10 pl-9 pr-20 text-xs">
@@ -96,9 +91,9 @@
                                 <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
                             </span>
                             <div class="min-w-0">
-                                <div class="text-[11px] font-bold text-muted">Titik Pin Peta Aktif</div>
+                                <div class="text-[11px] font-bold text-muted">Titik Peta</div>
                                 <div id="reverseGeocodeText" class="text-xs font-bold text-ink truncate mt-0.5">
-                                    Geser pin peta atau klik pada peta untuk memuat alamat jalan...
+                                    Pilih titik di peta
                                 </div>
                             </div>
                         </div>
@@ -129,7 +124,7 @@
                             <button type="button" id="btnUseMyGpsForm" onclick="useCurrentLocation(this)"
                                     class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sage-soft border border-teal text-[11px] font-bold text-teal hover:bg-sage transition-colors duration-200">
                                 <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-                                <span>Gunakan Lokasi Saat Ini</span>
+                                <span>Lokasi Saya</span>
                             </button>
                         </div>
 
@@ -165,9 +160,9 @@
                                aria-label="Slider radius geofence"
                                class="w-full cursor-pointer">
                         <div class="flex justify-between text-[11px] font-mono text-muted">
-                            <span>10m (Ketat)</span>
-                            <span>100m (Ideal)</span>
-                            <span>500m+ (Kawasan)</span>
+                            <span>10m</span>
+                            <span>100m</span>
+                            <span>500m+</span>
                         </div>
                     </div>
 
@@ -213,7 +208,7 @@
 
                     <div class="pt-1">
                         <button type="submit" id="btnSaveLokasi" class="btn-cta-orange w-full">
-                            <span id="btnSaveLokasiLabel">Simpan Konfigurasi Cabang</span>
+                            <span id="btnSaveLokasiLabel">Simpan Pengaturan</span>
                         </button>
                     </div>
                 </form>
@@ -222,10 +217,7 @@
 
         <div id="locationHistorySection" class="pt-5 border-t border-sage-border space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <h2 class="text-sm font-extrabold text-teal tracking-tight">Riwayat Lokasi yang Digunakan ({{ $lokasi->nama_lokasi }})</h2>
-                    <p class="text-xs text-muted mt-0.5">Setiap koordinat cabang yang disimpan tercatat di sini agar bisa dipakai ulang kapan saja.</p>
-                </div>
+                <h2 class="text-sm font-extrabold text-teal tracking-tight">Riwayat Lokasi</h2>
                 <span id="locationHistoryCount" class="font-mono text-xs font-bold text-teal tabular-nums">
                     {{ count($locationHistory) }} riwayat
                 </span>
@@ -275,7 +267,7 @@
                     </div>
                 @empty
                     <div class="md:col-span-2 lg:col-span-3 sage-subcard p-4 text-xs text-muted text-center">
-                        Belum ada riwayat perubahan koordinat untuk cabang ini. Riwayat tersimpan otomatis saat Anda menekan Simpan Konfigurasi Cabang.
+                        Belum ada riwayat lokasi.
                     </div>
                 @endforelse
             </div>
@@ -302,7 +294,6 @@
                 <div>
                     <div id="modalQrOfficeName" class="text-sm font-extrabold text-ink">{{ $lokasi->nama_lokasi }}</div>
                     <div id="activeQrTokenText" class="font-mono text-xs text-teal mt-0.5 font-bold">Token: {{ $lokasi->qr_token }}</div>
-                    <p class="text-[11px] text-muted mt-1">Scan hanya berlaku jika karyawan berada di radius {{ $lokasi->radius_meters }}m dan terhubung Wi-Fi cabang ini.</p>
                 </div>
             </div>
 

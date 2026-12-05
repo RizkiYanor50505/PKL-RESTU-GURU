@@ -15,7 +15,7 @@
     <section aria-label="Ringkasan Kehadiran Periode Berjalan" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="sage-card p-5 flex flex-col justify-between gap-2">
             <div class="flex items-start justify-between gap-2">
-                <span class="text-xs font-bold text-ink leading-snug">Total Hari Hadir</span>
+                <span class="text-xs font-bold text-ink leading-snug">Total Hadir</span>
                 <span class="stat-icon-box" aria-hidden="true">
                     <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>
                 </span>
@@ -24,26 +24,26 @@
                 <span class="text-3xl font-extrabold font-mono text-teal tabular-nums">{{ $presentOnlyRecords->count() }}</span>
                 <span class="text-xs font-semibold text-muted">hari</span>
             </div>
-            <div class="text-[11px] font-bold text-teal">{{ $onTimeCount }} Hari Tepat Waktu</div>
+            <div class="text-[11px] font-bold text-teal">{{ $onTimeCount }} Tepat Waktu</div>
         </div>
 
         <div class="sage-card p-5 flex flex-col justify-between gap-2">
             <div class="flex items-start justify-between gap-2">
-                <span class="text-xs font-bold text-ink leading-snug">Akumulasi Durasi</span>
+                <span class="text-xs font-bold text-ink leading-snug">Total Durasi</span>
                 <span class="stat-icon-box" aria-hidden="true">
                     <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg>
                 </span>
             </div>
             <div class="mt-1 flex items-baseline gap-1.5">
                 <span class="text-3xl font-extrabold font-mono text-teal tabular-nums">{{ number_format($totalMinutes / 60, 1, ',', '.') }}</span>
-                <span class="text-xs font-semibold text-muted">jam kerja</span>
+                <span class="text-xs font-semibold text-muted">jam</span>
             </div>
             <div class="text-[11px] font-bold text-teal tabular-nums">Rata-rata {{ intdiv($averageMinutes, 60) }}j {{ str_pad($averageMinutes % 60, 2, '0', STR_PAD_LEFT) }}m / hari</div>
         </div>
 
         <div class="sage-card p-5 flex flex-col justify-between gap-2">
             <div class="flex items-start justify-between gap-2">
-                <span class="text-xs font-bold text-ink leading-snug">Frekuensi Telat</span>
+                <span class="text-xs font-bold text-ink leading-snug">Terlambat</span>
                 <span class="stat-icon-box" aria-hidden="true">
                     <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                 </span>
@@ -56,14 +56,14 @@
                 @if ($lateRecords->isNotEmpty())
                     {{ $lateRecords->first()->attendance_date->locale('id')->translatedFormat('j M Y') }} (+{{ $lateRecords->first()->late_minutes }}m)
                 @else
-                    Tidak ada keterlambatan
+                    Nihil
                 @endif
             </div>
         </div>
 
         <div class="sage-card p-5 flex flex-col justify-between gap-2">
             <div class="flex items-start justify-between gap-2">
-                <span class="text-xs font-bold text-ink leading-snug">Cuti &amp; Izin Resmi</span>
+                <span class="text-xs font-bold text-ink leading-snug">Cuti &amp; Izin</span>
                 <span class="stat-icon-box" aria-hidden="true">
                     <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
                 </span>
@@ -74,11 +74,11 @@
             </div>
             <div class="text-[11px] font-bold text-teal">
                 @if ($approvedLeaves->isNotEmpty())
-                    {{ $approvedLeaves->count() }} disetujui · {{ $leaveRecords->count() }} total pengajuan
+                    {{ $approvedLeaves->count() }} disetujui · {{ $leaveRecords->count() }} total
                 @elseif ($leaveRecords->isNotEmpty())
                     {{ $leaveRecords->count() }} pengajuan ({{ $leaveRecords->first()->status_izin }})
                 @else
-                    Belum ada pengajuan tercatat
+                    Belum ada
                 @endif
             </div>
         </div>
@@ -89,12 +89,7 @@
 
         <!-- Header & Actions -->
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-sage-border">
-            <div>
-                <h1 id="historyHeading" class="text-2xl font-extrabold text-teal tracking-tight">Riwayat Kehadiran</h1>
-                <p class="text-xs sm:text-[13px] text-muted mt-1 leading-relaxed">
-                    Catatan presensi harian dan pengajuan izin Anda. Klik Detail pada baris untuk melihat jarak GPS dan IP.
-                </p>
-            </div>
+            <h1 id="historyHeading" class="text-2xl font-extrabold text-teal tracking-tight">Riwayat Kehadiran</h1>
 
             <div class="flex flex-wrap items-center gap-3">
                 <select id="monthPeriodSelect"
@@ -105,7 +100,7 @@
 
                 <button type="button" onclick="showToast('Unduh Rekap PDF', 'Berkas rekap_kehadiran_ahmad_fauzi.pdf siap diunduh.', true)" class="btn-cta-secondary !min-h-[40px] !py-2 !px-4 text-xs">
                     <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>Unduh Rekap PDF</span>
+                    <span>Unduh PDF</span>
                 </button>
             </div>
         </div>
@@ -323,7 +318,7 @@
             </dl>
 
             <button type="button" onclick="closeDetailModal()" class="btn-cta-teal w-full">
-                <span>Tutup Rincian Log</span>
+                <span>Tutup</span>
             </button>
         </div>
     </div>

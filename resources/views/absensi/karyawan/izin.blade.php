@@ -9,7 +9,7 @@
     <section aria-label="Ringkasan Kuota Izin" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="sage-card p-5 flex flex-col justify-between gap-2">
             <div class="flex items-start justify-between gap-2">
-                <span class="text-xs font-bold text-ink leading-snug">Sisa Cuti Tahunan</span>
+                <span class="text-xs font-bold text-ink leading-snug">Sisa Cuti</span>
                 <span class="stat-icon-box" aria-hidden="true">
                     <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>
                 </span>
@@ -18,12 +18,12 @@
                 <span class="text-3xl font-extrabold font-mono text-teal tabular-nums">{{ $remainingAnnualLeave }}</span>
                 <span class="text-xs font-semibold text-muted">/ {{ $annualQuota }} hari</span>
             </div>
-            <div class="text-[11px] font-bold text-teal">Aktif s/d 31 Des {{ now()->year }}</div>
+            <div class="text-[11px] font-semibold text-muted">Tahun {{ now()->year }}</div>
         </div>
 
         <div class="sage-card p-5 flex flex-col justify-between gap-2">
             <div class="flex items-start justify-between gap-2">
-                <span class="text-xs font-bold text-ink leading-snug">Menunggu Review</span>
+                <span class="text-xs font-bold text-ink leading-snug">Menunggu</span>
                 <span class="stat-icon-box !bg-orange" aria-hidden="true">
                     <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2h14M5 22h14M7 2v4.5a5 5 0 0 0 5 5 5 5 0 0 0 5-5V2M7 22v-4.5a5 5 0 0 1 5-5 5 5 0 0 1 5 5V22"/></svg>
                 </span>
@@ -32,12 +32,11 @@
                 <span id="pendingCountValue" class="text-3xl font-extrabold font-mono text-teal tabular-nums">{{ $pendingCount }}</span>
                 <span class="text-xs font-semibold text-muted">berkas</span>
             </div>
-            <div class="text-[11px] font-bold text-orange-text">SLA Keputusan ≤ 4 Jam</div>
         </div>
 
         <div class="sage-card p-5 flex flex-col justify-between gap-2">
             <div class="flex items-start justify-between gap-2">
-                <span class="text-xs font-bold text-ink leading-snug">Telah Disetujui</span>
+                <span class="text-xs font-bold text-ink leading-snug">Disetujui</span>
                 <span class="stat-icon-box" aria-hidden="true">
                     <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
                 </span>
@@ -45,14 +44,14 @@
             <div class="mt-1 flex items-baseline gap-1.5">
                 @php($lastApproved = $requests->firstWhere('status_izin', 'disetujui'))
                 <span class="text-3xl font-extrabold font-mono text-teal tabular-nums">{{ $approvedCount }}</span>
-                <span class="text-xs font-semibold text-muted">permohonan</span>
+                <span class="text-xs font-semibold text-muted">berkas</span>
             </div>
             <div class="text-[11px] font-bold text-teal">{{ $lastApproved ? $lastApproved->tgl_mulai->translatedFormat('j M').' · '.$lastApproved->jenis : 'Belum ada' }}</div>
         </div>
 
         <div class="sage-card p-5 flex flex-col justify-between gap-2">
             <div class="flex items-start justify-between gap-2">
-                <span class="text-xs font-bold text-ink leading-snug">Permohonan Ditolak</span>
+                <span class="text-xs font-bold text-ink leading-snug">Ditolak</span>
                 <span class="stat-icon-box" aria-hidden="true">
                     <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
                 </span>
@@ -60,7 +59,7 @@
             <div class="mt-1 flex items-baseline gap-1.5">
                 @php($lastRejected = $requests->firstWhere('status_izin', 'ditolak'))
                 <span class="text-3xl font-extrabold font-mono text-teal tabular-nums">{{ $rejectedCount }}</span>
-                <span class="text-xs font-semibold text-muted">permohonan</span>
+                <span class="text-xs font-semibold text-muted">berkas</span>
             </div>
             <div class="text-[11px] font-bold text-teal">{{ $lastRejected ? $lastRejected->tgl_mulai->translatedFormat('j M').' · '.$lastRejected->jenis : 'Belum ada' }}</div>
         </div>
@@ -81,19 +80,15 @@
 
         <!-- Left (7 cols): Unified Soft Sage Leave Request Form -->
         <section id="sectionForm" class="lg:col-span-7 sage-card p-6 sm:p-8 space-y-6">
-            <div class="pb-5 border-b border-sage-border">
-                <span class="eyebrow-tag">Administrasi Kehadiran</span>
-                <h1 class="text-2xl font-extrabold text-teal tracking-tight mt-2">Formulir Pengajuan Izin &amp; Cuti</h1>
-                <p class="text-xs sm:text-[13px] text-muted mt-1 leading-relaxed">
-                    Pilih kategori izin, rentang tanggal, serta unggah dokumen pendukung untuk diverifikasi oleh Manajemen.
-                </p>
+            <div class="pb-4 border-b border-sage-border">
+                <h1 class="text-2xl font-extrabold text-teal tracking-tight">Ajukan Izin &amp; Cuti</h1>
             </div>
 
             <form id="leaveForm" onsubmit="submitLeaveForm(event)" class="space-y-6">
 
                 <!-- Kategori Izin -->
                 <fieldset>
-                    <legend class="block text-xs font-bold text-ink mb-3">Kategori Permohonan</legend>
+                    <legend class="block text-xs font-bold text-ink mb-3">Kategori</legend>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <label class="leave-type-card sage-subcard p-4 flex items-start justify-between gap-3 cursor-pointer ring-2 ring-teal bg-[#F8FBFA] transition-all duration-200" onclick="selectType(this, 'Sakit')">
                             <input type="radio" name="jenis" value="Sakit" checked class="sr-only">
@@ -161,15 +156,15 @@
 
                 <!-- Alasan -->
                 <div class="space-y-2">
-                    <label for="leaveReasonInput" class="block text-xs font-bold text-ink">Alasan &amp; Keterangan Lengkap</label>
+                    <label for="leaveReasonInput" class="block text-xs font-bold text-ink">Alasan</label>
                     <textarea id="leaveReasonInput" name="alasan" rows="3" required
-                              placeholder="Jelaskan alasan pengajuan secara spesifik..."
+                              placeholder="Tulis alasan singkat..."
                               class="haptic-textarea"></textarea>
                 </div>
 
                 <!-- Recessed Sage Upload Dropzone Card -->
                 <div class="space-y-2.5">
-                    <label for="fotoBuktiInput" class="block text-xs font-bold text-ink">Lampiran Dokumen Bukti</label>
+                    <label for="fotoBuktiInput" class="block text-xs font-bold text-ink">Lampiran Bukti</label>
                     <div class="bg-sage-recessed border border-dashed border-teal/45 hover:border-teal rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors duration-200">
                         <div class="flex items-center gap-3.5 min-w-0">
                             <span class="stat-icon-box !w-10 !h-10" aria-hidden="true">
@@ -177,7 +172,7 @@
                             </span>
                             <div class="min-w-0">
                                 <div id="fileNameTxt" class="text-sm font-bold text-ink truncate">Belum ada berkas dipilih</div>
-                                <p id="fileConstraintHelp" class="text-xs text-muted mt-0.5">Format JPG, PNG, atau PDF · Maksimal 2 MB</p>
+                                <p id="fileConstraintHelp" class="text-xs text-muted mt-0.5">JPG, PNG, PDF · Maks. 2 MB</p>
                             </div>
                         </div>
                         <div class="shrink-0">
@@ -206,7 +201,7 @@
                 <div class="pt-3 border-t border-sage-border flex flex-wrap items-center justify-end gap-3">
                     <button type="submit" class="btn-cta-orange w-full sm:w-auto">
                         <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                        <span>Kirim Permohonan Izin</span>
+                        <span>Kirim Pengajuan</span>
                     </button>
                 </div>
             </form>
@@ -215,11 +210,8 @@
         <!-- Right (5 cols): Status History Rail -->
         <aside id="sectionList" class="hidden lg:block lg:col-span-5 sage-card p-6 sm:p-7 space-y-5">
             <div class="flex items-center justify-between gap-2 pb-4 border-b border-sage-border">
-                <div>
-                    <span class="eyebrow-tag">Log Permohonan</span>
-                    <h2 class="text-lg font-extrabold text-teal tracking-tight mt-1.5">Riwayat Status Pengajuan</h2>
-                </div>
-                <span class="font-mono text-xs font-bold text-teal bg-sage-recessed border border-sage-recessedBorder px-3 py-1 rounded-full tabular-nums">{{ $requests->count() }} Berkas</span>
+                <h2 class="text-lg font-extrabold text-teal tracking-tight">Riwayat Pengajuan</h2>
+                <span class="font-mono text-xs font-bold text-muted tabular-nums">{{ $requests->count() }} berkas</span>
             </div>
 
             <div id="leaveHistoryItems" class="space-y-3.5">

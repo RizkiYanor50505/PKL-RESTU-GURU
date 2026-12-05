@@ -16,10 +16,10 @@
     ])
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('admin.qr.display', $lokasi) }}" target="_blank" rel="noopener" class="btn-cta-teal !min-h-[38px] !py-1.5 !px-4 text-xs">
-                <span>Layar Monitor QR</span>
+                <span>Monitor QR</span>
             </a>
             <a href="{{ route('admin.pengaturan', ['lokasi_id' => $lokasi->id]) }}" class="btn-cta-secondary !min-h-[38px] !py-1.5 !px-4 text-xs">
-                <span>Pengaturan Cabang</span>
+                <span>Pengaturan</span>
             </a>
         </div>
     @endcomponent
@@ -75,7 +75,7 @@
     <section class="sage-card p-6 sm:p-7 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-sage-border">
             <div>
-                <h1 id="todayAuditHeading" class="text-xl font-extrabold text-teal tracking-tight">Kehadiran Hari Ini ({{ $lokasi->nama_lokasi }})</h1>
+                <h1 id="todayAuditHeading" class="text-xl font-extrabold text-teal tracking-tight">Kehadiran Hari Ini</h1>
                 <p class="text-xs text-muted mt-1">{{ now(config('attendance.timezone'))->locale('id')->translatedFormat('l, j F Y') }} · Radius {{ $lokasi->radius_meters }}m</p>
             </div>
             <span id="adminRowCount" class="font-mono text-xs font-bold text-teal tabular-nums">
@@ -188,9 +188,8 @@
             </table>
         </div>
 
-        <div id="adminEmptyState" class="hidden sage-subcard py-10 px-4 text-center space-y-1">
-            <p class="text-sm font-bold text-ink">Tidak ada catatan kehadiran yang cocok dengan filter ini.</p>
-            <p class="text-xs text-muted">Ubah kata kunci pencarian atau pilih tab Semua.</p>
+        <div id="adminEmptyState" class="hidden sage-subcard py-10 px-4 text-center">
+            <p class="text-sm font-bold text-ink">Tidak ada data yang cocok.</p>
         </div>
     </section>
 

@@ -63,12 +63,8 @@
             <!-- Scanner Header -->
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <span class="eyebrow-tag-dark">
-                        <span class="w-1.5 h-1.5 rounded-full bg-orange" aria-hidden="true"></span>
-                        <span>{{ $lokasi->nama_lokasi }} · 7 Lapisan</span>
-                    </span>
-                    <h1 class="text-2xl font-extrabold text-[#F8FAFC] tracking-tight mt-2">Pemindai QR Lokasi</h1>
-                    <p class="text-xs text-[#CCFBF1] mt-1">Terkunci khusus lokasi GPS radius {{ $lokasi->radius_meters }}m dan Wi-Fi resmi {{ $lokasi->nama_lokasi }}.</p>
+                    <h1 class="text-2xl font-extrabold text-[#F8FAFC] tracking-tight">Pindai QR</h1>
+                    <p class="text-xs text-[#CCFBF1] mt-1">{{ $lokasi->nama_lokasi }} · Radius {{ $lokasi->radius_meters }}m</p>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" id="switchCameraBtn" onclick="switchCamera()"
@@ -128,24 +124,7 @@
                             <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM19 19h2v2h-2zM15 21h2M21 15v2"/></svg>
                         </span>
                         <div id="qrIdleText" class="font-mono text-xs font-semibold text-[#F8FAFC] tracking-wide">Kamera belum aktif</div>
-                        <div class="text-[11px] text-[#CCFBF1]">Tekan tombol oranye untuk pilih kamera atau galeri</div>
                     </div>
-                </div>
-
-                <p class="text-xs text-[#CCFBF1] text-center max-w-sm leading-relaxed">
-                    Arahkan kamera ke lembar QR kantor atau pilih gambar QR dari galeri perangkat Anda. Server tetap memvalidasi token lokasi, Wi-Fi cabang, dan radius Haversine secara serentak.
-                </p>
-
-                <!-- Camera Helper Notice -->
-                <div id="cameraHelpNotice" class="w-full max-w-sm p-3.5 rounded-xl bg-white/10 border border-white/18 text-xs text-[#CCFBF1] space-y-1.5 text-left">
-                    <div class="flex items-center gap-1.5 font-bold text-[#F8FAFC]">
-                        <svg viewBox="0 0 24 24" class="w-4 h-4 text-orange shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
-                        <span>Layar kamera hitam / gelap?</span>
-                    </div>
-                    <ul class="text-[11px] text-[#CCFBF1] space-y-1 list-disc list-inside leading-snug">
-                        <li>Buka <b class="text-white">slider fisik webcam</b> di atas layar laptop (bila ada penutup lensa fisik).</li>
-                        <li>Klik tombol <b class="text-white">"Ganti Kamera"</b> di kanan atas untuk berpindah dari sensor IR/virtual ke webcam RGB laptop.</li>
-                    </ul>
                 </div>
             </div>
 
@@ -153,33 +132,24 @@
             <div class="pt-1">
                 <button type="button" id="btnStartScan" class="btn-cta-orange w-full">
                     <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                    <span id="btnStartScanLabel">Pindai QR (Kamera / Galeri)</span>
+                    <span id="btnStartScanLabel">Pindai QR</span>
                 </button>
             </div>
 
         </section>
 
-        <!-- Right (6 cols): Soft Sage 8-Layer Diagnostics Matrix -->
+        <!-- Right (6 cols): Soft Sage Diagnostics Matrix -->
         <section class="lg:col-span-6 sage-card p-6 sm:p-7 flex flex-col justify-between gap-6">
 
             <div class="space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-sage-border">
-                    <div>
-                        <span class="eyebrow-tag">Telemetri Sensor Klien &amp; Server</span>
-                        <h2 class="text-xl font-extrabold text-teal tracking-tight mt-2">
-                            7 Lapisan Verifikasi Keamanan
-                        </h2>
-                    </div>
-                    <span class="badge-pill badge-teal-solid">
-                        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-                        <span>Verifikasi Server Aktif</span>
-                    </span>
+                    <h2 class="text-xl font-extrabold text-teal tracking-tight">Status Verifikasi</h2>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div class="sage-subcard p-4 flex items-start justify-between gap-2.5">
                         <div class="min-w-0">
-                            <div class="text-xs font-bold text-ink">1. Token QR Cabang</div>
+                            <div class="text-xs font-bold text-ink">1. QR Cabang</div>
                             <div id="layerQrValue" class="font-mono text-xs text-muted mt-1 truncate">Belum dipindai</div>
                         </div>
                         <span id="layerQrBadge" class="badge-pill badge-orange-solid shrink-0">Menunggu</span>
@@ -187,7 +157,7 @@
 
                     <div class="sage-subcard p-4 flex items-start justify-between gap-2.5">
                         <div class="min-w-0">
-                            <div class="text-xs font-bold text-ink">2. Sesi &amp; Token CSRF</div>
+                            <div class="text-xs font-bold text-ink">2. Akun</div>
                             <div class="font-mono text-xs text-muted mt-1 tabular-nums">{{ $user?->nik ?? session('auth_user.nik') }}</div>
                         </div>
                         <span class="badge-pill badge-teal-solid shrink-0">Sah</span>
@@ -195,7 +165,7 @@
 
                     <div class="sage-subcard p-4 flex items-start justify-between gap-2.5">
                         <div class="min-w-0">
-                            <div class="text-xs font-bold text-ink">3. IP Wi-Fi {{ $lokasi->kode_cabang ?? 'Cabang' }}</div>
+                            <div class="text-xs font-bold text-ink">3. IP Wi-Fi</div>
                             <div id="layerWifiValue" class="font-mono text-xs text-muted mt-1 tabular-nums truncate">{{ $clientIp }}</div>
                         </div>
                         <span id="layerWifiBadge" class="badge-pill {{ $ipAllowed ? 'badge-teal-solid' : 'badge-orange-solid' }} shrink-0">{{ $ipAllowed ? 'Wi-Fi Sah' : 'Bukan Wi-Fi' }}</span>
@@ -203,7 +173,7 @@
 
                     <div class="sage-subcard p-4 flex items-start justify-between gap-2.5">
                         <div class="min-w-0">
-                            <div class="text-xs font-bold text-ink">4. Akurasi Sensor GPS</div>
+                            <div class="text-xs font-bold text-ink">4. GPS</div>
                             <div id="layerGpsValue" class="font-mono text-xs text-muted mt-1 tabular-nums truncate">Menunggu GPS</div>
                         </div>
                         <span id="layerGpsBadge" class="badge-pill badge-orange-solid shrink-0">Menunggu</span>
@@ -211,15 +181,15 @@
 
                     <div class="sage-subcard p-4 flex items-start justify-between gap-2.5">
                         <div class="min-w-0">
-                            <div class="text-xs font-bold text-ink">5. Jarak Haversine</div>
-                            <div id="layerDistValue" class="font-mono text-xs text-muted mt-1 tabular-nums truncate">Menunggu verifikasi</div>
+                            <div class="text-xs font-bold text-ink">5. Radius</div>
+                            <div id="layerDistValue" class="font-mono text-xs text-muted mt-1 tabular-nums truncate">Menunggu</div>
                         </div>
                         <span id="layerDistBadge" class="badge-pill badge-orange-solid shrink-0">Menunggu</span>
                     </div>
 
                     <div class="sage-subcard p-4 flex items-start justify-between gap-2.5">
                         <div class="min-w-0">
-                            <div class="text-xs font-bold text-ink">6. Duplikasi Sesi Shift</div>
+                            <div class="text-xs font-bold text-ink">6. Sesi</div>
                             <div class="font-mono text-xs text-muted mt-1">
                                 {{ $today === null ? 'Sesi Masuk' : ($today->pulang_at === null && !$today->isLeaveStatus() ? 'Sesi Pulang' : 'Selesai') }}
                             </div>
@@ -231,8 +201,8 @@
 
                     <div class="sage-subcard p-4 flex items-start justify-between gap-2.5 sm:col-span-2">
                         <div class="min-w-0">
-                            <div class="text-xs font-bold text-ink">7. Waktu Atomik Server</div>
-                            <div class="font-mono text-xs text-muted mt-1">NTP Asia/Jakarta</div>
+                            <div class="text-xs font-bold text-ink">7. Waktu Server</div>
+                            <div class="font-mono text-xs text-muted mt-1">Asia/Jakarta</div>
                         </div>
                         <span class="badge-pill badge-teal-solid shrink-0">Sinkron</span>
                     </div>
@@ -242,7 +212,7 @@
             <div class="pt-3 border-t border-sage-border">
                 <a href="{{ route('karyawan.dashboard') }}" class="btn-cta-secondary w-full">
                     <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                    <span>Kembali ke Ringkasan Beranda</span>
+                    <span>Kembali</span>
                 </a>
             </div>
 
@@ -259,8 +229,7 @@
                         <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
                     </span>
                     <div>
-                        <span class="badge-pill badge-teal-solid">7 Lapisan Terverifikasi</span>
-                        <h2 id="modalSuccessTitle" class="text-xl font-extrabold text-teal tracking-tight mt-1">Presensi Tercatat</h2>
+                        <h2 id="modalSuccessTitle" class="text-xl font-extrabold text-teal tracking-tight">Presensi Tercatat</h2>
                     </div>
                 </div>
                 <button type="button" onclick="closeScanModals()" class="w-8 h-8 rounded-full bg-sage-recessed border border-sage-recessedBorder hover:bg-sage-soft flex items-center justify-center text-ink transition-colors duration-200" aria-label="Tutup">
@@ -288,7 +257,7 @@
             </dl>
 
             <a href="{{ route('karyawan.dashboard') }}" class="btn-cta-orange w-full">
-                <span>Selesai &amp; Kembali ke Beranda</span>
+                <span>Selesai</span>
             </a>
         </div>
     </div>
@@ -331,10 +300,7 @@
     <div id="modalScanSource" role="dialog" aria-modal="true" aria-labelledby="modalScanSourceTitle" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4">
         <div class="sage-card w-full max-w-md p-6 sm:p-7 space-y-5">
             <div class="flex items-start justify-between gap-3 pb-3.5 border-b border-sage-border">
-                <div>
-                    <span class="eyebrow-tag">Metode Pemindaian QR</span>
-                    <h2 id="modalScanSourceTitle" class="text-lg font-extrabold text-teal tracking-tight mt-1.5">Pilih Sumber QR Code</h2>
-                </div>
+                <h2 id="modalScanSourceTitle" class="text-lg font-extrabold text-teal tracking-tight">Pilih Sumber QR</h2>
                 <button type="button" onclick="closeScanSourceModal()" class="w-8 h-8 rounded-full bg-sage-recessed border border-sage-recessedBorder hover:bg-sage-soft flex items-center justify-center text-ink transition-colors duration-200" aria-label="Tutup">
                     <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 </button>
@@ -348,7 +314,7 @@
                         </span>
                         <div class="min-w-0">
                             <div class="text-sm font-bold text-ink">Kamera Langsung</div>
-                            <div class="text-xs text-muted mt-0.5">Pindai langsung lewat kamera perangkat Anda.</div>
+                            <div class="text-xs text-muted mt-0.5">Pindai dengan kamera</div>
                         </div>
                     </div>
                     <svg viewBox="0 0 24 24" class="w-4 h-4 text-teal shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
@@ -361,7 +327,7 @@
                         </span>
                         <div class="min-w-0">
                             <div class="text-sm font-bold text-ink">Pilih Gambar dari Galeri</div>
-                            <div class="text-xs text-muted mt-0.5">Unggah foto atau tangkapan layar QR dari perangkat.</div>
+                            <div class="text-xs text-muted mt-0.5">Unggah gambar QR</div>
                         </div>
                     </div>
                     <svg viewBox="0 0 24 24" class="w-4 h-4 text-teal shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
@@ -525,7 +491,7 @@
         if (el('qrScanBeam')) el('qrScanBeam').classList.add('hidden');
         if (!keepUiScanning) {
             el('qrIdle').classList.remove('hidden');
-            el('btnStartScanLabel').textContent = 'Pindai QR (Kamera / Galeri)';
+            el('btnStartScanLabel').textContent = 'Pindai QR';
         }
     }
 

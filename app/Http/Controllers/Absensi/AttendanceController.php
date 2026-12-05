@@ -73,7 +73,6 @@ class AttendanceController extends Controller
             'leaveDaysThisMonth' => $monthRecords->filter(fn (Presensi $record) => $record->isLeaveStatus())->count(),
             'workingDays' => $this->countWorkingDays($now),
             'lateRecords' => $monthRecords->filter(fn (Presensi $record) => $record->isLate()),
-            'recentRecords' => $monthRecords->take(5),
             'latestRecord' => $monthRecords->first(fn (Presensi $record) => $record->masuk_at !== null)
                 ?? Presensi::query()->where('nik', $nik)->whereNotNull('masuk_at')->latest('masuk_at')->first(),
             'usedAnnualDays' => $usedAnnualDays,

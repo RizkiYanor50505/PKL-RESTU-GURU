@@ -39,13 +39,13 @@
                     Rekap Keterlambatan ({{ $recap['month_label'] }})
                 </h1>
                 <p class="text-xs text-muted mt-1">
-                    Cabang {{ $lokasi->nama_lokasi }} · Batas {{ $recap['threshold_minutes'] }} menit/bulan · Aman {{ $summary['hijau'] }}, Terlambat Berizin {{ $summary['kuning'] }}, Warning {{ $summary['merah'] }}.
+                    Batas {{ $recap['threshold_minutes'] }} mnt/bln · Aman {{ $summary['hijau'] }} · Berizin {{ $summary['kuning'] }} · Warning {{ $summary['merah'] }}
                 </p>
             </div>
 
             <a href="{{ $exportUrl }}" class="btn-cta-orange !min-h-[38px] !py-1.5 !px-4 text-xs shrink-0 self-start lg:self-auto">
                 <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>Export Excel ({{ $lokasi->kode_cabang ?? 'Cabang' }})</span>
+                <span>Export Excel</span>
             </a>
         </div>
 

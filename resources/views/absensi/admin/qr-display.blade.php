@@ -9,15 +9,11 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-sage-border">
             <div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="eyebrow-tag">Monitor QR Resepsionis</span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-teal tracking-tight">
+                        {{ $lokasi->nama_lokasi }}
+                    </h1>
                     <span class="badge-pill badge-teal-solid font-mono">{{ $lokasi->kode_cabang ?? 'CBG' }}</span>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-teal tracking-tight mt-2">
-                    {{ $lokasi->nama_lokasi }}
-                </h1>
-                <p class="text-xs sm:text-sm text-muted mt-1">
-                    Tampilkan layar ini pada monitor atau laptop lobi cabang. Karyawan wajib berada di radius {{ $lokasi->radius_meters }}m dan terhubung ke Wi-Fi cabang.
-                </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
@@ -37,7 +33,7 @@
                 </button>
 
                 <a href="{{ route('admin.dashboard', ['lokasi_id' => $lokasi->id]) }}" class="btn-cta-teal !min-h-[40px] !py-2 !px-4 text-xs">
-                    <span>Dashboard Manajemen</span>
+                    <span>Kembali</span>
                 </a>
             </div>
         </div>
@@ -49,7 +45,7 @@
                         <div id="monitorQrContainer" class="flex items-center justify-center [&_img]:mx-auto [&_canvas]:mx-auto"></div>
                     </div>
                     <div>
-                        <div class="text-xs font-bold text-muted">Token QR Aktif Cabang</div>
+                        <div class="text-xs font-bold text-muted">Token Aktif</div>
                         <div id="monitorTokenText" class="font-mono text-lg font-extrabold text-teal mt-1 tracking-wide">{{ $lokasi->qr_token }}</div>
                     </div>
                     <button type="button" onclick="downloadMonitorQrPng()" class="btn-cta-secondary w-full !min-h-[40px] text-xs">
@@ -62,7 +58,7 @@
             <div class="lg:col-span-6 space-y-4">
                 <div class="sage-subcard p-5 space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-muted">Waktu Server Cabang</span>
+                        <span class="text-xs font-bold text-muted">Waktu Server</span>
                         <span id="monitorDate" class="text-xs font-semibold text-teal tabular-nums">
                             {{ now(config('attendance.timezone'))->locale('id')->translatedFormat('l, j F Y') }}
                         </span>
@@ -74,13 +70,13 @@
 
                 <div class="sage-subcard p-5 space-y-3 text-xs">
                     <div class="flex items-center justify-between pb-2.5 border-b border-sage-recessedBorder">
-                        <span class="font-bold text-ink">Pembaruan QR Otomatis</span>
+                        <span class="font-bold text-ink">Rotasi QR</span>
                         <span id="countdownBadge" class="badge-pill badge-neutral font-mono tabular-nums">Mode Manual</span>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                         <div class="space-y-1">
-                            <label for="autoRotateInterval" class="block text-xs font-bold text-ink">Interval Rotasi Token</label>
+                            <label for="autoRotateInterval" class="block text-xs font-bold text-ink">Interval</label>
                             <select id="autoRotateInterval" class="haptic-input h-10 text-xs font-semibold py-0">
                                 <option value="0" @selected(($lokasi->qr_auto_rotate_minutes ?? 0) === 0)>Manual</option>
                                 <option value="1" @selected(($lokasi->qr_auto_rotate_minutes ?? 0) === 1)>Setiap 1 Menit</option>
@@ -91,7 +87,7 @@
                         </div>
 
                         <button type="button" id="btnRotateNow" onclick="rotateMonitorQr()" class="btn-cta-orange w-full !min-h-[40px] text-xs">
-                            <span>Rotasi QR Sekarang</span>
+                            <span>Rotasi Sekarang</span>
                         </button>
                     </div>
 
@@ -104,9 +100,9 @@
                 </div>
 
                 <div class="sage-subcard p-4 text-xs space-y-1.5">
-                    <div class="font-bold text-ink">Kunci Keamanan Ganda Cabang</div>
-                    <div class="text-muted">IP Wi-Fi Diizinkan: <span class="font-mono font-semibold text-teal">{{ implode(', ', $lokasi->allowed_ips ?? []) ?: 'Belum dikonfigurasi' }}</span></div>
-                    <div class="text-muted">Radius Geofence: <span class="font-mono font-semibold text-teal">{{ $lokasi->radius_meters }} meter</span></div>
+                    <div class="font-bold text-ink">Aturan Cabang</div>
+                    <div class="text-muted">IP Wi-Fi: <span class="font-mono font-semibold text-teal">{{ implode(', ', $lokasi->allowed_ips ?? []) ?: 'Belum diatur' }}</span></div>
+                    <div class="text-muted">Radius: <span class="font-mono font-semibold text-teal">{{ $lokasi->radius_meters }} m</span></div>
                 </div>
             </div>
         </div>
