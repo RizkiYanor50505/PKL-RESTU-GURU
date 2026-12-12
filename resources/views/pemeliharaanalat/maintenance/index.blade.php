@@ -134,7 +134,7 @@
         @if($records->isEmpty())
             <div class="empty-state"><i class="bi bi-clipboard-check"></i>Belum ada riwayat servis pada filter ini.</div>
         @else
-            <div class="table-responsive">
+            <div class="table-responsive d-none d-md-block">
                 <table class="table table-modern">
                     <thead>
                         <tr>
@@ -171,7 +171,7 @@
                                     @endforelse
                                 </td>
                                 <td>{{ $record->technician?->name ?? '—' }}</td>
-                                <td class="text-end fw-semibold text-nowrap">{{ $record->repair_cost !== null ? rupiah($record->repair_cost) : '—' }}</td>
+                                <td class="text-end fw-semibold text-nowrap mono">{{ $record->repair_cost !== null ? rupiah($record->repair_cost) : '—' }}</td>
                                 <td class="text-end text-nowrap">
                                     <a href="{{ route('pemeliharaanalat.reports.show', $record) }}" class="btn btn-sm btn-outline-primary" title="Detail"><i class="bi bi-eye"></i></a>
                                     <a href="{{ route('pemeliharaanalat.reports.print', $record) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Cetak SPK"><i class="bi bi-printer"></i></a>
@@ -182,11 +182,53 @@
                     <tfoot>
                         <tr>
                             <td colspan="5" class="text-end fw-bold">Grand Total Biaya (Seluruh Cabang)</td>
-                            <td class="text-end fw-bold text-dark fs-6">{{ rupiah($totalCost) }}</td>
+                            <td class="text-end fw-bold text-dark fs-6 mono">{{ rupiah($totalCost) }}</td>
                             <td></td>
                         </tr>
                     </tfoot>
                 </table>
+            </div>
+
+            <div class="mobile-card-list d-md-none">
+                @foreach($records as $record)
+                    <div class="mobile-data-card">
+                        <div class="mobile-card-top">
+                            <div>
+                                <div class="mono fw-bold small" style="color: var(--teal);">{{ $record->report_number }}</div>
+                                <div class="mobile-card-sub">{{ $record->resolved_at->translatedFormat('d M Y') }}</div>
+                            </div>
+                            <span class="mono fw-bold" style="color: var(--teal);">
+                                {{ $record->repair_cost !== null ? rupiah($record->repair_cost) : '—' }}
+                            </span>
+                        </div>
+                        <div class="mobile-card-title">{{ $record->asset->name }}</div>
+                        <div class="mobile-card-meta">
+                            <span><i class="bi bi-buildings me-1"></i>{{ $record->branch?->name ?? $record->asset->branch?->name ?? '—' }}</span>
+                            <span><i class="bi bi-geo-alt me-1"></i>{{ $record->asset->location }}</span>
+                            <span><i class="bi bi-wrench me-1"></i>{{ $record->technician?->name ?? '—' }}</span>
+                        </div>
+                        @if(count($record->partsList()) > 0)
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                @foreach($record->partsList() as $part)
+                                    <span class="bdg bdg-secondary">{{ $part }}</span>
+                                @endforeach
+                            </div>
+                        @endif
+                        <div class="mobile-card-actions">
+                            <a href="{{ route('pemeliharaanalat.reports.show', $record) }}" class="btn btn-sm btn-detail flex-fill">
+                                <i class="bi bi-eye"></i> Detail
+                            </a>
+                            <a href="{{ route('pemeliharaanalat.reports.print', $record) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Cetak SPK">
+                                <i class="bi bi-printer"></i> Cetak
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
+
+                <div class="mobile-summary-card d-flex align-items-center justify-content-between gap-2">
+                    <span class="small fw-bold text-uppercase" style="color: var(--teal);">Grand Total Biaya</span>
+                    <span class="fw-bold mono fs-6" style="color: var(--teal);">{{ rupiah($totalCost) }}</span>
+                </div>
             </div>
 
             @if($records->hasPages())

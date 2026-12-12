@@ -140,16 +140,16 @@
                         </label>
 
                         {{-- Input file tersembunyi untuk submit form standar --}}
-                        <input type="file" name="photo" id="photo-input" accept="image/jpeg,image/png,image/jpg,image/webp" class="d-none @error('photo') is-invalid @enderror">
-                        {{-- Input kamera khusus HP (memicu kamera belakang secara instan) --}}
-                        <input type="file" id="photo-camera-mobile" accept="image/*" capture="environment" class="d-none">
+                        <input type="file" name="photo" id="photo-input" accept="image/jpeg,image/png,image/jpg,image/webp" class="visually-hidden @error('photo') is-invalid @enderror">
+                        {{-- Input kamera khusus HP (visually-hidden agar atribut capture="environment" selalu dihormati Android & iOS) --}}
+                        <input type="file" id="photo-camera-mobile" accept="image/*" capture="environment" class="visually-hidden">
 
                         {{-- Tombol Aksi Pengambilan Foto --}}
                         <div id="photo-actions" class="d-flex flex-wrap gap-2 align-items-center">
-                            <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 shadow-sm" id="btn-camera-trigger">
+                            <label for="photo-camera-mobile" class="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 shadow-sm mb-0" id="btn-camera-trigger" role="button">
                                 <i class="bi bi-camera-fill fs-5"></i>
                                 <span class="fw-bold">Ambil Foto</span>
-                            </button>
+                            </label>
                             <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-3 py-2" id="btn-gallery-trigger">
                                 <i class="bi bi-images"></i>
                                 <span>Pilih dari Galeri / File</span>
@@ -188,28 +188,27 @@
         </div>
     </div>
 
-    {{-- Modal Live Camera untuk Laptop / Komputer Desktop --}}
+    {{-- Modal Live Camera --}}
     <div class="modal fade" id="cameraModal" tabindex="-1" aria-labelledby="cameraModalLabel" aria-hidden="true" data-bs-backdrop="static">
         <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="cameraModalLabel"><i class="bi bi-camera-fill text-primary me-2"></i>Kamera Pengambilan Foto Kendala</h5>
+            <div class="modal-content camera-modal-content">
+                <div class="modal-header camera-modal-header">
+                    <h5 class="modal-title fs-6 fw-bold d-flex align-items-center gap-2 mb-0" id="cameraModalLabel">
+                        <i class="bi bi-camera-fill text-teal"></i>
+                        <span>Ambil Foto</span>
+                    </h5>
                     <button type="button" class="btn-close" id="btn-close-camera-x" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
-                <div class="modal-body p-3 text-center bg-dark">
-                    <div class="position-relative d-inline-block w-100" style="max-height: 440px; overflow: hidden; border-radius: 8px;">
+                <div class="modal-body p-2 p-sm-3 text-center bg-dark">
+                    <div class="position-relative d-inline-block w-100" style="max-height: 440px; overflow: hidden; border-radius: 12px;">
                         <video id="camera-stream" autoplay playsinline class="w-100 rounded" style="max-height: 440px; object-fit: contain; background: #000;"></video>
                         <canvas id="camera-canvas" class="d-none"></canvas>
                     </div>
                     <div id="camera-error" class="alert alert-danger d-none mt-2 text-start small"></div>
                 </div>
-                <div class="modal-footer justify-content-between">
-                    <button type="button" class="btn btn-outline-secondary" id="btn-close-camera" data-bs-dismiss="modal">
-                        Batal
-                    </button>
-                    <button type="button" class="btn btn-primary btn-lg px-4 d-inline-flex align-items-center gap-2" id="btn-snap-photo">
-                        <i class="bi bi-camera-fill fs-5"></i>
-                        <span class="fw-bold">Jepret Foto Sekarang</span>
+                <div class="modal-footer camera-modal-footer">
+                    <button type="button" class="btn-camera-shutter" id="btn-snap-photo" aria-label="Jepret Foto" title="Jepret Foto">
+                        <i class="bi bi-camera-fill"></i>
                     </button>
                 </div>
             </div>
@@ -293,9 +292,8 @@
         const cameraError = document.getElementById('camera-error');
         let activeMediaStream = null;
 
-        function isMobileDevice() {
-            return /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|WPDesktop/i.test(navigator.userAgent)
-                || (window.innerWidth <= 768 && navigator.maxTouchPoints > 0);
+        function canUseLiveCamera() {
+            return Boolean(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
         }
 
         function applyFile(file) {
@@ -322,12 +320,13 @@
         }
 
         // 1. Trigger Kamera Langsung
-        btnCameraTrigger.addEventListener('click', function () {
-            if (isMobileDevice()) {
-                // Di HP: langsung buka kamera belakang asli HP!
-                photoMobileInput.click();
-            } else {
-                // Di Laptop/Desktop: buka popup modal live camera
+        // Jika WebRTC tersedia (localhost / HTTPS / ngrok), langsung buka modal Live Camera
+        // (agar di laptop/DevTools maupun HP HTTPS tidak malah membuka File Explorer/Galeri).
+        // Jika dibuka di HP lewat HTTP IP lokal (tanpa HTTPS), biarkan <label for="photo-camera-mobile">
+        // memicu kamera bawaan HP secara native.
+        btnCameraTrigger.addEventListener('click', function (e) {
+            if (canUseLiveCamera()) {
+                e.preventDefault();
                 openWebcam();
             }
         });
@@ -352,7 +351,11 @@
 
         // 3. Tombol Foto Ulang & Hapus
         btnRetakePhoto.addEventListener('click', function () {
-            btnCameraTrigger.click();
+            if (canUseLiveCamera()) {
+                openWebcam();
+            } else {
+                photoMobileInput.click();
+            }
         });
 
         btnRemovePhoto.addEventListener('click', function () {
@@ -362,10 +365,9 @@
             previewImg.src = '#';
         });
 
-        // 4. Logika Webcam Laptop/Desktop
+        // 4. Logika Live Camera (Webcam Laptop / Kamera Belakang HP via HTTPS)
         async function openWebcam() {
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                // Fallback jika browser desktop tidak mendukung WebRTC
+            if (!canUseLiveCamera()) {
                 photoMobileInput.click();
                 return;
             }
@@ -375,13 +377,13 @@
 
             try {
                 activeMediaStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
                     audio: false
                 });
                 videoStream.srcObject = activeMediaStream;
             } catch (err) {
                 console.error('Kamera gagal diakses:', err);
-                cameraError.textContent = 'Gagal mengakses kamera webcam. Pastikan Anda mengizinkan akses kamera di browser, atau gunakan tombol "Pilih dari Galeri / File".';
+                cameraError.textContent = 'Gagal mengakses kamera langsung. Pastikan izin kamera diizinkan di browser, atau gunakan tombol "Pilih dari Galeri / File".';
                 cameraError.classList.remove('d-none');
             }
         }

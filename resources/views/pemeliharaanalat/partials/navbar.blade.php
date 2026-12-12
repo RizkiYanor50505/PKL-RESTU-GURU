@@ -115,8 +115,59 @@
     </div>
 </header>
 
-{{-- Mobile Bottom Dock (< 992px) Mengambang Sesuai Design System --}}
-<div class="mobile-bottom-dock d-lg-none" aria-label="Navigasi Bawah Mobile">
+{{-- Mobile Bottom Dock (< 992px) Mengambang & Rapi Sesuai Layar HP --}}
+@php
+    $hasMoreMenu = $canHandleReports || $isAdmin;
+    $isMoreActive = request()->routeIs(
+        'pemeliharaanalat.branches.*',
+        'pemeliharaanalat.assets.*',
+        'pemeliharaanalat.maintenance.*',
+        'pemeliharaanalat.users.*'
+    );
+@endphp
+
+@if($hasMoreMenu)
+    <div class="mobile-more-backdrop d-lg-none" id="mobileMoreBackdrop"></div>
+    <div class="mobile-more-sheet d-lg-none" id="mobileMoreSheet" aria-hidden="true">
+        <div class="mobile-more-header">
+            <span>Menu Lainnya</span>
+            <button type="button" class="mobile-more-close" id="mobileMoreClose" aria-label="Tutup menu">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="mobile-more-grid">
+            @if($canHandleReports)
+                <a href="{{ route('pemeliharaanalat.branches.index') }}"
+                   class="mobile-more-item {{ request()->routeIs('pemeliharaanalat.branches.*') ? 'active' : '' }}">
+                    <span class="mobile-more-icon"><i class="bi bi-buildings"></i></span>
+                    <span>Data Cabang</span>
+                </a>
+
+                <a href="{{ route('pemeliharaanalat.assets.index') }}"
+                   class="mobile-more-item {{ request()->routeIs('pemeliharaanalat.assets.*') ? 'active' : '' }}">
+                    <span class="mobile-more-icon"><i class="bi bi-hdd-rack"></i></span>
+                    <span>Data Aset</span>
+                </a>
+
+                <a href="{{ route('pemeliharaanalat.maintenance.index') }}"
+                   class="mobile-more-item {{ request()->routeIs('pemeliharaanalat.maintenance.*') ? 'active' : '' }}">
+                    <span class="mobile-more-icon"><i class="bi bi-tools"></i></span>
+                    <span>Riwayat</span>
+                </a>
+            @endif
+
+            @if($isAdmin)
+                <a href="{{ route('pemeliharaanalat.users.index') }}"
+                   class="mobile-more-item {{ request()->routeIs('pemeliharaanalat.users.*') ? 'active' : '' }}">
+                    <span class="mobile-more-icon"><i class="bi bi-people"></i></span>
+                    <span>Pengguna</span>
+                </a>
+            @endif
+        </div>
+    </div>
+@endif
+
+<nav class="mobile-bottom-dock d-lg-none" aria-label="Navigasi Bawah Mobile">
     <div class="mobile-dock-capsule">
         <a href="{{ route('pemeliharaanalat.dashboard') }}"
            class="dock-item {{ request()->routeIs('pemeliharaanalat.dashboard') ? 'active' : '' }}">
@@ -139,32 +190,41 @@
             @endif
         </a>
 
-        @if($canHandleReports)
-            <a href="{{ route('pemeliharaanalat.branches.index') }}"
-               class="dock-item {{ request()->routeIs('pemeliharaanalat.branches.*') ? 'active' : '' }}">
-                <i class="bi bi-buildings"></i>
-                <span>Cabang</span>
-            </a>
-
-            <a href="{{ route('pemeliharaanalat.assets.index') }}"
-               class="dock-item {{ request()->routeIs('pemeliharaanalat.assets.*') ? 'active' : '' }}">
-                <i class="bi bi-hdd-rack"></i>
-                <span>Aset</span>
-            </a>
-
-            <a href="{{ route('pemeliharaanalat.maintenance.index') }}"
-               class="dock-item {{ request()->routeIs('pemeliharaanalat.maintenance.*') ? 'active' : '' }}">
-                <i class="bi bi-tools"></i>
-                <span>Riwayat</span>
-            </a>
-        @endif
-
-        @if($isAdmin)
-            <a href="{{ route('pemeliharaanalat.users.index') }}"
-               class="dock-item {{ request()->routeIs('pemeliharaanalat.users.*') ? 'active' : '' }}">
-                <i class="bi bi-people"></i>
-                <span>Pengguna</span>
-            </a>
+        @if($hasMoreMenu)
+            <button type="button"
+                    class="dock-item dock-item-btn {{ $isMoreActive ? 'active' : '' }}"
+                    id="mobileMoreToggle"
+                    aria-expanded="false"
+                    aria-controls="mobileMoreSheet">
+                <i class="bi bi-grid"></i>
+                <span>Lainnya</span>
+            </button>
         @endif
     </div>
-</div>
+</nav>
+
+@if($hasMoreMenu)
+    <script>
+        (function () {
+            const toggle = document.getElementById('mobileMoreToggle');
+            const sheet = document.getElementById('mobileMoreSheet');
+            const backdrop = document.getElementById('mobileMoreBackdrop');
+            const closeBtn = document.getElementById('mobileMoreClose');
+            if (!toggle || !sheet || !backdrop) return;
+
+            function setOpen(open) {
+                sheet.classList.toggle('open', open);
+                backdrop.classList.toggle('open', open);
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                sheet.setAttribute('aria-hidden', open ? 'false' : 'true');
+            }
+
+            toggle.addEventListener('click', () => setOpen(!sheet.classList.contains('open')));
+            backdrop.addEventListener('click', () => setOpen(false));
+            closeBtn?.addEventListener('click', () => setOpen(false));
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') setOpen(false);
+            });
+        })();
+    </script>
+@endif

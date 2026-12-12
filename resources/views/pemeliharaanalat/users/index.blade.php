@@ -84,7 +84,7 @@
             </form>
         </div>
 
-        <div class="table-responsive">
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-modern">
                 <thead>
                     <tr>
@@ -146,6 +146,56 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        <div class="mobile-card-list d-md-none">
+            @forelse($users as $user)
+                <div class="mobile-data-card">
+                    <div class="mobile-card-top">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                            <div class="avatar flex-shrink-0">{{ $user->initials() }}</div>
+                            <div class="min-w-0">
+                                <div class="mobile-card-title text-truncate">
+                                    {{ $user->name }}
+                                    @if($user->is(auth()->user()))<span class="bdg bdg-gold ms-1"><i class="bi bi-star-fill"></i> Anda</span>@endif
+                                </div>
+                                <div class="mobile-card-sub text-truncate">{{ $user->email }}</div>
+                            </div>
+                        </div>
+                        <x-badge :enum="$user->status" />
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                        <x-badge :enum="$user->role" />
+                        <span class="mobile-card-sub"><i class="bi bi-buildings me-1"></i>{{ $user->branch?->name ?? 'Semua Cabang / Pusat' }}</span>
+                    </div>
+                    @if($user->jabatan)
+                        <div class="mobile-card-sub mt-1"><i class="bi bi-briefcase me-1"></i>{{ $user->jabatan }}</div>
+                    @endif
+
+                    <div class="mobile-card-actions">
+                        <a href="{{ route('pemeliharaanalat.users.edit', $user) }}" class="btn btn-sm btn-outline-secondary flex-fill">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                        @unless($user->is(auth()->user()))
+                            <form action="{{ route('pemeliharaanalat.users.toggle-status', $user) }}" method="POST" class="d-inline">
+                                @csrf @method('PATCH')
+                                <button type="submit" class="btn btn-sm {{ $user->isActive() ? 'btn-outline-warning' : 'btn-outline-success' }}"
+                                        title="{{ $user->isActive() ? 'Nonaktifkan' : 'Aktifkan' }}">
+                                    <i class="bi {{ $user->isActive() ? 'bi-toggle-on' : 'bi-toggle-off' }}"></i>
+                                </button>
+                            </form>
+                            <form action="{{ route('pemeliharaanalat.users.destroy', $user) }}" method="POST" class="d-inline"
+                                  onsubmit="return confirm('Hapus akun {{ $user->name }}?')">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+                            </form>
+                        @endunless
+                    </div>
+                </div>
+            @empty
+                <div class="empty-state"><i class="bi bi-people"></i>Tidak ada pengguna ditemukan.</div>
+            @endforelse
         </div>
 
         @if($users->hasPages())

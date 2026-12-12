@@ -61,7 +61,7 @@
                 @if($reports->isEmpty())
                     <div class="empty-state"><i class="bi bi-shield-check"></i>Belum ada laporan kendala untuk aset ini.</div>
                 @else
-                    <div class="table-responsive">
+                    <div class="table-responsive d-none d-md-block">
                         <table class="table table-modern">
                             <thead><tr><th>No. Laporan</th><th>Kendala</th><th>Status</th><th>Tanggal</th></tr></thead>
                             <tbody>
@@ -75,6 +75,21 @@
                                 @endforeach
                             </tbody>
                         </table>
+                    </div>
+
+                    <div class="mobile-card-list d-md-none">
+                        @foreach($reports as $report)
+                            <a href="{{ route('pemeliharaanalat.reports.show', $report) }}" class="mobile-data-card text-decoration-none d-block">
+                                <div class="mobile-card-top">
+                                    <span class="mono fw-bold small" style="color: var(--teal);">{{ $report->report_number }}</span>
+                                    <x-badge :enum="$report->status" />
+                                </div>
+                                <div class="mobile-card-sub">{{ \Illuminate\Support\Str::limit($report->issue_description, 90) }}</div>
+                                <div class="mobile-card-meta">
+                                    <span class="mono"><i class="bi bi-calendar3 me-1"></i>{{ $report->reported_at->translatedFormat('d M Y') }}</span>
+                                </div>
+                            </a>
+                        @endforeach
                     </div>
                 @endif
             </section>

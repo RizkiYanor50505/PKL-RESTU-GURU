@@ -84,7 +84,7 @@
                 </div>
             </div>
         @else
-            <div class="table-responsive">
+            <div class="table-responsive d-none d-md-block">
                 <table class="table table-modern align-middle">
                     <thead>
                         <tr>
@@ -126,6 +126,36 @@
                     </tbody>
                 </table>
             </div>
+
+            <div class="mobile-card-list d-md-none">
+                @foreach($assets as $asset)
+                    <div class="mobile-data-card">
+                        <div class="mobile-card-top">
+                            <span class="mono fw-bold small" style="color: var(--teal);">{{ $asset->code }}</span>
+                            <x-badge :enum="$asset->status" />
+                        </div>
+                        <a href="{{ route('pemeliharaanalat.assets.show', $asset) }}" class="mobile-card-title d-block">{{ $asset->name }}</a>
+                        @if($asset->subtitle)
+                            <div class="mobile-card-sub mt-1">{{ $asset->subtitle }}</div>
+                        @endif
+                        <div class="mobile-card-meta">
+                            <span><i class="bi bi-geo-alt me-1"></i>{{ $asset->location }}</span>
+                            @if($asset->brand)
+                                <span><i class="bi bi-cpu me-1"></i>{{ $asset->brand }}</span>
+                            @endif
+                            <span class="mono"><i class="bi bi-clipboard2-pulse me-1"></i>{{ $asset->reports_count }}x</span>
+                        </div>
+                        <div class="mobile-card-actions">
+                            <a href="{{ route('pemeliharaanalat.reports.create', ['asset_id' => $asset->id]) }}" class="btn btn-sm btn-detail flex-fill">
+                                <i class="bi bi-megaphone"></i> Lapor
+                            </a>
+                            <a href="{{ route('pemeliharaanalat.assets.show', $asset) }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-eye"></i> Detail
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
         @endif
     </section>
 
@@ -144,7 +174,7 @@
                 Belum ada laporan kendala pada cabang ini.
             </div>
         @else
-            <div class="table-responsive">
+            <div class="table-responsive d-none d-md-block">
                 <table class="table table-modern">
                     <thead>
                         <tr>
@@ -169,7 +199,7 @@
                                 <td style="max-width:280px">{{ \Illuminate\Support\Str::limit($report->issue_description, 60) }}</td>
                                 <td><x-badge :enum="$report->status" /></td>
                                 <td>{{ $report->technician?->name ?? '—' }}</td>
-                                <td class="text-end fw-semibold">
+                                <td class="text-end fw-semibold mono">
                                     {{ $report->repair_cost !== null ? rupiah($report->repair_cost) : '—' }}
                                 </td>
                                 <td class="text-nowrap">{{ $report->reported_at->translatedFormat('d M Y') }}</td>
@@ -177,6 +207,26 @@
                         @endforeach
                     </tbody>
                 </table>
+            </div>
+
+            <div class="mobile-card-list d-md-none">
+                @foreach($recentReports as $report)
+                    <a href="{{ route('pemeliharaanalat.reports.show', $report) }}" class="mobile-data-card text-decoration-none d-block">
+                        <div class="mobile-card-top">
+                            <span class="mono fw-bold small" style="color: var(--teal);">{{ $report->report_number }}</span>
+                            <x-badge :enum="$report->status" />
+                        </div>
+                        <div class="mobile-card-title">{{ $report->asset->name }}</div>
+                        <div class="mobile-card-sub mt-1">{{ \Illuminate\Support\Str::limit($report->issue_description, 90) }}</div>
+                        <div class="mobile-card-meta">
+                            <span><i class="bi bi-wrench me-1"></i>{{ $report->technician?->name ?? '—' }}</span>
+                            <span class="mono"><i class="bi bi-calendar3 me-1"></i>{{ $report->reported_at->translatedFormat('d M Y') }}</span>
+                            @if($report->repair_cost !== null)
+                                <span class="mono fw-bold" style="color: var(--teal);">{{ rupiah($report->repair_cost) }}</span>
+                            @endif
+                        </div>
+                    </a>
+                @endforeach
             </div>
         @endif
     </section>

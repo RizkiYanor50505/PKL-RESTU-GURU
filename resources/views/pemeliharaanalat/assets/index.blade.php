@@ -128,7 +128,7 @@
         @if($assets->isEmpty())
             <div class="empty-state"><i class="bi bi-hdd-rack"></i>Tidak ada aset yang cocok dengan pencarian.</div>
         @else
-            <div class="table-responsive">
+            <div class="table-responsive d-none d-md-block">
                 <table class="table table-modern">
                     <thead>
                         <tr>
@@ -178,6 +178,44 @@
                         @endforeach
                     </tbody>
                 </table>
+            </div>
+
+            <div class="mobile-card-list d-md-none">
+                @foreach($assets as $asset)
+                    <div class="mobile-data-card">
+                        <div class="mobile-card-top">
+                            <span class="mono fw-bold small" style="color: var(--teal);">{{ $asset->code }}</span>
+                            <x-badge :enum="$asset->status" />
+                        </div>
+                        <a href="{{ route('pemeliharaanalat.assets.show', $asset) }}" class="mobile-card-title d-block">{{ $asset->name }}</a>
+                        @if($asset->subtitle)
+                            <div class="mobile-card-sub mt-1">{{ $asset->subtitle }}</div>
+                        @endif
+                        <div class="mobile-card-meta">
+                            @if($asset->branch)
+                                <span><i class="bi bi-buildings me-1"></i>{{ $asset->branch->name }}</span>
+                            @endif
+                            <span><i class="bi bi-geo-alt me-1"></i>{{ $asset->location }}</span>
+                            @if($asset->brand)
+                                <span><i class="bi bi-cpu me-1"></i>{{ $asset->brand }}</span>
+                            @endif
+                            <span class="mono"><i class="bi bi-clipboard2-pulse me-1"></i>{{ $asset->reports_count }} laporan</span>
+                        </div>
+                        <div class="mobile-card-actions">
+                            <a href="{{ route('pemeliharaanalat.assets.show', $asset) }}" class="btn btn-sm btn-detail flex-fill">
+                                <i class="bi bi-eye"></i> Detail
+                            </a>
+                            @if(auth()->user()?->isAdmin())
+                                <a href="{{ route('pemeliharaanalat.assets.edit', $asset) }}" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <form action="{{ route('pemeliharaanalat.assets.destroy', $asset) }}" method="POST" class="d-inline"
+                                      onsubmit="return confirm('Hapus aset {{ $asset->name }}?')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
             </div>
 
             @if($assets->hasPages())

@@ -48,7 +48,7 @@
             </form>
         </div>
 
-        <div class="table-responsive">
+        <div class="table-responsive d-none d-md-block">
             <table class="table table-modern align-middle">
                 <thead>
                     <tr>
@@ -105,11 +105,11 @@
                                 <span class="fw-semibold">{{ $stat['monthly_services'] }} servis</span>
                             </td>
                             <td class="text-end">
-                                <div class="fw-bold text-dark fs-6">{{ rupiah($stat['monthly_cost']) }}</div>
+                                <div class="fw-bold text-dark fs-6 mono">{{ rupiah($stat['monthly_cost']) }}</div>
                                 <div class="cell-sub">{{ now()->translatedFormat('M Y') }}</div>
                             </td>
                             <td class="text-end">
-                                <div class="fw-semibold text-muted">{{ rupiah($stat['total_cost']) }}</div>
+                                <div class="fw-semibold text-muted mono">{{ rupiah($stat['total_cost']) }}</div>
                             </td>
                             <td class="text-end text-nowrap">
                                 <a href="{{ route('pemeliharaanalat.branches.show', $b) }}" class="btn btn-sm btn-detail py-1 px-3" title="Lihat Alat & Servis">
@@ -146,12 +146,89 @@
                         <td class="text-center">{{ $grandTotalAssets }} alat</td>
                         <td class="text-center">{{ $grandTotalActiveReports }} kendala</td>
                         <td class="text-center">{{ $grandTotalMonthlyServices }} servis</td>
-                        <td class="text-end text-dark fw-bold fs-6">{{ rupiah($grandTotalMonthlyCost) }}</td>
-                        <td class="text-end text-muted">{{ rupiah($grandTotalAllTimeCost) }}</td>
+                        <td class="text-end text-dark fw-bold fs-6 mono">{{ rupiah($grandTotalMonthlyCost) }}</td>
+                        <td class="text-end text-muted mono">{{ rupiah($grandTotalAllTimeCost) }}</td>
                         <td></td>
                     </tr>
                 </tfoot>
             </table>
+        </div>
+
+        <div class="mobile-card-list d-md-none">
+            @forelse($branchStats as $stat)
+                @php($b = $stat['branch'])
+                <div class="mobile-data-card">
+                    <div class="mobile-card-top">
+                        <div class="min-w-0">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="bdg bdg-primary mono fw-bold">{{ $b->code }}</span>
+                                <a href="{{ route('pemeliharaanalat.branches.show', $b) }}" class="mobile-card-title">{{ $b->name }}</a>
+                            </div>
+                            <div class="mobile-card-sub mt-1">
+                                <i class="bi bi-geo-alt me-1"></i>{{ $b->city }}@if($b->address) · {{ \Illuminate\Support\Str::limit($b->address, 42) }}@endif
+                            </div>
+                        </div>
+                        @if($stat['active_reports'] > 0)
+                            <span class="bdg bdg-warning flex-shrink-0">{{ $stat['active_reports'] }} kendala</span>
+                        @else
+                            <span class="bdg bdg-success flex-shrink-0">Aman</span>
+                        @endif
+                    </div>
+
+                    <div class="mobile-card-meta">
+                        <span><i class="bi bi-person me-1"></i>{{ $b->manager_name ?? '—' }}</span>
+                        @if($b->phone)
+                            <span><i class="bi bi-telephone me-1"></i>{{ $b->phone }}</span>
+                        @endif
+                    </div>
+
+                    <div class="mobile-stat-grid">
+                        <div class="mobile-stat-box">
+                            <div class="mobile-stat-label">Alat &amp; Servis</div>
+                            <div class="mobile-stat-val mono">{{ $stat['assets_count'] }} alat · {{ $stat['monthly_services'] }}x</div>
+                        </div>
+                        <div class="mobile-stat-box">
+                            <div class="mobile-stat-label">Biaya {{ now()->translatedFormat('M Y') }}</div>
+                            <div class="mobile-stat-val mono text-teal">{{ rupiah($stat['monthly_cost']) }}</div>
+                        </div>
+                    </div>
+
+                    <div class="mobile-card-actions">
+                        <a href="{{ route('pemeliharaanalat.branches.show', $b) }}" class="btn btn-sm btn-detail flex-fill">
+                            <i class="bi bi-eye"></i> Detail
+                        </a>
+                        @if(auth()->user()?->isAdmin() || session('auth_role') === 'manajer')
+                            <a href="{{ route('pemeliharaanalat.branches.edit', $b) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form action="{{ route('pemeliharaanalat.branches.destroy', $b) }}" method="POST" class="d-inline"
+                                  onsubmit="return confirm('Hapus cabang {{ $b->name }}? Data aset dan histori terkait akan dibersihkan.')">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+                            </form>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <div class="empty-state">
+                    <i class="bi bi-buildings"></i>
+                    Tidak ada data cabang yang cocok.
+                </div>
+            @endforelse
+
+            @if(count($branchStats) > 0)
+                <div class="mobile-summary-card">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                        <span class="small fw-bold text-uppercase" style="color: var(--teal);"><i class="bi bi-calculator me-1"></i>Total Bulan Ini</span>
+                        <span class="fw-bold mono fs-6" style="color: var(--teal);">{{ rupiah($grandTotalMonthlyCost) }}</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3 small text-muted">
+                        <span><strong class="text-dark mono">{{ $grandTotalAssets }}</strong> alat</span>
+                        <span><strong class="text-dark mono">{{ $grandTotalActiveReports }}</strong> kendala</span>
+                        <span>Histori: <strong class="text-dark mono">{{ rupiah($grandTotalAllTimeCost) }}</strong></span>
+                    </div>
+                </div>
+            @endif
         </div>
     </section>
 @endsection

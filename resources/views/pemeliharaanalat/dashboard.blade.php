@@ -97,7 +97,8 @@
                 <a href="{{ route('pemeliharaanalat.branches.index') }}" class="btn btn-sm btn-outline-primary">Kelola Data Cabang</a>
             </div>
 
-            <div class="table-responsive">
+            {{-- Tampilan Desktop: Tabel --}}
+            <div class="table-responsive d-none d-md-block">
                 <table class="table table-modern align-middle mb-0">
                     <thead>
                         <tr>
@@ -137,7 +138,7 @@
                                     @endif
                                 </td>
                                 <td class="text-center fw-medium">{{ $row['services_count'] }} servis</td>
-                                <td class="text-end fw-bold text-dark fs-6">{{ rupiah($row['monthly_cost']) }}</td>
+                                <td class="text-end fw-bold text-dark fs-6 mono">{{ rupiah($row['monthly_cost']) }}</td>
                                 <td class="text-end text-nowrap">
                                     <a href="{{ route('pemeliharaanalat.branches.show', $b) }}" class="btn btn-sm btn-detail py-1 px-3">
                                         <i class="bi bi-eye"></i> Detail
@@ -154,11 +155,71 @@
                             <td class="text-center fw-bold">{{ $stats['total_assets'] }} unit</td>
                             <td class="text-center fw-bold">{{ $activeReports->count() }} kendala</td>
                             <td class="text-center fw-bold">{{ $grandTotalMonthlyServices }} servis</td>
-                            <td class="text-end fw-extrabold text-dark fs-6">{{ rupiah($grandTotalMonthlyCost) }}</td>
+                            <td class="text-end fw-extrabold text-dark fs-6 mono">{{ rupiah($grandTotalMonthlyCost) }}</td>
                             <td></td>
                         </tr>
                     </tfoot>
                 </table>
+            </div>
+
+            {{-- Tampilan Mobile: Kartu Rapi Tanpa Geser Kiri-Kanan --}}
+            <div class="mobile-card-list d-md-none">
+                @foreach($branchBreakdowns as $row)
+                    @php $b = $row['branch']; @endphp
+                    <div class="mobile-data-card">
+                        <div class="mobile-card-top">
+                            <div class="min-w-0">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <span class="bdg bdg-primary mono">{{ $b->code }}</span>
+                                    <a href="{{ route('pemeliharaanalat.branches.show', $b) }}" class="mobile-card-title">{{ $b->name }}</a>
+                                </div>
+                                <div class="mobile-card-sub mt-1">
+                                    <i class="bi bi-geo-alt me-1"></i>{{ $b->city }}@if($b->address) · {{ \Illuminate\Support\Str::limit($b->address, 42) }}@endif
+                                </div>
+                            </div>
+                            @if($row['active_reports'] > 0)
+                                <span class="bdg bdg-warning flex-shrink-0">{{ $row['active_reports'] }} kendala</span>
+                            @else
+                                <span class="bdg bdg-success flex-shrink-0">Aman</span>
+                            @endif
+                        </div>
+
+                        <div class="mobile-stat-grid cols-3">
+                            <div class="mobile-stat-box">
+                                <div class="mobile-stat-label">Alat</div>
+                                <div class="mobile-stat-val mono">{{ $row['assets_count'] }} unit</div>
+                            </div>
+                            <div class="mobile-stat-box">
+                                <div class="mobile-stat-label">Servis</div>
+                                <div class="mobile-stat-val mono">{{ $row['services_count'] }}x</div>
+                            </div>
+                            <div class="mobile-stat-box">
+                                <div class="mobile-stat-label">Biaya</div>
+                                <div class="mobile-stat-val mono text-teal">{{ rupiah($row['monthly_cost']) }}</div>
+                            </div>
+                        </div>
+
+                        <div class="mobile-card-actions">
+                            <a href="{{ route('pemeliharaanalat.branches.show', $b) }}" class="btn btn-sm btn-detail w-100">
+                                <i class="bi bi-eye"></i> Lihat Detail Cabang
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
+
+                <div class="mobile-summary-card">
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <span class="small fw-bold text-uppercase" style="color: var(--teal); letter-spacing: .04em;">
+                            <i class="bi bi-calculator-fill me-1"></i>Total Semua Cabang
+                        </span>
+                        <span class="fw-bold mono fs-6" style="color: var(--teal);">{{ rupiah($grandTotalMonthlyCost) }}</span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3 small text-muted">
+                        <span><strong class="text-dark mono">{{ $stats['total_assets'] }}</strong> unit</span>
+                        <span><strong class="text-dark mono">{{ $activeReports->count() }}</strong> kendala</span>
+                        <span><strong class="text-dark mono">{{ $grandTotalMonthlyServices }}</strong> servis</span>
+                    </div>
+                </div>
             </div>
         </section>
     @endif
@@ -180,7 +241,7 @@
                         Tidak ada kendala aktif{{ $selectedBranch ? ' di ' . $selectedBranch->name : '' }}. Semua mesin berjalan lancar!
                     </div>
                 @else
-                    <div class="table-responsive">
+                    <div class="table-responsive d-none d-md-block">
                         <table class="table table-modern">
                             <thead>
                                 <tr>
@@ -213,6 +274,24 @@
                                 @endforeach
                             </tbody>
                         </table>
+                    </div>
+
+                    <div class="mobile-card-list d-md-none">
+                        @foreach($activeReports as $report)
+                            <a href="{{ route('pemeliharaanalat.reports.show', $report) }}" class="mobile-data-card text-decoration-none d-block">
+                                <div class="mobile-card-top">
+                                    <span class="mono fw-bold small" style="color: var(--teal);">{{ $report->report_number }}</span>
+                                    <x-badge :enum="$report->status" />
+                                </div>
+                                <div class="mobile-card-title">{{ $report->asset->name }}</div>
+                                <div class="mobile-card-sub mt-1">{{ \Illuminate\Support\Str::limit($report->issue_description, 85) }}</div>
+                                <div class="mobile-card-meta">
+                                    <span><i class="bi bi-buildings me-1"></i>{{ $report->asset->branch?->name ?? '—' }}</span>
+                                    <span><i class="bi bi-person me-1"></i>{{ $report->reporter_name }}</span>
+                                    <span><i class="bi bi-clock me-1"></i>{{ $report->reported_at->diffForHumans() }}</span>
+                                </div>
+                            </a>
+                        @endforeach
                     </div>
                 @endif
             </section>
