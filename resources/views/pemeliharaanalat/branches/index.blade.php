@@ -74,7 +74,9 @@
                                         <a href="{{ route('pemeliharaanalat.branches.show', $b) }}" class="cell-title text-decoration-none">
                                             {{ $b->name }}
                                         </a>
-                                        <div class="cell-sub">{{ $b->phone ?? 'Tidak ada telepon' }}</div>
+                                        @if($b->phone)
+                                            <div class="cell-sub">{{ $b->phone }}</div>
+                                        @endif
                                     </div>
                                 </div>
                             </td>

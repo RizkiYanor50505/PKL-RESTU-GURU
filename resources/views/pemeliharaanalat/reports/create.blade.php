@@ -134,26 +134,24 @@
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label d-flex justify-content-between align-items-center mb-2">
-                            <span><i class="bi bi-camera me-1 text-primary"></i> Foto Dokumentasi Kendala <span class="text-muted small fw-normal">(Opsional)</span></span>
-                            <span class="badge text-bg-light border text-muted fw-normal" style="font-size: .75rem">Maks. 5 MB</span>
-                        </label>
-
                         {{-- Input file tersembunyi untuk submit form standar --}}
                         <input type="file" name="photo" id="photo-input" accept="image/jpeg,image/png,image/jpg,image/webp" class="visually-hidden @error('photo') is-invalid @enderror">
                         {{-- Input kamera khusus HP (visually-hidden agar atribut capture="environment" selalu dihormati Android & iOS) --}}
                         <input type="file" id="photo-camera-mobile" accept="image/*" capture="environment" class="visually-hidden">
 
                         {{-- Tombol Aksi Pengambilan Foto --}}
-                        <div id="photo-actions" class="d-flex flex-wrap gap-2 align-items-center">
-                            <label for="photo-camera-mobile" class="btn btn-primary d-inline-flex align-items-center gap-2 px-3 py-2 shadow-sm mb-0" id="btn-camera-trigger" role="button">
-                                <i class="bi bi-camera-fill fs-5"></i>
-                                <span class="fw-bold">Ambil Foto</span>
-                            </label>
-                            <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2 px-3 py-2" id="btn-gallery-trigger">
-                                <i class="bi bi-images"></i>
-                                <span>Pilih dari Galeri / File</span>
-                            </button>
+                        <div id="photo-actions" class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+                            <div class="d-flex flex-wrap gap-2 align-items-center">
+                                <label for="photo-camera-mobile" class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm mb-0" id="btn-camera-trigger" role="button">
+                                    <i class="bi bi-camera-fill"></i>
+                                    <span class="fw-semibold">Ambil Foto</span>
+                                </label>
+                                <button type="button" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2" id="btn-gallery-trigger">
+                                    <i class="bi bi-images"></i>
+                                    <span>Pilih dari Galeri / File</span>
+                                </button>
+                            </div>
+                            <span class="badge text-bg-light border text-muted fw-normal" style="font-size: .75rem">Maks. 5 MB</span>
                         </div>
 
                         @error('photo')<div class="text-danger small mt-2"><i class="bi bi-exclamation-circle me-1"></i>{{ $message }}</div>@enderror

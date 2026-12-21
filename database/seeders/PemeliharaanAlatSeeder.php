@@ -20,7 +20,7 @@ class PemeliharaanAlatSeeder extends Seeder
                 'name' => 'Cabang Banjarbaru',
                 'city' => 'Banjarbaru',
                 'address' => 'Jl. A. Yani Km. 34 No. 12, Loktabat Utara',
-                'phone' => '(0511) 4772890',
+                'phone' => null,
                 'manager_name' => 'Rahmat Hidayat',
             ]
         );
@@ -31,7 +31,7 @@ class PemeliharaanAlatSeeder extends Seeder
                 'name' => 'Cabang Banjarmasin',
                 'city' => 'Banjarmasin',
                 'address' => 'Jl. Brigjend H. Hasan Basry No. 88, Kayu Tangi',
-                'phone' => '(0511) 3305612',
+                'phone' => null,
                 'manager_name' => 'Muhammad Firdaus',
             ]
         );
@@ -42,7 +42,7 @@ class PemeliharaanAlatSeeder extends Seeder
                 'name' => 'Cabang Martapura',
                 'city' => 'Martapura',
                 'address' => 'Jl. A. Yani No. 45, Cindai Alus',
-                'phone' => '(0511) 4721995',
+                'phone' => null,
                 'manager_name' => 'Akhmad Zaini',
             ]
         );
@@ -53,7 +53,7 @@ class PemeliharaanAlatSeeder extends Seeder
                 'name' => 'Cabang Liang Anggang',
                 'city' => 'Banjarbaru',
                 'address' => 'Jl. Jurusan Pelaihari Km. 20, Liang Anggang',
-                'phone' => '(0511) 4705123',
+                'phone' => null,
                 'manager_name' => 'Hendra Saputra',
             ]
         );
@@ -64,7 +64,7 @@ class PemeliharaanAlatSeeder extends Seeder
                 'name' => 'Cabang Pelaihari',
                 'city' => 'Pelaihari',
                 'address' => 'Jl. Kemakmuran No. 15, Pelaihari, Tanah Laut',
-                'phone' => '(0512) 21456',
+                'phone' => null,
                 'manager_name' => 'Dedi Kurniawan',
             ]
         );

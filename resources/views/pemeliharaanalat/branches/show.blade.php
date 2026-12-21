@@ -15,9 +15,9 @@
                 <span class="mono bdg bdg-primary">{{ $branch->code }}</span>
                 <span>{{ $branch->name }}</span>
             </h1>
-            <p>{{ $branch->city }} · {{ $branch->address ?? 'Alamat belum diatur' }} · Telp: {{ $branch->phone ?? '—' }}</p>
+            <p>{{ $branch->city }} · {{ $branch->address ?? 'Alamat belum diatur' }}@if($branch->phone) · Telp: {{ $branch->phone }}@endif</p>
         </div>
-        <div class="d-flex gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
             <a href="{{ route('pemeliharaanalat.assets.create') }}?branch_id={{ $branch->id }}" class="btn btn-primary">
                 <i class="bi bi-plus-lg me-1"></i> Tambah Alat di Cabang Ini
             </a>
@@ -25,7 +25,7 @@
                 <a href="{{ route('pemeliharaanalat.branches.edit', $branch) }}" class="btn btn-outline-secondary">
                     <i class="bi bi-pencil me-1"></i> Edit Cabang
                 </a>
-                <form action="{{ route('pemeliharaanalat.branches.destroy', $branch) }}" method="POST"
+                <form action="{{ route('pemeliharaanalat.branches.destroy', $branch) }}" method="POST" class="d-inline-flex m-0"
                       onsubmit="return confirm('Hapus cabang {{ $branch->name }}? Data aset dan histori terkait akan dibersihkan.')">
                     @csrf @method('DELETE')
                     <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i> Hapus</button>

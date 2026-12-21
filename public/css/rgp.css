@@ -211,7 +211,7 @@ a:hover { color: var(--teal-deep); }
     font-weight: 600;
     font-size: .8rem;
     border-radius: 9999px;
-    padding: .35rem .75rem;
+    padding: .35rem .85rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -895,11 +895,72 @@ a:hover { color: var(--teal-deep); }
     border-bottom: 1px solid var(--sage-border);
 }
 .panel-head h2, .panel-head h3 { font-size: 1rem; font-weight: 700; margin: 0; color: var(--ink); }
+.panel-head form .input-group-pill .form-control,
+.panel-head form .input-group-pill .input-group-text,
+.panel-head form .input-group-sm .form-control {
+    min-height: 38px;
+    padding-top: .4rem;
+    padding-bottom: .4rem;
+    font-size: .85rem;
+    line-height: 1.4;
+}
+.panel-head form .btn-filter-dropdown {
+    min-height: 38px;
+    padding: .4rem 1rem;
+    font-size: .85rem;
+    line-height: 1.4;
+}
+.panel-head form .btn-primary {
+    min-height: 38px;
+    padding: .4rem 1.25rem;
+    font-size: .85rem;
+    line-height: 1.4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.panel-head form .input-group-sm .btn-primary {
+    padding: .4rem .85rem;
+}
+.panel-head form .btn-outline-secondary {
+    min-height: 38px;
+    padding: .4rem .85rem;
+    font-size: .85rem;
+    line-height: 1.4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
 .panel-body { padding: 1.35rem; }
 
 .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
 .page-head h1 { font-size: 1.45rem; font-weight: 800; margin: 0; letter-spacing: -.015em; color: var(--ink); }
 .page-head p { margin: .2rem 0 0; color: var(--muted); font-size: .9rem; }
+.page-head form { display: inline-flex; margin: 0; }
+.page-head .btn-primary,
+.page-head .btn-outline-secondary:not(.btn-sm),
+.page-head .btn-outline-danger:not(.btn-sm) {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.page-head .btn-outline-secondary:not(.btn-sm),
+.page-head .btn-outline-danger:not(.btn-sm) {
+    padding: .5rem 1.15rem;
+    font-size: .88rem;
+}
+
+#photo-actions .btn {
+    min-height: 42px;
+    padding: .5rem 1.15rem;
+    font-size: .88rem;
+    line-height: 1.25;
+}
+#photo-actions .btn i {
+    font-size: 1rem;
+    line-height: 1;
+}
 
 /* ---------- Metric Cards (KPI 4 Card) ---------- */
 .metric {
