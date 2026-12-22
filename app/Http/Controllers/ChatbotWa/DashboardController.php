@@ -36,7 +36,8 @@ class DashboardController extends Controller
         $contacts = Contact::latest()->get()->map(function ($contact) {
             $lastMsg = WhatsAppMessage::where('sender_phone', $contact->phone)
                 ->orWhere('chat_id', 'like', "%{$contact->phone}%")
-                ->latest()
+                ->latest('created_at')
+                ->latest('id')
                 ->first();
 
             $contact->latest_message = $lastMsg ? $lastMsg->body : null;
@@ -55,6 +56,7 @@ class DashboardController extends Controller
             $selectedContact = Contact::where('phone', $selectedPhone)->first();
             $chatMessages = WhatsAppMessage::where('sender_phone', $selectedPhone)
                 ->orderBy('created_at', 'asc')
+                ->orderBy('id', 'asc')
                 ->get();
         } elseif ($contacts->isNotEmpty()) {
             $firstContact = $contacts->first();
@@ -62,6 +64,7 @@ class DashboardController extends Controller
             $selectedContact = $firstContact;
             $chatMessages = WhatsAppMessage::where('sender_phone', $selectedPhone)
                 ->orderBy('created_at', 'asc')
+                ->orderBy('id', 'asc')
                 ->get();
         }
 
@@ -98,7 +101,7 @@ class DashboardController extends Controller
 
         // Recent message logs (append query string for pagination persistence & sorting order)
         $logOrder = $request->query('order', 'desc');
-        if (!in_array($logOrder, ['asc', 'desc'])) {
+        if (! in_array($logOrder, ['asc', 'desc'])) {
             $logOrder = 'desc';
         }
 
@@ -106,7 +109,7 @@ class DashboardController extends Controller
         if ($logOrder === 'asc') {
             $messageLogsQuery->oldest();
         } else {
-            $messageLogsQuery->latest();
+            $messageLogsQuery->latest('created_at')->latest('id');
         }
 
         $messageLogs = $messageLogsQuery->paginate(15)->appends([
@@ -150,8 +153,8 @@ class DashboardController extends Controller
 
         // API Gateway Settings
         $apiKey = ChatbotSetting::get('api_gateway_key');
-        if (!$apiKey) {
-            $apiKey = 'gowa_live_' . bin2hex(random_bytes(16));
+        if (! $apiKey) {
+            $apiKey = 'gowa_live_'.bin2hex(random_bytes(16));
             ChatbotSetting::set('api_gateway_key', $apiKey);
         }
         $apiEnabled = ChatbotSetting::get('api_gateway_enabled', '1') === '1';
@@ -197,7 +200,7 @@ class DashboardController extends Controller
         $sent = $wa->sendMessage($phone, $message);
 
         WhatsAppMessage::create([
-            'chat_id' => $phone . '@s.whatsapp.net',
+            'chat_id' => $phone.'@s.whatsapp.net',
             'sender_phone' => $phone,
             'sender_name' => 'Admin',
             'direction' => 'outbound',
@@ -239,7 +242,7 @@ class DashboardController extends Controller
             ]);
             $caption = $request->input('caption', '');
             $sent = $wa->sendImage($phone, $request->file('image'), $caption, $request->has('view_once'));
-            $description = '[Gambar] ' . $caption;
+            $description = '[Gambar] '.$caption;
         } elseif ($mediaType === 'video') {
             $request->validate([
                 'video' => 'required|file|mimes:mp4,mov,avi,webm|max:50000',
@@ -247,7 +250,7 @@ class DashboardController extends Controller
             ]);
             $caption = $request->input('caption', '');
             $sent = $wa->sendVideo($phone, $request->file('video'), $caption, $request->has('view_once'), $request->has('gif_playback'));
-            $description = '[Video] ' . $caption;
+            $description = '[Video] '.$caption;
         } elseif ($mediaType === 'audio') {
             $request->validate([
                 'audio' => 'required|file|mimes:mp3,ogg,wav,m4a,aac,audio/ogg,audio/mpeg|max:20000',
@@ -269,33 +272,33 @@ class DashboardController extends Controller
             $link = $request->input('link');
             $caption = $request->input('caption', '');
             $sent = $wa->sendLink($phone, $link, $caption);
-            $description = '[Link] ' . $link . ($caption ? " ({$caption})" : '');
+            $description = '[Link] '.$link.($caption ? " ({$caption})" : '');
         } elseif ($mediaType === 'file') {
             $request->validate([
                 'file' => 'required|file|max:50000',
             ]);
             $uploadedFile = $request->file('file');
             $sent = $wa->sendFile($phone, $uploadedFile);
-            $description = '[Dokumen] ' . $uploadedFile->getClientOriginalName();
+            $description = '[Dokumen] '.$uploadedFile->getClientOriginalName();
         } elseif ($mediaType === 'contact') {
             $request->validate([
                 'contact_name' => 'required|string',
                 'contact_phone' => 'required|string',
             ]);
             $sent = $wa->sendContact($phone, $request->contact_name, $request->contact_phone);
-            $description = '[Kontak] ' . $request->contact_name . ' (' . $request->contact_phone . ')';
+            $description = '[Kontak] '.$request->contact_name.' ('.$request->contact_phone.')';
         } elseif ($mediaType === 'location') {
             $request->validate([
                 'latitude' => 'required|numeric',
                 'longitude' => 'required|numeric',
             ]);
             $sent = $wa->sendLocation($phone, (float) $request->latitude, (float) $request->longitude);
-            $description = '[Lokasi] Lat: ' . $request->latitude . ', Long: ' . $request->longitude;
+            $description = '[Lokasi] Lat: '.$request->latitude.', Long: '.$request->longitude;
         }
 
         if ($sent) {
             WhatsAppMessage::create([
-                'chat_id' => $phone . '@s.whatsapp.net',
+                'chat_id' => $phone.'@s.whatsapp.net',
                 'sender_phone' => $phone,
                 'sender_name' => 'Admin',
                 'direction' => 'outbound',
@@ -352,7 +355,7 @@ class DashboardController extends Controller
         ]);
 
         if ($request->presence_type === 'chat_presence') {
-            if (!$request->filled('phone')) {
+            if (! $request->filled('phone')) {
                 return back()->with('error', 'Nomor WhatsApp penerima diperlukan untuk chat presence.');
             }
             $phone = $wa->formatPhone($request->phone);
@@ -402,11 +405,11 @@ class DashboardController extends Controller
 
         if ($sent) {
             WhatsAppMessage::create([
-                'chat_id' => $phone . '@s.whatsapp.net',
+                'chat_id' => $phone.'@s.whatsapp.net',
                 'sender_phone' => $phone,
                 'sender_name' => 'Admin (Poll)',
                 'direction' => 'outbound',
-                'body' => '[Polling] ' . $request->question . ' (Pilihan: ' . implode(', ', $options) . ')',
+                'body' => '[Polling] '.$request->question.' (Pilihan: '.implode(', ', $options).')',
                 'status' => 'sent',
             ]);
 
@@ -458,7 +461,7 @@ class DashboardController extends Controller
             $rawLines = preg_split('/[\r\n,]+/', $rawInput);
             foreach ($rawLines as $item) {
                 $cleaned = $wa->formatPhone($item);
-                if (!empty($cleaned)) {
+                if (! empty($cleaned)) {
                     $phoneList[] = $cleaned;
                 }
             }
@@ -475,7 +478,7 @@ class DashboardController extends Controller
             // Personalisasi pesan: cari kontak baik dengan format 62xxx atau raw input
             $contact = Contact::where('phone', $formattedPhone)
                 ->orWhere('phone', $phone)
-                ->orWhere('phone', 'like', '%' . substr($formattedPhone, -9))
+                ->orWhere('phone', 'like', '%'.substr($formattedPhone, -9))
                 ->first();
 
             $recipientName = $contact ? $contact->name : 'Pelanggan';
@@ -488,7 +491,7 @@ class DashboardController extends Controller
 
             $sent = $wa->sendMessage($formattedPhone, $personalizedMessage);
             WhatsAppMessage::create([
-                'chat_id' => $formattedPhone . '@s.whatsapp.net',
+                'chat_id' => $formattedPhone.'@s.whatsapp.net',
                 'sender_phone' => $formattedPhone,
                 'sender_name' => 'Admin (Broadcast)',
                 'direction' => 'outbound',
@@ -501,12 +504,12 @@ class DashboardController extends Controller
             }
 
             // Simulasi jeda anti-ban aman (dilewati saat testing)
-            if (!app()->environment('testing')) {
+            if (! app()->environment('testing')) {
                 usleep(rand(1000000, 2000000)); // 1 - 2 detik jeda acak
             }
         }
 
-        return redirect()->route('chatbotwa.dashboard', ['tab' => 'broadcast'])->with('success', "Broadcast terkirim: {$sentCount} dari " . count($phoneList) . ' pesan berhasil diproses dengan proteksi anti-ban delay.');
+        return redirect()->route('chatbotwa.dashboard', ['tab' => 'broadcast'])->with('success', "Broadcast terkirim: {$sentCount} dari ".count($phoneList).' pesan berhasil diproses dengan proteksi anti-ban delay.');
     }
 
     /**
@@ -522,6 +525,7 @@ class DashboardController extends Controller
         $messages = WhatsAppMessage::where('sender_phone', $phone)
             ->orWhere('chat_id', 'like', "%{$phone}%")
             ->orderBy('created_at', 'asc')
+            ->orderBy('id', 'asc')
             ->get()
             ->map(function ($m) {
                 return [
@@ -653,7 +657,7 @@ class DashboardController extends Controller
 
     public function toggleAutoReply(AutoReply $autoReply): RedirectResponse
     {
-        $autoReply->update(['is_active' => !$autoReply->is_active]);
+        $autoReply->update(['is_active' => ! $autoReply->is_active]);
 
         return redirect()->route('chatbotwa.dashboard', ['tab' => 'rules'])->with('success', 'Status aturan berhasil diubah.');
     }
@@ -675,7 +679,7 @@ class DashboardController extends Controller
         $text = trim($request->input('fallback_text', ''));
 
         ChatbotSetting::set('fallback_enabled', $enabled);
-        if (!empty($text)) {
+        if (! empty($text)) {
             ChatbotSetting::set('fallback_text', $text);
         }
 
@@ -687,7 +691,7 @@ class DashboardController extends Controller
         $header = trim($request->input('menu_header', ''));
         $footer = trim($request->input('menu_footer', ''));
 
-        if (!empty($header)) {
+        if (! empty($header)) {
             ChatbotSetting::set('menu_header', $header);
         }
         ChatbotSetting::set('menu_footer', $footer);
@@ -697,7 +701,7 @@ class DashboardController extends Controller
 
     public function regenerateApiKey(): RedirectResponse
     {
-        $newKey = 'gowa_live_' . bin2hex(random_bytes(16));
+        $newKey = 'gowa_live_'.bin2hex(random_bytes(16));
         ChatbotSetting::set('api_gateway_key', $newKey);
 
         return redirect()->route('chatbotwa.dashboard', ['tab' => 'api'])->with('success', 'API Key pengembang baru berhasil dibuat.');
@@ -770,9 +774,9 @@ class DashboardController extends Controller
         ]);
 
         MessageTemplate::create([
-            'title' => trim($request->title),
-            'content' => trim($request->content),
-            'category' => trim($request->category ?: 'Umum'),
+            'title' => trim((string) $request->input('title')),
+            'content' => trim((string) $request->input('content')),
+            'category' => trim((string) ($request->input('category') ?: 'Umum')),
         ]);
 
         return redirect()->route('chatbotwa.dashboard', ['tab' => 'broadcast'])->with('success', 'Template pesan berhasil disimpan.');
@@ -857,7 +861,7 @@ class DashboardController extends Controller
         $sent = $wa->sendMessage($phone, $message);
 
         $msgRecord = WhatsAppMessage::create([
-            'chat_id' => $phone . '@s.whatsapp.net',
+            'chat_id' => $phone.'@s.whatsapp.net',
             'sender_phone' => $phone,
             'sender_name' => $senderName,
             'direction' => 'outbound',
@@ -880,7 +884,7 @@ class DashboardController extends Controller
 
     public function exportLogs()
     {
-        $fileName = 'laporan-pesan-whatsapp-' . date('Y-m-d') . '.csv';
+        $fileName = 'laporan-pesan-whatsapp-'.date('Y-m-d').'.csv';
         $messages = WhatsAppMessage::latest()->get();
 
         $headers = [
@@ -901,11 +905,11 @@ class DashboardController extends Controller
                 fputcsv($file, [
                     $msg->id,
                     $msg->created_at->format('Y-m-d H:i:s'),
-                    $msg->sender_phone,
-                    $msg->sender_name ?? '-',
+                    $this->sanitizeCsvCell($msg->sender_phone),
+                    $this->sanitizeCsvCell($msg->sender_name ?? '-'),
                     $msg->direction === 'inbound' ? 'Masuk' : 'Keluar',
-                    $msg->body,
-                    $msg->status,
+                    $this->sanitizeCsvCell($msg->body),
+                    $this->sanitizeCsvCell($msg->status),
                 ]);
             }
 
@@ -1010,122 +1014,16 @@ class DashboardController extends Controller
     }
 
     /**
-     * Simpan Formulir WhatsApp Baru (Submission)
+     * Cegah CSV/Formula injection dengan mengawali sel berawalan karakter formula menggunakan tanda kutip tunggal.
      */
-    public function storeForm(Request $request): RedirectResponse
+    private function sanitizeCsvCell(mixed $value): string
     {
-        $validated = $request->validate([
-            'keyword' => 'required|string|max:50|unique:wa_forms,keyword',
-            'title' => 'required|string|max:120',
-            'description' => 'nullable|string|max:500',
-            'completion_message' => 'nullable|string|max:1000',
-            'questions' => 'required|array|min:1',
-            'questions.*.key' => 'required|string|max:50',
-            'questions.*.label' => 'required|string|max:100',
-            'questions.*.question' => 'required|string|max:500',
-        ]);
+        $text = (string) ($value ?? '');
 
-        WaForm::create([
-            'keyword' => strtolower(trim($validated['keyword'])),
-            'title' => trim($validated['title']),
-            'description' => trim($validated['description'] ?? ''),
-            'questions' => array_values($validated['questions']),
-            'completion_message' => trim($validated['completion_message'] ?? ''),
-            'is_active' => true,
-        ]);
-
-        return redirect()->route('chatbotwa.dashboard', ['tab' => 'rules'])
-            ->with('success', 'Formulir WhatsApp berhasil dibuat!');
-    }
-
-    public function toggleForm(WaForm $waForm): RedirectResponse
-    {
-        $waForm->update(['is_active' => !$waForm->is_active]);
-
-        return redirect()->route('chatbotwa.dashboard', ['tab' => 'rules'])
-            ->with('success', 'Status formulir berhasil diubah.');
-    }
-
-    public function destroyForm(WaForm $waForm): RedirectResponse
-    {
-        $waForm->delete();
-
-        return redirect()->route('chatbotwa.dashboard', ['tab' => 'rules'])
-            ->with('success', 'Formulir WhatsApp berhasil dihapus.');
-    }
-
-    public function exportFormSubmissions()
-    {
-        $submissions = WaFormSubmission::with('form')->latest()->get();
-        $filename = 'laporan-submission-wa-' . date('Y-m-d_His') . '.csv';
-
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-        ];
-
-        $callback = function () use ($submissions): void {
-            $file = fopen('php://output', 'w');
-            fwrite($file, "\xEF\xBB\xBF");
-            fputcsv($file, ['Waktu', 'Formulir', 'Nomor WA', 'Nama Pengirim', 'Jawaban (JSON)']);
-
-            foreach ($submissions as $sub) {
-                fputcsv($file, [
-                    $sub->created_at->format('Y-m-d H:i:s'),
-                    $sub->form->title ?? '-',
-                    $sub->sender_phone,
-                    $sub->sender_name ?? '-',
-                    json_encode($sub->answers, JSON_UNESCAPED_UNICODE),
-                ]);
-            }
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
-    }
-
-    /**
-     * Simpan Chatbot Flow Bercabang Baru
-     */
-    public function storeFlow(Request $request): RedirectResponse
-    {
-        $validated = $request->validate([
-            'keyword' => 'required|string|max:50|unique:wa_flows,keyword',
-            'title' => 'required|string|max:120',
-            'welcome_message' => 'nullable|string|max:1000',
-            'nodes_json' => 'required|string',
-        ]);
-
-        $nodes = json_decode($validated['nodes_json'], true);
-        if (!is_array($nodes) || empty($nodes)) {
-            return back()->with('error', 'Struktur langkah flow tidak valid atau kosong.');
+        if ($text !== '' && in_array(ltrim($text)[0] ?? '', ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$text;
         }
 
-        WaFlow::create([
-            'keyword' => strtolower(trim($validated['keyword'])),
-            'title' => trim($validated['title']),
-            'welcome_message' => trim($validated['welcome_message'] ?? ''),
-            'nodes' => array_values($nodes),
-            'is_active' => true,
-        ]);
-
-        return redirect()->route('chatbotwa.dashboard', ['tab' => 'rules'])
-            ->with('success', 'Alur Chatbot (Flow) berhasil disimpan!');
-    }
-
-    public function toggleFlow(WaFlow $waFlow): RedirectResponse
-    {
-        $waFlow->update(['is_active' => !$waFlow->is_active]);
-
-        return redirect()->route('chatbotwa.dashboard', ['tab' => 'rules'])
-            ->with('success', 'Status alur chatbot berhasil diubah.');
-    }
-
-    public function destroyFlow(WaFlow $waFlow): RedirectResponse
-    {
-        $waFlow->delete();
-
-        return redirect()->route('chatbotwa.dashboard', ['tab' => 'rules'])
-            ->with('success', 'Alur Chatbot (Flow) berhasil dihapus.');
+        return $text;
     }
 }

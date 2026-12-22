@@ -117,6 +117,8 @@ class ChatbotWaApiTest extends TestCase
 
     public function test_api_send_message_succeeds_with_emergency_rate_limit_headers(): void
     {
+        config(['services.gowa.url' => 'http://localhost:3000']);
+
         Http::fake([
             'http://localhost:3000/*' => Http::response(['code' => 'SUCCESS'], 200),
         ]);

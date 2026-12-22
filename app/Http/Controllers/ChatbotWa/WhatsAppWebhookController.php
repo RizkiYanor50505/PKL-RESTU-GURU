@@ -16,6 +16,10 @@ class WhatsAppWebhookController extends Controller
 {
     public function handle(Request $request, WhatsAppService $wa): JsonResponse
     {
+        if (! $this->verifyWebhookSignature($request)) {
+            return response()->json(['status' => 'unauthorized'], 401);
+        }
+
         $event = $request->input('event');
         $payload = $request->input('payload');
 
@@ -25,7 +29,7 @@ class WhatsAppWebhookController extends Controller
         }
 
         // 2. Cegah looping: Jangan balas pesan yang dikirim oleh bot sendiri
-        if (!empty($payload['is_from_me']) && $payload['is_from_me'] === true) {
+        if (! empty($payload['is_from_me']) && $payload['is_from_me'] === true) {
             return response()->json(['status' => 'ignored_self_message']);
         }
 
@@ -33,7 +37,7 @@ class WhatsAppWebhookController extends Controller
         $rawSender = $payload['from'] ?? $payload['chat_id'] ?? '';
 
         // Abaikan pesan dari grup WhatsApp agar bot tidak spam di dalam grup
-        if (str_contains($rawSender, '@g.us') || (!empty($payload['chat_id']) && str_contains($payload['chat_id'], '@g.us'))) {
+        if (str_contains($rawSender, '@g.us') || (! empty($payload['chat_id']) && str_contains($payload['chat_id'], '@g.us'))) {
             return response()->json(['status' => 'ignored_group_message']);
         }
 
@@ -46,9 +50,13 @@ class WhatsAppWebhookController extends Controller
             return response()->json(['status' => 'invalid_data']);
         }
 
+        if (! empty($waMsgId) && WhatsAppMessage::where('wa_message_id', $waMsgId)->where('direction', 'inbound')->exists()) {
+            return response()->json(['status' => 'ignored_duplicate']);
+        }
+
         // 4. Utamakan nama yang disimpan admin di Buku Kontak jika ada, baru gunakan pushname WhatsApp
         $existingContact = Contact::where('phone', $senderPhone)
-            ->orWhere('phone', 'like', '%' . substr($senderPhone, -9))
+            ->orWhere('phone', 'like', '%'.substr($senderPhone, -9))
             ->first();
 
         if ($existingContact) {
@@ -73,39 +81,20 @@ class WhatsAppWebhookController extends Controller
             'status' => 'received',
         ]);
 
-        // 6. Simulasi jeda pengetikan (Human Delay) - dilewati saat testing
-        if (!app()->environment('testing')) {
-            sleep(rand(1, 2));
-        }
-
         // Cek Interaksi Sesi Menu Berbasis Angka (Stateful Interactive Menu)
         $sessionKey = "wa_session_{$senderPhone}";
         $isInMenuSession = Cache::has($sessionKey);
 
         $lowerText = strtolower($incomingText);
-        if (in_array($lowerText, ['menu', 'halo', 'hi', 'bantuan', 'start', 'mulai', 'info'])) {
+        $isMenuTrigger = in_array($lowerText, ['menu', 'bantuan', 'start', 'mulai'], true);
+        $hasActiveRules = AutoReply::where('is_active', true)->exists();
+
+        if ($isMenuTrigger && $hasActiveRules) {
             Cache::put($sessionKey, 'main_menu', now()->addMinutes(30));
         }
 
         // 7. Cari jawaban bot dari aturan AutoReply di database
         $rule = $this->findMatchingRule($incomingText, $isInMenuSession);
-
-        if (!$rule && in_array($lowerText, ['menu', 'halo', 'hi', 'bantuan', 'start', 'mulai'])) {
-            // Default built-in dynamic menu jika belum ada rule "menu" yang dibuat admin
-            $replyText = $this->getDynamicMainMenu($senderName);
-            $sent = $wa->sendMessage($senderPhone, $replyText);
-
-            WhatsAppMessage::create([
-                'chat_id' => $rawSender,
-                'sender_phone' => $senderPhone,
-                'sender_name' => 'Bot',
-                'direction' => 'outbound',
-                'body' => $replyText,
-                'status' => $sent ? 'sent' : 'failed',
-            ]);
-
-            return response()->json(['status' => 'menu_sent']);
-        }
 
         if ($rule) {
             // Jika user memilih nomor menu saat dalam sesi menu, akhiri sesi tersebut agar chat selanjutnya tidak tertukar nomor
@@ -117,16 +106,16 @@ class WhatsAppWebhookController extends Controller
             $sent = false;
 
             if ($rule->reply_type === 'image' && $rule->media_path) {
-                $fullPath = storage_path('app/public/' . $rule->media_path);
+                $fullPath = storage_path('app/public/'.$rule->media_path);
                 if (file_exists($fullPath)) {
                     $sent = $wa->sendImage($senderPhone, $fullPath, $replyText);
                 } else {
                     $sent = $wa->sendMessage($senderPhone, $replyText ?: 'Brosur/Gambar terlampir.');
                 }
             } elseif ($rule->reply_type === 'file' && $rule->media_path) {
-                $fullPath = storage_path('app/public/' . $rule->media_path);
+                $fullPath = storage_path('app/public/'.$rule->media_path);
                 if (file_exists($fullPath)) {
-                    if (!empty($replyText)) {
+                    if (! empty($replyText)) {
                         $wa->sendMessage($senderPhone, $replyText);
                     }
                     $docFileName = $rule->media_name ?: basename($fullPath);
@@ -134,8 +123,8 @@ class WhatsAppWebhookController extends Controller
                 } else {
                     $sent = $wa->sendMessage($senderPhone, $replyText ?: 'Dokumen terlampir.');
                 }
-            } elseif ($rule->reply_type === 'location' && !empty($rule->extra_data['latitude'])) {
-                if (!empty($replyText)) {
+            } elseif ($rule->reply_type === 'location' && ! empty($rule->extra_data['latitude'])) {
+                if (! empty($replyText)) {
                     $wa->sendMessage($senderPhone, $replyText);
                 }
                 $sent = $wa->sendLocation($senderPhone, (float) $rule->extra_data['latitude'], (float) $rule->extra_data['longitude']);
@@ -150,13 +139,13 @@ class WhatsAppWebhookController extends Controller
                 'sender_phone' => $senderPhone,
                 'sender_name' => 'Bot',
                 'direction' => 'outbound',
-                'body' => ($rule->reply_type !== 'text' ? '[' . strtoupper($rule->reply_type) . '] ' : '') . ($replyText ?: ($rule->media_name ?? 'Media Response')),
+                'body' => ($rule->reply_type !== 'text' ? '['.strtoupper($rule->reply_type).'] ' : '').($replyText ?: ($rule->media_name ?? 'Media Response')),
                 'status' => $sent ? 'sent' : 'failed',
             ]);
         } else {
             // Check Smart Fallback
             $fallback = $this->checkFallback($senderName, $senderPhone);
-            if (!empty($fallback)) {
+            if (! empty($fallback)) {
                 $sent = $wa->sendMessage($senderPhone, $fallback);
                 WhatsAppMessage::create([
                     'chat_id' => $rawSender,
@@ -204,6 +193,15 @@ class WhatsAppWebhookController extends Controller
             }
         }
 
+        // Tahap 4: Pilihan angka saat dalam sesi menu dinamis (misal ketik "1", "2", dst.)
+        if ($inSession && ctype_digit($cleanText)) {
+            $index = ((int) $cleanText) - 1;
+            $ordered = AutoReply::where('is_active', true)->orderBy('id')->get()->values();
+            if ($index >= 0 && $ordered->has($index)) {
+                return $ordered->get($index);
+            }
+        }
+
         return null;
     }
 
@@ -223,7 +221,7 @@ class WhatsAppWebhookController extends Controller
 
         $rules = AutoReply::where('is_active', true)->orderBy('id')->get();
 
-        $text = $this->formatReply($header, $name) . "\n";
+        $text = $this->formatReply($header, $name)."\n";
 
         if ($rules->isNotEmpty()) {
             $num = 1;
@@ -234,18 +232,15 @@ class WhatsAppWebhookController extends Controller
                     'location' => '📍',
                     default => '💬'
                 };
-                $text .= "• *[{$num}]* {$icon} " . ucfirst($r->keyword) . "\n";
+                $text .= "• *[{$num}]* {$icon} ".ucfirst($r->keyword)."\n";
                 $num++;
             }
         } else {
-            $text .= "• *[1]* 💬 Info Jam Layanan\n";
-            $text .= "• *[2]* 📄 Persyaratan Layanan\n";
-            $text .= "• *[3]* 📍 Lokasi Kantor\n";
-            $text .= "• *[4]* 📞 Bantuan Admin\n";
+            $text .= "• Belum ada menu layanan yang tersedia saat ini.\n";
         }
 
-        if (!empty($footer)) {
-            $text .= "\n" . $this->formatReply($footer, $name);
+        if (! empty($footer)) {
+            $text .= "\n".$this->formatReply($footer, $name);
         }
 
         return $text;
@@ -263,7 +258,8 @@ class WhatsAppWebhookController extends Controller
 
         $recentBotReply = WhatsAppMessage::where('sender_phone', $phone)
             ->where('direction', 'outbound')
-            ->where('created_at', '>=', now()->subMinutes(15))
+            ->where('sender_name', 'Bot')
+            ->where('created_at', '>=', now()->subSeconds(10))
             ->exists();
 
         if ($recentBotReply) {
@@ -328,7 +324,7 @@ class WhatsAppWebhookController extends Controller
             }
 
             $form = WaForm::find($session['form_id'] ?? 0);
-            if (!$form || empty($form->questions)) {
+            if (! $form || empty($form->questions)) {
                 Cache::forget($sessionKey);
 
                 return null;
@@ -339,7 +335,7 @@ class WhatsAppWebhookController extends Controller
             $answers = $session['answers'] ?? [];
 
             if (isset($questions[$step])) {
-                $fieldKey = $questions[$step]['key'] ?? ('pertanyaan_' . ($step + 1));
+                $fieldKey = $questions[$step]['key'] ?? ('pertanyaan_'.($step + 1));
                 $answers[$fieldKey] = $incomingText;
             }
 
@@ -380,9 +376,9 @@ class WhatsAppWebhookController extends Controller
         // Cek apakah pesan memicu formulir baru
         $matchedForm = WaForm::where('is_active', true)
             ->get()
-            ->first(fn(WaForm $f) => strtolower(trim($f->keyword)) === $lowerText);
+            ->first(fn (WaForm $f) => strtolower(trim($f->keyword)) === $lowerText);
 
-        if (!$matchedForm || empty($matchedForm->questions)) {
+        if (! $matchedForm || empty($matchedForm->questions)) {
             return null;
         }
 
@@ -395,8 +391,8 @@ class WhatsAppWebhookController extends Controller
         ], now()->addMinutes(30));
 
         $header = "*{$matchedForm->title}*\n";
-        if (!empty($matchedForm->description)) {
-            $header .= $this->formatReply($matchedForm->description, $name) . "\n\n";
+        if (! empty($matchedForm->description)) {
+            $header .= $this->formatReply($matchedForm->description, $name)."\n\n";
         }
         $total = count($questions);
         $firstQ = $this->formatReply($questions[0]['question'], $name);
@@ -428,7 +424,7 @@ class WhatsAppWebhookController extends Controller
             }
 
             $flow = WaFlow::find($session['flow_id'] ?? 0);
-            if (!$flow || empty($flow->nodes)) {
+            if (! $flow || empty($flow->nodes)) {
                 Cache::forget($sessionKey);
 
                 return null;
@@ -436,7 +432,7 @@ class WhatsAppWebhookController extends Controller
 
             $nodes = collect($flow->nodes)->keyBy('id');
             $currentNode = $nodes->get($session['node_id'] ?? '');
-            if (!$currentNode) {
+            if (! $currentNode) {
                 Cache::forget($sessionKey);
 
                 return null;
@@ -448,9 +444,9 @@ class WhatsAppWebhookController extends Controller
                 return $trigger !== '' && $lowerText === $trigger;
             });
 
-            if (!$matchedOption) {
+            if (! $matchedOption) {
                 $validTriggers = collect($currentNode['options'] ?? [])
-                    ->map(fn($o) => '*' . ($o['trigger'] ?? '') . '* (' . ($o['label'] ?? '') . ')')
+                    ->map(fn ($o) => '*'.($o['trigger'] ?? '').'* ('.($o['label'] ?? '').')')
                     ->implode("\n• ");
 
                 $hint = "Maaf {$name}, pilihan tidak dikenali. Silakan ketik salah satu opsi berikut:\n• {$validTriggers}\n\n_Atau ketik *batal* untuk keluar._";
@@ -460,7 +456,7 @@ class WhatsAppWebhookController extends Controller
             }
 
             $replyParts = [];
-            if (!empty($matchedOption['reply'])) {
+            if (! empty($matchedOption['reply'])) {
                 $replyParts[] = $this->formatReply($matchedOption['reply'], $name);
             }
 
@@ -489,9 +485,9 @@ class WhatsAppWebhookController extends Controller
         // Cek apakah pesan memicu Chatbot Flow baru
         $matchedFlow = WaFlow::where('is_active', true)
             ->get()
-            ->first(fn(WaFlow $fl) => strtolower(trim($fl->keyword)) === $lowerText);
+            ->first(fn (WaFlow $fl) => strtolower(trim($fl->keyword)) === $lowerText);
 
-        if (!$matchedFlow || empty($matchedFlow->nodes)) {
+        if (! $matchedFlow || empty($matchedFlow->nodes)) {
             return null;
         }
 
@@ -504,7 +500,7 @@ class WhatsAppWebhookController extends Controller
         ], now()->addMinutes(30));
 
         $parts = [];
-        if (!empty($matchedFlow->welcome_message)) {
+        if (! empty($matchedFlow->welcome_message)) {
             $parts[] = $this->formatReply($matchedFlow->welcome_message, $name);
         }
         $parts[] = $this->formatFlowNodePrompt($firstNode, $name);
@@ -522,16 +518,42 @@ class WhatsAppWebhookController extends Controller
         $text = $this->formatReply($node['prompt'] ?? '', $name);
         $options = $node['options'] ?? [];
 
-        if (!empty($options)) {
+        if (! empty($options)) {
             $lines = [];
             foreach ($options as $opt) {
                 $trigger = $opt['trigger'] ?? '';
                 $label = $opt['label'] ?? '';
                 $lines[] = "*[{$trigger}]* {$label}";
             }
-            $text .= "\n\n" . implode("\n", $lines) . "\n\n_Ketik pilihan Anda (atau *batal* untuk keluar)._";
+            $text .= "\n\n".implode("\n", $lines)."\n\n_Ketik pilihan Anda (atau *batal* untuk keluar)._";
         }
 
         return $text;
+    }
+
+    /**
+     * Verifikasi signature HMAC atau secret header webhook saat GOWA_WEBHOOK_SECRET dikonfigurasi.
+     */
+    private function verifyWebhookSignature(Request $request): bool
+    {
+        $secret = (string) config('services.gowa.webhook_secret', '');
+
+        if ($secret === '') {
+            return true;
+        }
+
+        $hubSignature = (string) $request->header('X-Hub-Signature-256', '');
+        if ($hubSignature !== '') {
+            $expected = 'sha256='.hash_hmac('sha256', $request->getContent(), $secret);
+
+            return hash_equals($expected, $hubSignature);
+        }
+
+        $headerSecret = (string) $request->header('X-Webhook-Secret', '');
+        if ($headerSecret !== '') {
+            return hash_equals($secret, $headerSecret);
+        }
+
+        return false;
     }
 }

@@ -18,6 +18,8 @@ class WhatsAppMenuTest extends TestCase
     {
         parent::setUp();
 
+        config(['services.gowa.url' => 'http://localhost:3000']);
+
         // Fake GOWA WhatsApp Gateway server
         Http::fake([
             'http://localhost:3000/*' => Http::response(['status' => 'OK'], 200),

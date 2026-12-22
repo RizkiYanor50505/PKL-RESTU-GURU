@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -15,9 +16,9 @@ class WhatsAppService
 
     public function __construct()
     {
-        $this->baseUrl = config('services.gowa.url', env('GOWA_URL', 'http://localhost:3000'));
-        $this->username = config('services.gowa.user', env('GOWA_USER', 'user1'));
-        $this->password = config('services.gowa.pass', env('GOWA_PASS', 'pass1'));
+        $this->baseUrl = (string) config('services.gowa.url', 'http://localhost:3000');
+        $this->username = (string) config('services.gowa.user', '');
+        $this->password = (string) config('services.gowa.pass', '');
     }
 
     /**
@@ -67,7 +68,11 @@ class WhatsAppService
 
             if ($response->successful()) {
                 $raw = $response->json('results') ?? [];
+                if (is_array($raw) && array_key_exists('data', $raw) && is_array($raw['data'])) {
+                    $raw = $raw['data'];
+                }
                 if (is_array($raw)) {
+                    $raw = array_values(array_filter($raw, 'is_array'));
                     foreach ($raw as $d) {
                         $state = $d['state'] ?? '';
                         if (in_array($state, ['logged_in', 'connected'], true) && ! empty($d['id'])) {
@@ -97,12 +102,16 @@ class WhatsAppService
     public function listDevices(): array
     {
         try {
-            $response = $this->client(3)->get("{$this->baseUrl}/devices");
+            $response = $this->client(5)->get("{$this->baseUrl}/devices");
             if ($response->successful()) {
                 $raw = $response->json('results') ?? [];
+                if (is_array($raw) && array_key_exists('data', $raw) && is_array($raw['data'])) {
+                    $raw = $raw['data'];
+                }
                 if (! is_array($raw)) {
                     return [];
                 }
+                $raw = array_values(array_filter($raw, 'is_array'));
 
                 return array_map(function ($d) {
                     $state = $d['state'] ?? 'disconnected';
@@ -137,10 +146,15 @@ class WhatsAppService
     {
         $cleanId = preg_replace('/[^a-zA-Z0-9_-]/', '', $deviceId) ?: 'default';
         try {
-            $response = $this->client(5, $cleanId)->post("{$this->baseUrl}/devices", [
+            $payload = [
                 'device_id' => $cleanId,
                 'webhook_url' => url('/api/webhook/whatsapp'),
-            ]);
+            ];
+            $webhookSecret = (string) config('services.gowa.webhook_secret', '');
+            if ($webhookSecret !== '') {
+                $payload['webhook_secret'] = $webhookSecret;
+            }
+            $response = $this->client(5, $cleanId)->post("{$this->baseUrl}/devices", $payload);
             if ($response->successful()) {
                 return [
                     'success' => true,
@@ -214,9 +228,7 @@ class WhatsAppService
                 }
             }
 
-            $response = $this->client(10, $deviceId)->get("{$this->baseUrl}/app/login", [
-                'device_id' => $deviceId,
-            ]);
+            $response = $this->requestDeviceEndpoint('get', $deviceId, 'login', 'login', ['device_id' => $deviceId], 10);
 
             // Jika gagal karena sesi lama masih nyangkut (ErrQRStoreContainsID /ALREADY_LOGGED_IN),
             // bersihkan sesi lama otomatis lalu coba minta QR sekali lagi
@@ -226,15 +238,16 @@ class WhatsAppService
                 if (str_contains(strtolower($errMsg), 'session') || str_contains(strtolower($errMsg), 'already') || $errCode === 'ALREADY_LOGGED_IN') {
                     $this->logoutDevice($deviceId);
                     usleep(400000); // tunggu 0.4 detik
-                    $response = $this->client(10, $deviceId)->get("{$this->baseUrl}/app/login", [
-                        'device_id' => $deviceId,
-                    ]);
+                    $response = $this->requestDeviceEndpoint('get', $deviceId, 'login', 'login', ['device_id' => $deviceId], 10);
                 }
             }
 
             if ($response->successful()) {
                 $results = $response->json('results') ?? [];
                 $qrLink = $results['qr_link'] ?? null;
+                if ($qrLink && str_starts_with($this->baseUrl, 'https://') && str_starts_with($qrLink, 'http://')) {
+                    $qrLink = 'https://'.substr($qrLink, 7);
+                }
                 $qrDataUri = null;
 
                 // Ambil gambar QR dan ubah ke base64 Data URI agar tidak pernah 404/hilang saat GOWA menghapus file temp setelah 30 detik
@@ -252,7 +265,7 @@ class WhatsAppService
                 return [
                     'success' => true,
                     'qr_link' => $qrDataUri ?: $qrLink,
-                    'qr_duration' => 55, // Beri waktu penuh ~55 detik agar saat HP sedang proses menautkan tidak terputus oleh auto-refresh
+                    'qr_duration' => 25, // Segarkan QR setiap 25 detik mengikuti rotasi token WhatsApp (~20-30 detik)
                     'device_id' => $results['device_id'] ?? $deviceId,
                 ];
             }
@@ -277,10 +290,10 @@ class WhatsAppService
         $cleanPhone = $this->formatPhone($phone);
         try {
             $this->ensureDevice($deviceId);
-            $response = $this->client(10, $deviceId)->get("{$this->baseUrl}/app/login-with-code", [
+            $response = $this->requestDeviceEndpoint('get', $deviceId, 'login/code', 'login-with-code', [
                 'phone' => $cleanPhone,
                 'device_id' => $deviceId,
-            ]);
+            ], 10);
             if ($response->successful()) {
                 $results = $response->json('results') ?? [];
 
@@ -309,9 +322,7 @@ class WhatsAppService
     public function logoutDevice(string $deviceId = 'default'): array
     {
         try {
-            $response = $this->client(5, $deviceId)->get("{$this->baseUrl}/app/logout", [
-                'device_id' => $deviceId,
-            ]);
+            $response = $this->requestDeviceEndpoint('post', $deviceId, 'logout', 'logout', ['device_id' => $deviceId], 5);
             if ($response->successful()) {
                 return ['success' => true, 'message' => 'Berhasil memutuskan koneksi WhatsApp'];
             }
@@ -328,9 +339,7 @@ class WhatsAppService
     public function reconnectDevice(string $deviceId = 'default'): array
     {
         try {
-            $response = $this->client(5, $deviceId)->get("{$this->baseUrl}/app/reconnect", [
-                'device_id' => $deviceId,
-            ]);
+            $response = $this->requestDeviceEndpoint('post', $deviceId, 'reconnect', 'reconnect', ['device_id' => $deviceId], 5);
             if ($response->successful()) {
                 return ['success' => true, 'message' => 'Berhasil meminta penyambungan ulang'];
             }
@@ -339,6 +348,34 @@ class WhatsAppService
         } catch (\Throwable $th) {
             return ['success' => false, 'message' => $th->getMessage()];
         }
+    }
+
+    /**
+     * Panggil endpoint device GOWA terbaru (/devices/{id}/...) dengan fallback ke legacy (/app/...).
+     *
+     * @param  array<string, mixed>  $params
+     */
+    private function requestDeviceEndpoint(
+        string $method,
+        string $deviceId,
+        string $devicePath,
+        string $legacyPath,
+        array $params = [],
+        int $timeout = 10,
+    ): Response {
+        $client = $this->client($timeout, $deviceId);
+        $deviceUrl = "{$this->baseUrl}/devices/{$deviceId}/{$devicePath}";
+        $response = $method === 'post'
+            ? $client->post($deviceUrl, $params)
+            : $client->get($deviceUrl, $params);
+
+        if ($response->status() === 404) {
+            $legacyUrl = "{$this->baseUrl}/app/{$legacyPath}";
+
+            return $this->client($timeout, $deviceId)->get($legacyUrl, $params);
+        }
+
+        return $response;
     }
 
     /**
@@ -360,7 +397,7 @@ class WhatsAppService
     public function getStatus(): array
     {
         try {
-            $response = $this->client(2)->get("{$this->baseUrl}/devices");
+            $response = $this->client(5)->get("{$this->baseUrl}/devices");
 
             if ($response->successful()) {
                 $devices = $this->listDevices();
@@ -463,7 +500,7 @@ class WhatsAppService
         $cleanPhone = $this->formatPhone($phone);
 
         try {
-            $request = $this->client()->asMultipart();
+            $request = $this->client(30)->asMultipart();
 
             if (is_string($imageFile)) {
                 // If it's a local file path
@@ -496,7 +533,7 @@ class WhatsAppService
         $cleanPhone = $this->formatPhone($phone);
 
         try {
-            $request = $this->client()->asMultipart();
+            $request = $this->client(30)->asMultipart();
 
             if (is_string($file)) {
                 $filename = $customFilename ?: basename($file);

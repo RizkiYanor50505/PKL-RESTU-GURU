@@ -92,5 +92,7 @@ Route::prefix('api/v1')
         Route::post('/send-message', [WhatsAppApiController::class, 'sendMessage'])
             ->middleware('throttle:60,1')
             ->name('send_message');
-        Route::get('/status', [WhatsAppApiController::class, 'status'])->name('status');
+        Route::get('/status', [WhatsAppApiController::class, 'status'])
+            ->middleware('throttle:60,1')
+            ->name('status');
     });

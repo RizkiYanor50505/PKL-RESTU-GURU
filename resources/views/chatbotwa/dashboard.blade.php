@@ -755,53 +755,51 @@
             </div>
 
             <!-- Kapsul Tengah (Desktop >= 768px): Daftar Menu -->
-            <nav class="nav-pill hidden md:flex items-center gap-0.5 lg:gap-1 overflow-x-auto no-scrollbar min-w-0 text-[11px] xl:text-xs font-medium whitespace-nowrap">
-                <button @click="tab = 'overview'" :class="tab === 'overview' ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 xl:px-3 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
+            <nav class="nav-pill hidden md:flex items-center gap-0.5 lg:gap-1 overflow-x-auto lg:overflow-visible no-scrollbar min-w-0 text-[11px] xl:text-xs font-medium whitespace-nowrap" style="padding: 6px 10px;">
+                <button @click="tab = 'overview'" :class="tab === 'overview' ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                     <span>Beranda</span>
                 </button>
-                <button @click="tab = 'chat'" :class="tab === 'chat' ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 xl:px-3 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
+                <button @click="tab = 'chat'" :class="tab === 'chat' ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
                     <span>Live Chat</span>
                     @if($unreadChatCount > 0)
                         <span class="px-1.5 py-0.2 text-[10px] rounded-full bg-[#F97316] text-white font-bold tabular-nums">{{ $unreadChatCount }}</span>
                     @endif
                 </button>
-                <button @click="tab = 'broadcast'" :class="tab === 'broadcast' ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 xl:px-3 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
+                <button @click="tab = 'broadcast'" :class="tab === 'broadcast' ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
                     <span>Broadcast</span>
                 </button>
-                <button @click="tab = 'contacts'" :class="tab === 'contacts' ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 xl:px-3 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
+                <button @click="tab = 'contacts'" :class="tab === 'contacts' ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                     <span>Kontak</span>
                     @if(($stats['total_contacts'] ?? 0) > 0)
                         <span class="px-1.5 py-0.2 text-[10px] rounded-full bg-white/20 text-white font-semibold tabular-nums">{{ $stats['total_contacts'] }}</span>
                     @endif
                 </button>
-                <button @click="tab = 'rules'" :class="tab === 'rules' ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 xl:px-3 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
+                <button @click="tab = 'rules'" :class="tab === 'rules' ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     <span>Auto Reply</span>
                     @if(($stats['total_rules'] ?? 0) > 0)
                         <span class="px-1.5 py-0.2 text-[10px] rounded-full bg-white/20 text-white font-semibold tabular-nums">{{ $stats['total_rules'] }}</span>
                     @endif
                 </button>
-                <button @click="tab = 'logs'" :class="tab === 'logs' ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 xl:px-3 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
+                <button @click="tab = 'logs'" :class="tab === 'logs' ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     <span>Riwayat</span>
                     @if(($stats['total_failed'] ?? 0) > 0)
                         <span class="px-1.5 py-0.2 text-[10px] rounded-full bg-[#F97316] text-white font-bold tabular-nums" title="{{ $stats['total_failed'] }} pesan gagal">{{ $stats['total_failed'] }}</span>
                     @endif
                 </button>
-                <button @click="tab = 'checker'" :class="(tab === 'checker' || tab === 'groups') ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 xl:px-3 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
+                <button @click="tab = 'checker'" :class="(tab === 'checker' || tab === 'groups') ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     <span>Cek &amp; Grup</span>
                 </button>
-                <button @click="tab = 'api'" :class="tab === 'api' ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 xl:px-3 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
+                <button @click="tab = 'api'" :class="tab === 'api' ? 'bg-[#14B8A6] text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:text-white hover:bg-white/10'" class="px-2.5 py-1.5 rounded-full transition btn-press flex items-center gap-1.5 shrink-0">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
                     <span>API</span>
-                    <span class="px-1.5 py-0.2 text-[9px] rounded-full font-semibold {{ ($apiEnabled ?? true) ? 'bg-[#14B8A6] text-white' : 'bg-[#F97316] text-white' }}">
-                        {{ ($apiEnabled ?? true) ? 'On' : 'Off' }}
-                    </span>
+                    <span class="w-2 h-2 rounded-full {{ ($apiEnabled ?? true) ? 'bg-[#CCFBF1]' : 'bg-[#F97316]' }}" title="{{ ($apiEnabled ?? true) ? 'API Aktif' : 'API Nonaktif' }}"></span>
                 </button>
             </nav>
 
@@ -817,7 +815,7 @@
                         <span>WA: <strong class="text-white">Belum Tertaut</strong></span>
                     </template>
                     <template x-if="gatewayStatus.online && gatewayStatus.connected">
-                        <span class="max-w-[140px] truncate font-mono tabular-nums text-white" x-text="gatewayStatus.device"></span>
+                        <span>WA: <strong class="text-white">Terhubung</strong></span>
                     </template>
                 </div>
 
@@ -923,7 +921,6 @@
                         <h3 class="text-3xl font-extrabold text-teal font-mono tabular-nums tracking-tight">{{ number_format($stats['total_inbound']) }}</h3>
                         <span class="bg-[#0F766E] text-white rounded-full px-3 py-1 text-xs font-semibold">Masuk</span>
                     </div>
-                    <p class="text-xs text-muted mt-2.5">Total pesan dari kontak pengguna</p>
                 </div>
 
                 <div class="sage-card p-5 card-lift">
@@ -937,7 +934,6 @@
                         <h3 class="text-3xl font-extrabold text-teal font-mono tabular-nums tracking-tight">{{ number_format($stats['total_outbound']) }}</h3>
                         <span class="bg-[#F3F7F6] text-[#0F2E2B] border border-[#D2DFDB] rounded-full px-3 py-1 text-xs font-semibold">Keluar</span>
                     </div>
-                    <p class="text-xs text-muted mt-2.5">Balasan bot otomatis &amp; siaran</p>
                 </div>
 
                 <div class="sage-card p-5 card-lift">
@@ -951,7 +947,6 @@
                         <h3 class="text-3xl font-extrabold text-teal font-mono tabular-nums tracking-tight">{{ $stats['total_rules'] }}</h3>
                         <span class="bg-[#0F766E] text-white rounded-full px-3 py-1 text-xs font-semibold">Aturan Aktif</span>
                     </div>
-                    <p class="text-xs text-muted mt-2.5">Siap merespon kata kunci pesan</p>
                 </div>
             </div>
 
@@ -964,7 +959,6 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-3 border-b border-sage-border">
                     <div>
                         <h2 class="text-sm font-bold text-ink">Grafik Aktivitas Pesan (7 Hari Terakhir)</h2>
-                        <p class="text-xs text-muted">Perbandingan pesan masuk dan keluar per hari</p>
                     </div>
                     <div class="flex items-center gap-4 text-xs">
                         <span class="inline-flex items-center gap-1.5 text-ink font-medium">
@@ -1008,7 +1002,6 @@
                     <div class="flex items-center justify-between mb-4 pb-3 border-b border-sage-border">
                         <div>
                             <h2 class="text-sm font-bold text-ink">Kirim Pesan Instan</h2>
-                            <p class="text-xs text-muted">Kirim pesan teks 1-on-1 ke nomor WhatsApp</p>
                         </div>
                     </div>
 
@@ -1045,7 +1038,6 @@
                         <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                             <div>
                                 <h2 class="text-sm font-bold text-slate-900">Aktivitas Chat Terakhir</h2>
-                                <p class="text-xs text-slate-500">Arus pesan masuk &amp; balasan bot</p>
                             </div>
                             <button @click="tab = 'logs'" class="text-xs font-semibold text-slate-900 hover:underline">Lihat Semua</button>
                         </div>
@@ -1085,7 +1077,6 @@
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Perbarui Aturan Balasan Otomatis</h3>
-                            <p class="text-xs text-slate-500">Ubah kata kunci atau jawaban bot tanpa perlu menghapus.</p>
                         </div>
                         <button type="button" @click="editModal = false" class="text-slate-400 hover:text-slate-600 p-1">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -1168,7 +1159,6 @@
                         <div class="flex items-center justify-between mb-2">
                             <div>
                                 <h2 class="text-sm font-bold text-slate-900">Daftar Percakapan</h2>
-                                <p class="text-[11px] text-slate-500">Pilih kontak untuk membaca chat</p>
                             </div>
                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -1276,12 +1266,45 @@
                 <div class="bg-white p-6 rounded-xl border border-slate-200/80 shadow-card">
                     <div class="mb-5 pb-4 border-b border-slate-100">
                         <h2 class="text-sm font-bold text-slate-900">Kirim Pesan Massal (Broadcast Campaign)</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Kirimkan pengumuman serentak ke banyak kontak WhatsApp secara terstruktur.</p>
                     </div>
 
-                    <form action="{{ route('chatbotwa.send.broadcast') }}" method="POST">
+                    <form action="{{ route('chatbotwa.send.broadcast') }}" method="POST"
+                          x-data="{
+                              broadcastTarget: 'manual',
+                              sending: false,
+                              progress: 0,
+                              totalEstimate: 1,
+                              elapsedSec: 0,
+                              startBroadcast(e) {
+                                  if (this.sending) { e.preventDefault(); return; }
+                                  if (!confirm('Kirim pesan massal sekarang ke target terpilih?')) { e.preventDefault(); return; }
+                                  let count = 1;
+                                  if (this.broadcastTarget === 'all_contacts') {
+                                      count = Math.max(1, {{ (int) ($stats['total_contacts'] ?? 1) }});
+                                  } else if (this.broadcastTarget === 'manual') {
+                                      const raw = (this.$refs.phonesInput ? this.$refs.phonesInput.value : '') || '';
+                                      const list = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+                                      count = Math.max(1, list.length);
+                                  } else {
+                                      count = Math.max(1, {{ (int) ($stats['total_contacts'] ?? 1) }});
+                                  }
+                                  this.totalEstimate = count;
+                                  this.sending = true;
+                                  this.progress = 8;
+                                  this.elapsedSec = 0;
+                                  const estMs = Math.max(2000, count * 1600);
+                                  const startedAt = Date.now();
+                                  setInterval(() => {
+                                      const diff = Date.now() - startedAt;
+                                      this.elapsedSec = Math.floor(diff / 1000);
+                                      const pct = Math.min(95, Math.round((diff / estMs) * 92) + 6);
+                                      if (pct > this.progress) { this.progress = pct; }
+                                  }, 250);
+                              }
+                          }"
+                          @submit="startBroadcast($event)">
                         @csrf
-                        <div class="mb-5" x-data="{ broadcastTarget: 'manual' }">
+                        <div class="mb-5">
                             <label class="block text-xs font-semibold text-slate-700 mb-2">Target Penerima</label>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <label class="flex items-center gap-2.5 p-3 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition"
@@ -1306,7 +1329,7 @@
                                 <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="phones">
                                     Daftar Nomor Telepon (Pisahkan baris baru atau koma)
                                 </label>
-                                <textarea id="phones" name="phones" rows="4" placeholder="081234567890&#10;089876543210&#10;6281122334455"
+                                <textarea id="phones" x-ref="phonesInput" name="phones" rows="4" placeholder="081234567890&#10;089876543210&#10;6281122334455"
                                           class="w-full px-3 py-2 text-xs font-mono border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900"></textarea>
                             </div>
 
@@ -1340,9 +1363,39 @@
                             <span>Sistem otomatis menyisipkan jeda 1–2 detik per pesan agar nomor WhatsApp tetap aman dari blokir/spam.</span>
                         </div>
 
-                        <button type="submit" onclick="return confirm('Kirim pesan massal sekarang ke target terpilih?')" class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-sm transition btn-press flex items-center justify-center gap-2">
-                            <span>Kirim Pesan Massal Sekarang</span>
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        <!-- Progress Bar Pengiriman Broadcast -->
+                        <div x-show="sending" x-cloak class="mb-5 p-4 rounded-xl bg-[#EAF0EE] border border-[#0F766E]/25 space-y-2.5">
+                            <div class="flex items-center justify-between text-xs font-semibold text-ink">
+                                <span class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-[#0F766E] animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
+                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                                    </svg>
+                                    <span>Mengirim pesan massal dengan jeda aman (<span class="tabular-nums" x-text="totalEstimate"></span> target)...</span>
+                                </span>
+                                <span class="font-mono tabular-nums text-[#0F766E]" x-text="progress + '%'"></span>
+                            </div>
+                            <div class="w-full h-2.5 bg-[#CBD5D1] rounded-full overflow-hidden">
+                                <div class="h-full bg-[#0F766E] rounded-full transition-all duration-300 ease-out" :style="'width: ' + progress + '%'"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] text-muted">
+                                <span>Mohon tunggu dan jangan tutup halaman sampai pengiriman selesai.</span>
+                                <span class="font-mono tabular-nums" x-text="elapsedSec + ' detik'"></span>
+                            </div>
+                        </div>
+
+                        <button type="submit" :disabled="sending" class="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-sm transition btn-press flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+                            <template x-if="!sending">
+                                <span class="flex items-center gap-2">
+                                    <span>Kirim Pesan Massal Sekarang</span>
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                                </span>
+                            </template>
+                            <template x-if="sending">
+                                <span class="flex items-center gap-2">
+                                    <span>Sedang Mengirim Broadcast...</span>
+                                </span>
+                            </template>
                         </button>
                     </form>
                 </div>
@@ -1372,7 +1425,6 @@
             <div class="max-w-2xl mx-auto bg-white p-6 rounded-xl border border-slate-200/80 shadow-card">
                 <div class="mb-5 pb-4 border-b border-slate-100">
                     <h2 class="text-sm font-bold text-slate-900">Validasi & Cek Nomor WhatsApp</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Periksa apakah suatu nomor telepon terdaftar aktif di WhatsApp dan lihat foto profilnya.</p>
                 </div>
 
                 <form action="{{ route('chatbotwa.tools.check_user') }}" method="POST" class="mb-6">
@@ -1431,7 +1483,6 @@
                 <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
                     <div>
                         <h2 class="text-sm font-bold text-slate-900">Daftar Grup WhatsApp Bot</h2>
-                        <p class="text-xs text-slate-500">Grup yang saat ini diikuti oleh nomor bot WhatsApp Anda.</p>
                     </div>
                     <span class="text-xs text-slate-400 font-mono">{{ count($groups) }} Grup</span>
                 </div>
@@ -1484,8 +1535,7 @@
                  }">
                 <!-- Form Tambah Rule -->
                 <div class="lg:col-span-5 bg-white p-6 rounded-xl border border-slate-200/80 shadow-card">
-                    <h2 class="text-sm font-bold text-slate-900 mb-1">Tambah Aturan Balasan Otomatis</h2>
-                    <p class="text-xs text-slate-500 mb-4 pb-2 border-b border-slate-100">Buat jawaban otomatis berupa teks, gambar brosur, dokumen PDF, atau lokasi.</p>
+                    <h2 class="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">Tambah Aturan Balasan Otomatis</h2>
 
                     <form action="{{ route('chatbotwa.auto-replies.store') }}" method="POST" enctype="multipart/form-data">
                         @csrf
@@ -1542,7 +1592,6 @@
                             </label>
                             <input type="file" name="image_file" accept="image/*"
                                    class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800">
-                            <p class="text-[11px] text-slate-500 mt-1">Bot akan otomatis melampirkan foto/brosur ini saat kata kunci dicari.</p>
                         </div>
 
                         <!-- Upload Dokumen / Formulir PDF -->
@@ -1552,7 +1601,6 @@
                             </label>
                             <input type="file" name="doc_file" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip"
                                    class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-800">
-                            <p class="text-[11px] text-slate-500 mt-1">Sangat cocok untuk formulir pendaftaran PKL, SOP instansi, atau panduan.</p>
                         </div>
 
                         <!-- Titik Koordinat Lokasi -->
@@ -1618,7 +1666,6 @@
                     <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
                         <div>
                             <h2 class="text-sm font-bold text-slate-900">Daftar Aturan Balasan Otomatis</h2>
-                            <p class="text-[11px] text-slate-500">Kelola dan telusuri respon bot WhatsApp Anda.</p>
                         </div>
                         <span class="text-xs text-slate-400 font-medium font-mono">{{ count($autoReplies) }} Aturan Tersimpan</span>
                     </div>
@@ -1757,7 +1804,6 @@
                                     <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                     Pengaturan Pesan Default (Jika Chat Tidak Cocok)
                                 </h3>
-                                <p class="text-[11px] text-slate-500">Pesan yang dikirim jika user mengirim chat di luar kata kunci yang tersedia.</p>
                             </div>
                         </div>
 
@@ -1795,7 +1841,6 @@
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Perbarui Aturan Balasan Otomatis</h3>
-                            <p class="text-xs text-slate-500">Ubah kata kunci atau jawaban bot tanpa perlu menghapus.</p>
                         </div>
                         <button type="button" @click="editModal = false" class="text-slate-400 hover:text-slate-600 p-1">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -2022,7 +2067,6 @@
                             </div>
                             <div>
                                 <h3 class="font-bold text-sm text-slate-900" x-text="isEditing ? 'Edit Kontak WhatsApp' : 'Tambah Kontak Baru'"></h3>
-                                <p class="text-[11px] text-slate-500" x-text="isEditing ? 'Perbarui informasi nama dan tag/kategori kontak' : 'Simpan nomor WhatsApp ke dalam buku kontak sistem'"></p>
                             </div>
                         </div>
                         <button type="button" @click="closeModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition">
@@ -2103,7 +2147,6 @@
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                         <div>
                             <h3 class="text-sm font-bold text-slate-900">Perbarui Aturan Balasan Otomatis</h3>
-                            <p class="text-xs text-slate-500">Ubah kata kunci atau jawaban bot tanpa perlu menghapus.</p>
                         </div>
                         <button type="button" @click="editModal = false" class="text-slate-400 hover:text-slate-600 p-1">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -2298,7 +2341,6 @@
                 <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-100">
                     <div>
                         <h2 class="text-sm font-bold text-slate-900">Audit Log Pesan Masuk &amp; Keluar</h2>
-                        <p class="text-xs text-slate-500">Mencatat seluruh arus lalu lintas pesan WhatsApp secara kronologis.</p>
                     </div>
                 </div>
 
@@ -2369,466 +2411,434 @@
                 </div>
             </div>
         </section>
-
         {{-- ========================================================================= --}}
-        {{-- TAB: AKSES API & INTEGRASI WEB / APLIKASI --}}
+        {{-- TAB: AKSES API & INTEGRASI WEB / APLIKASI (ONBOARDING STEPPER)           --}}
         {{-- ========================================================================= --}}
         <section x-show="tab === 'api'" x-cloak class="space-y-6" x-data="{
             guideTab: 'laravel',
+            copyText(text, msg = 'Berhasil disalin!') {
+                navigator.clipboard.writeText(text);
+                this.showToast(msg, 'success');
+            },
             copyCode(refName) {
                 const el = this.$refs[refName];
-                if (!el) return;
+                if (!el) { return; }
                 navigator.clipboard.writeText(el.innerText);
                 this.showToast('Contoh kode berhasil disalin!', 'success');
+            },
+            copyAiPrompt() {
+                const promptText = [
+                    'Integrasikan aplikasi saya dengan WhatsApp Gateway API berikut:',
+                    '- Endpoint Kirim Pesan: POST {{ url('/chatbotwa/api/v1/send-message') }}',
+                    '- Endpoint Cek Status: GET {{ url('/chatbotwa/api/v1/status') }}',
+                    '- Header Autentikasi: X-API-KEY: <ambil dari environment variable CHATBOTWA_API_KEY, JANGAN hardcode atau taruh di frontend browser>',
+                    '- Header Content-Type: application/json',
+                    '- Body JSON: ' + JSON.stringify({ phone: '6281234567890', message: 'Isi pesan' }),
+                    '- Gunakan environment variable CHATBOTWA_URL dan CHATBOTWA_API_KEY.'
+                ].join('\n');
+                navigator.clipboard.writeText(promptText);
+                this.showToast('Prompt integrasi AI berhasil disalin!', 'success');
             }
         }">
-            <!-- Header Kartu Akses API -->
+            {{-- Header Status & Toggle API --}}
             <div class="sage-card p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5">
                     <div class="w-12 h-12 rounded-2xl bg-[#0F766E] text-white flex items-center justify-center shadow-sm shrink-0">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
                     </div>
                     <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-base font-bold text-ink">Akses API &amp; Panduan Integrasi WhatsApp</h2>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h2 class="text-base font-bold text-ink">Akses API &amp; Integrasi WhatsApp</h2>
                             <span class="px-3 py-1 text-xs font-semibold rounded-full {{ ($apiEnabled ?? true) ? 'bg-[#0F766E] text-white' : 'bg-[#F97316] text-white' }}">
                                 {{ ($apiEnabled ?? true) ? 'Status API: Aktif' : 'Status API: Nonaktif' }}
                             </span>
                         </div>
-                        <p class="text-xs text-muted mt-1">Hubungkan website, aplikasi kasir, sistem absensi, atau layanan backend Anda untuk mengirim notifikasi WhatsApp otomatis.</p>
                     </div>
                 </div>
-
-                <!-- Toggle On/Off API -->
-                <form action="{{ route('chatbotwa.settings.api_key.toggle') }}" method="POST" class="shrink-0">
+                <form method="POST" action="{{ route('chatbotwa.settings.api_key.toggle') }}" class="shrink-0">
                     @csrf
-                    <button type="submit" class="min-h-[44px] px-5 text-xs font-semibold rounded-full transition btn-press flex items-center gap-2 {{ ($apiEnabled ?? true) ? 'bg-[#E6EFEA] hover:bg-[#F3F7F6] text-[#9A3412] border border-[#F97316]' : 'bg-[#F97316] hover:bg-[#EA580C] text-white' }}">
-                        <span class="w-2 h-2 rounded-full {{ ($apiEnabled ?? true) ? 'bg-[#F97316]' : 'bg-white animate-pulse' }}"></span>
-                        <span>{{ ($apiEnabled ?? true) ? 'Matikan Akses API' : 'Aktifkan Akses API' }}</span>
+                    <input type="hidden" name="enabled" value="{{ ($apiEnabled ?? true) ? '0' : '1' }}">
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer {{ ($apiEnabled ?? true) ? 'bg-[#F97316] hover:bg-[#EA580C] text-white shadow-sm' : 'bg-[#0F766E] hover:bg-[#115E59] text-white shadow-sm' }}">
+                        {{ ($apiEnabled ?? true) ? 'Nonaktifkan API' : 'Aktifkan API' }}
                     </button>
                 </form>
             </div>
 
-            <!-- Bagian Atas: Kredensial API & Tester Langsung -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <!-- SISI KIRI: Kunci Akses (Token) & Endpoint -->
-                <div class="lg:col-span-5 space-y-6">
-                    <div class="sage-card p-6">
-                        <div class="flex items-center justify-between pb-3 border-b border-sage-border mb-4">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-ink flex items-center gap-1.5">
-                                <svg class="w-4 h-4 text-[#0F766E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
-                                <span>Kunci Akses API (API Key)</span>
-                            </h3>
-                            <span class="text-[11px] bg-[#F97316] text-white font-semibold px-2.5 py-0.5 rounded-full">Rahasia</span>
-                        </div>
-
-                        <div class="mb-4">
-                            <label class="block text-xs font-semibold text-ink mb-1.5">Token API Utama Website Anda</label>
-                            <div class="relative">
-                                <input :type="showApiKey ? 'text' : 'password'" readonly value="{{ $apiKey }}" id="inputMasterApiKey"
-                                       class="w-full h-[44px] pl-3.5 pr-24 font-mono text-xs border rounded-xl select-all">
-                                <div class="absolute right-1.5 top-1.5 flex items-center gap-1">
-                                    <!-- Tombol Icon Sembunyi / Lihat -->
-                                    <button type="button"
-                                            @click="showApiKey = !showApiKey"
-                                            class="h-8 w-8 bg-[#E6EFEA] hover:bg-[#F3F7F6] text-[#0F766E] border border-[#0F766E]/30 rounded-lg transition flex items-center justify-center"
-                                            :title="showApiKey ? 'Sembunyikan Token' : 'Lihat Token'">
-                                        <template x-if="!showApiKey">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                        </template>
-                                        <template x-if="showApiKey">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
-                                        </template>
-                                    </button>
-
-                                    <!-- Tombol Icon Salin -->
-                                    <button type="button"
-                                            @click="navigator.clipboard.writeText(document.getElementById('inputMasterApiKey').value); showToast('API Key berhasil disalin!', 'success')"
-                                            class="h-8 w-8 bg-[#0F766E] hover:bg-[#115E59] text-white rounded-lg transition flex items-center justify-center"
-                                            title="Salin Token API">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                                    </button>
-                                </div>
-                            </div>
-                            <p class="text-[11px] text-muted mt-1.5">
-                                Kirim token pada header <code class="bg-[#E2ECE9] text-[#0F766E] px-1.5 py-0.5 rounded font-mono font-semibold">X-API-KEY</code>. Simpan hanya di sisi server (<code class="font-mono">.env</code>).
-                            </p>
-                        </div>
-
-                        <!-- Regenerate Key Form -->
-                        <form action="{{ route('chatbotwa.settings.api_key.regenerate') }}" method="POST" onsubmit="return confirm('Peringatan: Membuat ulang API Key akan memutus integrasi aplikasi lama yang menggunakan key saat ini. Lanjutkan?')">
-                            @csrf
-                            <button type="submit" class="w-full min-h-[44px] px-4 text-xs font-semibold bg-[#E6EFEA] hover:bg-[#F3F7F6] text-[#0F766E] border border-[#0F766E] rounded-full transition flex items-center justify-center gap-1.5 btn-press">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                                <span>Ganti dengan Kunci Baru</span>
-                            </button>
-                        </form>
-
-                        <!-- Daftar Endpoint -->
-                        <div class="mt-5 pt-4 border-t border-sage-border space-y-3">
-                            <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <label class="text-xs font-semibold text-ink">Endpoint Kirim Pesan</label>
-                                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#0F766E] text-white font-mono">POST</span>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <div class="flex-1 p-2.5 sage-subcard font-mono text-[11px] text-ink break-all select-all font-semibold">
-                                        {{ url('/chatbotwa/api/v1/send-message') }}
-                                    </div>
-                                    <button type="button"
-                                            @click="navigator.clipboard.writeText('{{ url('/chatbotwa/api/v1/send-message') }}'); showToast('URL Kirim Pesan disalin!', 'success')"
-                                            class="h-10 w-10 shrink-0 bg-[#E6EFEA] border border-[#0F766E] hover:bg-[#F3F7F6] text-[#0F766E] rounded-xl transition flex items-center justify-center" title="Salin URL">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <label class="text-xs font-semibold text-ink">Endpoint Cek Status Bot</label>
-                                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-[#E2ECE9] text-[#0F766E] font-mono">GET</span>
-                                </div>
-                                <div class="flex items-center gap-2">
-                                    <div class="flex-1 p-2.5 sage-subcard font-mono text-[11px] text-ink break-all select-all font-semibold">
-                                        {{ url('/chatbotwa/api/v1/status') }}
-                                    </div>
-                                    <button type="button"
-                                            @click="navigator.clipboard.writeText('{{ url('/chatbotwa/api/v1/status') }}'); showToast('URL Cek Status disalin!', 'success')"
-                                            class="h-10 w-10 shrink-0 bg-[#E6EFEA] border border-[#0F766E] hover:bg-[#F3F7F6] text-[#0F766E] rounded-xl transition flex items-center justify-center" title="Salin URL">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Status Gateway -->
-                        <div class="mt-4 p-3 sage-subcard flex items-center justify-between text-xs">
-                            <span class="text-muted font-medium">Koneksi Nomor WhatsApp:</span>
-                            <span class="inline-flex items-center gap-1.5 font-semibold {{ $gatewayStatus['connected'] ?? false ? 'text-[#0F766E]' : 'text-[#9A3412]' }}">
-                                <span class="w-2 h-2 rounded-full {{ $gatewayStatus['connected'] ?? false ? 'bg-[#0F766E]' : 'bg-[#F97316]' }}"></span>
-                                <span>{{ $gatewayStatus['connected'] ?? false ? 'Siap Kirim Pesan' : 'Belum Terhubung (Scan QR)' }}</span>
-                            </span>
-                        </div>
-                    </div>
+            {{-- Quick AI Prompt Bar (ala ngrok "Working agentically?") --}}
+            <div class="sage-card px-5 py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-sm font-medium text-ink">
+                    <span class="w-8 h-8 rounded-xl bg-[#0F766E]/10 text-[#0F766E] flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </span>
+                    <span>Pakai AI coding assistant? Salin prompt siap pakai untuk pasang API ini otomatis.</span>
                 </div>
-
-                <!-- SISI KANAN: FORM PENGUJI API LANGSUNG (LIVE TESTER) -->
-                <div class="lg:col-span-7 space-y-6">
-                    <div class="sage-card p-6 relative overflow-hidden">
-                        <div class="flex items-center justify-between pb-3 border-b border-sage-border mb-4">
-                            <div class="flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-[#0F766E]"></span>
-                                <h3 class="text-sm font-bold text-ink">Uji Coba Pengiriman Pesan (Live Test)</h3>
-                            </div>
-                            <span class="text-[11px] text-[#0F766E] font-semibold bg-[#E2ECE9] px-2.5 py-0.5 rounded-full">Tanpa Koding</span>
-                        </div>
-
-                        <p class="text-xs text-muted mb-4 leading-relaxed">
-                            Tes langsung pengiriman pesan WhatsApp ke nomor HP Anda untuk memastikan koneksi sistem berjalan lancar:
-                        </p>
-
-                        <!-- Form Penguji Langsung -->
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-xs font-semibold text-ink mb-1.5">Nomor WhatsApp Penerima</label>
-                                <input type="text" x-model="apiTester.phone" placeholder="Contoh: 081234567890 atau 628..."
-                                       class="w-full h-[44px] px-3.5 text-xs sm:text-sm border rounded-xl font-mono tabular-nums">
-                                <p class="text-[11px] text-muted mt-1">Gunakan nomor WhatsApp aktif Anda.</p>
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-semibold text-ink mb-1.5">Isi Pesan Uji Coba</label>
-                                <textarea x-model="apiTester.message" rows="4" placeholder="Tuliskan pesan yang ingin dikirim..."
-                                          class="w-full px-3.5 py-2.5 text-xs sm:text-sm border rounded-xl"></textarea>
-                            </div>
-
-                            <button type="button" @click="testSendMessage()" :disabled="apiTester.loading"
-                                    class="w-full min-h-[44px] px-5 bg-[#F97316] hover:bg-[#EA580C] disabled:opacity-50 text-white text-xs font-bold rounded-full shadow-sm transition btn-press flex items-center justify-center gap-2">
-                                <template x-if="apiTester.loading">
-                                    <svg class="w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
-                                </template>
-                                <span x-text="apiTester.loading ? 'Sedang Mengirim via API...' : 'Kirim Pesan Uji Coba Sekarang'"></span>
-                                <svg x-show="!apiTester.loading" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                            </button>
-                        </div>
-
-                        <!-- Hasil Response Live Tester -->
-                        <template x-if="apiTester.response">
-                            <div class="mt-4 p-4 rounded-2xl bg-[#E6EFEA] border border-[#0F766E]/40 text-xs">
-                                <div class="flex items-center gap-2 text-[#0F766E] font-bold mb-1">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                    <span>Pesan Berhasil Terkirim via API!</span>
-                                </div>
-                                <p class="text-[11px] text-muted mb-2">Pesan telah berhasil diproses oleh bot dan diteruskan ke WhatsApp tujuan.</p>
-                                <pre class="p-3 bg-[#0F2E2B] text-[#CCFBF1] rounded-xl font-mono text-[11px] overflow-x-auto" x-text="JSON.stringify(apiTester.response, null, 2)"></pre>
-                            </div>
-                        </template>
-
-                        <template x-if="apiTester.error">
-                            <div class="mt-4 p-4 rounded-2xl bg-[#F3F7F6] border border-[#F97316] text-xs">
-                                <div class="flex items-center gap-2 text-[#9A3412] font-bold mb-1">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                    <span>Gagal Mengirim Pesan!</span>
-                                </div>
-                                <pre class="p-3 bg-[#0F2E2B] text-[#FDE68A] rounded-xl font-mono text-[11px] overflow-x-auto" x-text="JSON.stringify(apiTester.error, null, 2)"></pre>
-                            </div>
-                        </template>
-                    </div>
-                </div>
+                <button type="button" @click="copyAiPrompt()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0F2E2B] hover:bg-[#143D39] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    <span>Salin Prompt Integrasi</span>
+                </button>
             </div>
 
-            <!-- ========================================================================= -->
-            <!-- PANDUAN LENGKAP PEMASANGAN DI WEBSITE SENDIRI (AMAN & TERSTRUKTUR) -->
-            <!-- ========================================================================= -->
-            <div class="sage-card p-6 space-y-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sage-border">
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-[#0F766E] text-white">Tutorial Integrasi</span>
-                            <h3 class="text-base font-bold text-ink">Panduan Pemasangan WhatsApp Gateway di Website Anda</h3>
+            {{-- Vertical Numbered Stepper Card (1 -> 2 -> 3 -> 4) --}}
+            <div class="sage-card p-6 sm:p-8">
+                <div class="relative space-y-8">
+                    {{-- Vertical Connector Line --}}
+                    <div class="hidden sm:block absolute left-4 top-8 bottom-8 w-px bg-[#0F766E]/25" aria-hidden="true"></div>
+
+                    {{-- ======================================================= --}}
+                    {{-- STEP 1: PILIH PLATFORM / BAHASA                         --}}
+                    {{-- ======================================================= --}}
+                    <div class="relative flex flex-col sm:flex-row gap-4 sm:gap-5">
+                        <div class="relative z-10 w-8 h-8 rounded-full bg-[#0F766E] text-white text-xs font-bold tabular-nums flex items-center justify-center shrink-0 shadow-sm">
+                            1
                         </div>
-                        <p class="text-xs text-muted mt-1">Ikuti 3 langkah berikut untuk menghubungkan aplikasi backend Anda agar dapat mengirim notifikasi WhatsApp otomatis.</p>
-                    </div>
+                        <div class="flex-1 min-w-0 space-y-3">
+                            <h3 class="text-base font-bold text-ink leading-8">Pilih Platform Aplikasi Anda</h3>
 
-                    <!-- Pilihan Bahasa / Framework -->
-                    <div class="flex items-center gap-1 bg-[#CBD5D1]/70 p-1 rounded-full text-xs font-semibold shrink-0 overflow-x-auto">
-                        <button type="button" @click="guideTab = 'laravel'" :class="guideTab === 'laravel' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-ink hover:bg-[#EAF0EE]/60'" class="px-3.5 py-1.5 rounded-full transition whitespace-nowrap">Laravel / PHP</button>
-                        <button type="button" @click="guideTab = 'js'" :class="guideTab === 'js' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-ink hover:bg-[#EAF0EE]/60'" class="px-3.5 py-1.5 rounded-full transition whitespace-nowrap">Node.js (Backend)</button>
-                        <button type="button" @click="guideTab = 'curl'" :class="guideTab === 'curl' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-ink hover:bg-[#EAF0EE]/60'" class="px-3.5 py-1.5 rounded-full transition whitespace-nowrap">cURL / Postman</button>
-                        <button type="button" @click="guideTab = 'python'" :class="guideTab === 'python' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-ink hover:bg-[#EAF0EE]/60'" class="px-3.5 py-1.5 rounded-full transition whitespace-nowrap">Python</button>
-                    </div>
-                </div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                {{-- Kolom Backend --}}
+                                <div class="sage-subcard p-3 space-y-1.5">
+                                    <p class="px-2 text-[11px] font-bold uppercase tracking-wider text-muted">Backend Web</p>
+                                    <button type="button" @click="guideTab = 'laravel'"
+                                        class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer text-left"
+                                        :class="guideTab === 'laravel' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-ink hover:bg-[#0F766E]/10'">
+                                        <span class="truncate">Laravel / PHP</span>
+                                        <svg x-show="guideTab === 'laravel'" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                    </button>
+                                    <button type="button" @click="guideTab = 'php'"
+                                        class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer text-left"
+                                        :class="guideTab === 'php' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-ink hover:bg-[#0F766E]/10'">
+                                        <span class="truncate">PHP Native (cURL)</span>
+                                        <svg x-show="guideTab === 'php'" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                    </button>
+                                    <button type="button" @click="guideTab = 'js'"
+                                        class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer text-left"
+                                        :class="guideTab === 'js' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-ink hover:bg-[#0F766E]/10'">
+                                        <span class="truncate">Node.js (Backend)</span>
+                                        <svg x-show="guideTab === 'js'" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                    </button>
+                                </div>
 
-                <!-- 3 Langkah Sederhana -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="p-4 sage-subcard space-y-2">
-                        <div class="flex items-center gap-2 text-ink font-bold text-xs">
-                            <span class="w-6 h-6 rounded-full bg-[#0F766E] text-white flex items-center justify-center text-[11px] font-mono tabular-nums">1</span>
-                            <span>Simpan Token di Server (.env)</span>
-                        </div>
-                        <p class="text-xs text-muted leading-relaxed">
-                            Salin <strong>Token API</strong> dan <strong>URL Endpoint</strong> ke file <code class="font-mono text-[11px] bg-[#E2ECE9] text-[#0F766E] px-1 rounded">.env</code> di server Anda. Jangan menaruh token di kode frontend browser atau repository publik.
-                        </p>
-                    </div>
+                                {{-- Kolom Script & Bot --}}
+                                <div class="sage-subcard p-3 space-y-1.5">
+                                    <p class="px-2 text-[11px] font-bold uppercase tracking-wider text-muted">Script &amp; Otomasi</p>
+                                    <button type="button" @click="guideTab = 'python'"
+                                        class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer text-left"
+                                        :class="guideTab === 'python' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-ink hover:bg-[#0F766E]/10'">
+                                        <span class="truncate">Python (Requests)</span>
+                                        <svg x-show="guideTab === 'python'" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                    </button>
+                                </div>
 
-                    <div class="p-4 sage-subcard space-y-2">
-                        <div class="flex items-center gap-2 text-ink font-bold text-xs">
-                            <span class="w-6 h-6 rounded-full bg-[#0F766E] text-white flex items-center justify-center text-[11px] font-mono tabular-nums">2</span>
-                            <span>Kirim Request HTTP POST</span>
-                        </div>
-                        <p class="text-xs text-muted leading-relaxed">
-                            Panggil endpoint dari backend Anda saat ada kejadian penting (misalnya absensi masuk, tagihan terbit, atau konfirmasi pendaftaran).
-                        </p>
-                    </div>
-
-                    <div class="p-4 sage-subcard space-y-2">
-                        <div class="flex items-center gap-2 text-ink font-bold text-xs">
-                            <span class="w-6 h-6 rounded-full bg-[#0F766E] text-white flex items-center justify-center text-[11px] font-mono tabular-nums">3</span>
-                            <span>Pengiriman Aman Otomatis</span>
-                        </div>
-                        <p class="text-xs text-muted leading-relaxed">
-                            Sistem otomatis mengatur jeda aman antar pengiriman beruntun agar nomor WhatsApp tetap terjaga dari deteksi spam.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Contoh Kode Siap Pakai Sesuai Tab Terpilih -->
-                <div class="space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <h4 class="text-xs font-bold text-ink">Contoh Kode Lengkap (Salin &amp; Tempel di Backend Website Anda):</h4>
-                        <span class="text-[11px] text-muted">Header wajib: <code class="font-mono bg-[#E2ECE9] text-[#0F766E] px-1.5 py-0.5 rounded font-semibold">X-API-KEY: {token}</code></span>
-                    </div>
-
-                    <!-- TAB 1: LARAVEL / PHP NATIVE -->
-                    <div x-show="guideTab === 'laravel'" class="space-y-3">
-                        <div class="relative bg-[#0F2E2B] text-[#EAF0EE] rounded-2xl p-4 font-mono text-xs overflow-x-auto shadow-inner leading-relaxed">
-                            <button type="button" @click="copyCode('codeLaravel')" class="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-[#0F766E] hover:bg-[#14B8A6] text-white text-[11px] font-sans font-semibold transition flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                                <span>Salin Kode</span>
-                            </button>
-<pre x-ref="codeLaravel"><code><span class="text-[#14B8A6]">// Contoh Pemakaian di Laravel (Controller / Service)</span>
-<span class="text-[#CCFBF1]">use</span> Illuminate\Support\Facades\Http;
-
-<span class="text-[#CCFBF1]">public function</span> <span class="text-[#FDE68A]">kirimNotifikasiWhatsApp</span>($nomorHp, $pesanTeks)
-{
-    $response = Http::withHeaders([
-        <span class="text-[#CCFBF1]">'X-API-KEY'</span>    => env(<span class="text-[#FDE68A]">'CHATBOTWA_API_KEY'</span>), <span class="text-slate-400">// Isi 'PASTE_TOKEN_API_ANDA_DISINI' di .env</span>
-        <span class="text-[#CCFBF1]">'Accept'</span>       => <span class="text-[#CCFBF1]">'application/json'</span>,
-    ])->post(<span class="text-[#CCFBF1]">'{{ url('/chatbotwa/api/v1/send-message') }}'</span>, [
-        <span class="text-[#CCFBF1]">'phone'</span>   => $nomorHp,   <span class="text-slate-400">// Contoh: '081234567890' atau '62812...'</span>
-        <span class="text-[#CCFBF1]">'message'</span> => $pesanTeks, <span class="text-slate-400">// Teks pesan notifikasi</span>
-        <span class="text-[#CCFBF1]">'sender'</span>  => <span class="text-[#CCFBF1]">'Website Utama'</span>, <span class="text-slate-400">// Opsional: label nama pengirim di log</span>
-    ]);
-
-    <span class="text-[#CCFBF1]">return</span> $response->successful();
-}</code></pre>
+                                {{-- Kolom Terminal & Tool --}}
+                                <div class="sage-subcard p-3 space-y-1.5">
+                                    <p class="px-2 text-[11px] font-bold uppercase tracking-wider text-muted">Terminal &amp; Testing</p>
+                                    <button type="button" @click="guideTab = 'curl'"
+                                        class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer text-left"
+                                        :class="guideTab === 'curl' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-ink hover:bg-[#0F766E]/10'">
+                                        <span class="truncate">cURL / Postman</span>
+                                        <svg x-show="guideTab === 'curl'" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- TAB 2: JAVASCRIPT / NODE.JS -->
-                    <div x-show="guideTab === 'js'" x-cloak class="space-y-3">
-                        <div class="relative bg-[#0F2E2B] text-[#EAF0EE] rounded-2xl p-4 font-mono text-xs overflow-x-auto shadow-inner leading-relaxed">
-                            <button type="button" @click="copyCode('codeJs')" class="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-[#0F766E] hover:bg-[#14B8A6] text-white text-[11px] font-sans font-semibold transition flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                                <span>Salin Kode</span>
-                            </button>
-<pre x-ref="codeJs"><code><span class="text-[#14B8A6]">// Jalankan di server Node.js (JANGAN taruh API Key di script browser publik)</span>
-<span class="text-[#CCFBF1]">async function</span> <span class="text-[#FDE68A]">kirimNotifikasiWA</span>(nomorHp, isiPesan) {
-    <span class="text-[#CCFBF1]">const</span> response = <span class="text-[#CCFBF1]">await</span> fetch(<span class="text-[#CCFBF1]">"{{ url('/chatbotwa/api/v1/send-message') }}"</span>, {
-        method: <span class="text-[#CCFBF1]">"POST"</span>,
-        headers: {
-            <span class="text-[#CCFBF1]">"X-API-KEY"</span>: process.env.CHATBOTWA_API_KEY, <span class="text-slate-400">// Isi 'PASTE_TOKEN_API_ANDA_DISINI' di .env</span>
-            <span class="text-[#CCFBF1]">"Content-Type"</span>: <span class="text-[#CCFBF1]">"application/json"</span>,
-            <span class="text-[#CCFBF1]">"Accept"</span>: <span class="text-[#CCFBF1]">"application/json"</span>
-        },
-        body: JSON.stringify({
-            phone: nomorHp,
-            message: isiPesan,
-            sender: <span class="text-[#CCFBF1]">"Node.js App"</span>
-        })
-    });
+                    {{-- ======================================================= --}}
+                    {{-- STEP 2: PASANG SECRET API KEY (.ENV & TOKEN)            --}}
+                    {{-- ======================================================= --}}
+                    <div class="relative flex flex-col sm:flex-row gap-4 sm:gap-5">
+                        <div class="relative z-10 w-8 h-8 rounded-full bg-[#0F766E] text-white text-xs font-bold tabular-nums flex items-center justify-center shrink-0 shadow-sm">
+                            2
+                        </div>
+                        <div class="flex-1 min-w-0 space-y-3">
+                            <h3 class="text-base font-bold text-ink leading-8">Simpan API Key di Server Anda</h3>
 
-    <span class="text-[#CCFBF1]">return await</span> response.json();
-}</code></pre>
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                {{-- Secret Token Card --}}
+                                <div class="sage-subcard p-4 space-y-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-muted">Secret API Key (X-API-KEY)</span>
+                                        <form method="POST" action="{{ route('chatbotwa.settings.api_key.regenerate') }}" onsubmit="return confirm('Buat ulang API Key? Aplikasi lama yang memakai kunci ini harus diperbarui.')">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center gap-1 text-xs font-semibold text-[#F97316] hover:text-[#EA580C] cursor-pointer">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                                <span>Regenerate</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <input :type="showApiKey ? 'text' : 'password'" readonly value="{{ $apiKey ?? '' }}" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-[#EAF0EE] border border-[#0F766E]/20 text-xs font-mono text-ink outline-none">
+                                        <button type="button" @click="showApiKey = !showApiKey" title="Tampilkan / Sembunyikan" class="px-3 py-2.5 rounded-xl bg-[#EAF0EE] hover:bg-[#0F766E]/10 text-ink transition-colors cursor-pointer shrink-0">
+                                            <svg x-show="!showApiKey" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                            <svg x-show="showApiKey" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                                        </button>
+                                        <button type="button" @click="copyText('{{ $apiKey ?? '' }}', 'API Key berhasil disalin!')" class="px-3.5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0">
+                                            Salin Key
+                                        </button>
+                                    </div>
+                                    <p class="text-[11px] text-muted flex items-center gap-1.5">
+                                        <svg class="w-3.5 h-3.5 text-[#F97316] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                        <span>Simpan di server (`.env`). Jangan menaruh API Key di JavaScript frontend/browser publik.</span>
+                                    </p>
+                                </div>
+
+                                {{-- .env Snippet Block --}}
+                                <div class="rounded-2xl overflow-hidden border border-[#0F766E]/20 bg-[#0F2E2B]">
+                                    <div class="flex items-center justify-between px-4 py-2.5 bg-[#0A2220] border-b border-white/10">
+                                        <span class="text-[11px] font-semibold text-white/80 font-mono">File .env Aplikasi Anda</span>
+                                        <button type="button" @click="copyCode('envBlock')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0F766E] hover:bg-[#14B8A6] text-white text-[11px] font-semibold transition-colors cursor-pointer">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                            <span>Salin .env</span>
+                                        </button>
+                                    </div>
+                                    <pre x-ref="envBlock" class="p-4 text-xs text-emerald-100 font-mono overflow-x-auto leading-relaxed">CHATBOTWA_URL={{ url('/chatbotwa/api/v1/send-message') }}
+CHATBOTWA_API_KEY=PASTE_TOKEN_API_ANDA_DISINI</pre>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- TAB 3: CURL / POSTMAN -->
-                    <div x-show="guideTab === 'curl'" x-cloak class="space-y-3">
-                        <div class="relative bg-[#0F2E2B] text-[#EAF0EE] rounded-2xl p-4 font-mono text-xs overflow-x-auto shadow-inner leading-relaxed">
-                            <button type="button" @click="copyCode('codeCurl')" class="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-[#0F766E] hover:bg-[#14B8A6] text-white text-[11px] font-sans font-semibold transition flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                                <span>Salin Kode</span>
-                            </button>
-<pre x-ref="codeCurl"><code><span class="text-[#14B8A6]"># Uji coba via Terminal cURL atau Postman</span>
-curl -X POST <span class="text-[#CCFBF1]">"{{ url('/chatbotwa/api/v1/send-message') }}"</span> \
-  -H <span class="text-[#CCFBF1]">"X-API-KEY: <span class="text-[#FDE68A]">PASTE_TOKEN_API_ANDA_DISINI</span>"</span> \
-  -H <span class="text-[#CCFBF1]">"Content-Type: application/json"</span> \
-  -H <span class="text-[#CCFBF1]">"Accept: application/json"</span> \
-  -d '{
-    "phone": "081234567890",
-    "message": "Halo! Ini pesan tes otomatis dari website kami.",
-    "sender": "Postman Test"
-  }'</code></pre>
+                    {{-- ======================================================= --}}
+                    {{-- STEP 3: PASANG KODE INTEGRASI & CEK STATUS GATEWAY      --}}
+                    {{-- ======================================================= --}}
+                    <div class="relative flex flex-col sm:flex-row gap-4 sm:gap-5">
+                        <div class="relative z-10 w-8 h-8 rounded-full bg-[#0F766E] text-white text-xs font-bold tabular-nums flex items-center justify-center shrink-0 shadow-sm">
+                            3
+                        </div>
+                        <div class="flex-1 min-w-0 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="text-base font-bold text-ink leading-8">Pasang Kode Kirim Pesan</h3>
+                                <span class="px-2.5 py-1 rounded-lg bg-[#0F766E]/10 text-[#0F766E] text-[11px] font-mono font-semibold">POST {{ url('/chatbotwa/api/v1/send-message') }}</span>
+                            </div>
+
+                            {{-- Code Block: Laravel --}}
+                            <div x-show="guideTab === 'laravel'" class="rounded-2xl overflow-hidden border border-[#0F766E]/20 bg-[#0F2E2B]">
+                                <div class="flex items-center justify-between px-4 py-2.5 bg-[#0A2220] border-b border-white/10">
+                                    <span class="text-[11px] font-semibold text-white/80 font-mono">Laravel HTTP Client (Controller / Service)</span>
+                                    <button type="button" @click="copyCode('laravelCode')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#0F766E] hover:bg-[#14B8A6] text-white text-xs font-semibold transition-colors cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                        <span>Salin Kode</span>
+                                    </button>
+                                </div>
+                                <pre x-ref="laravelCode" class="p-4 text-xs text-emerald-100 font-mono overflow-x-auto leading-relaxed">use Illuminate\Support\Facades\Http;
+
+$response = Http::withHeaders([
+    'X-API-KEY' =&gt; env('CHATBOTWA_API_KEY'),
+    'Accept'    =&gt; 'application/json',
+])-&gt;post(env('CHATBOTWA_URL'), [
+    'phone'   =&gt; '6281234567890', // contoh: ganti dengan nomor WA tujuan (awalan 62)
+    'message' =&gt; 'Halo! Notifikasi WhatsApp berhasil dikirim.',
+]);</pre>
+                            </div>
+
+                            {{-- Code Block: PHP Native --}}
+                            <div x-show="guideTab === 'php'" x-cloak class="rounded-2xl overflow-hidden border border-[#0F766E]/20 bg-[#0F2E2B]">
+                                <div class="flex items-center justify-between px-4 py-2.5 bg-[#0A2220] border-b border-white/10">
+                                    <span class="text-[11px] font-semibold text-white/80 font-mono">PHP Native (cURL)</span>
+                                    <button type="button" @click="copyCode('phpCode')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#0F766E] hover:bg-[#14B8A6] text-white text-xs font-semibold transition-colors cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                        <span>Salin Kode</span>
+                                    </button>
+                                </div>
+                                <pre x-ref="phpCode" class="p-4 text-xs text-emerald-100 font-mono overflow-x-auto leading-relaxed">$ch = curl_init('{{ url('/chatbotwa/api/v1/send-message') }}');
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER =&gt; true,
+    CURLOPT_POST           =&gt; true,
+    CURLOPT_HTTPHEADER     =&gt; [
+        'Content-Type: application/json',
+        'X-API-KEY: ' . getenv('CHATBOTWA_API_KEY'),
+    ],
+    CURLOPT_POSTFIELDS     =&gt; json_encode([
+        'phone'   =&gt; '6281234567890', // contoh: ganti dengan nomor WA tujuan (awalan 62)
+        'message' =&gt; 'Halo dari PHP Native!',
+    ]),
+]);
+$result = curl_exec($ch);
+curl_close($ch);</pre>
+                            </div>
+
+                            {{-- Code Block: Node.js --}}
+                            <div x-show="guideTab === 'js'" x-cloak class="rounded-2xl overflow-hidden border border-[#0F766E]/20 bg-[#0F2E2B]">
+                                <div class="flex items-center justify-between px-4 py-2.5 bg-[#0A2220] border-b border-white/10">
+                                    <span class="text-[11px] font-semibold text-white/80 font-mono">Node.js / Express (Server-side Fetch)</span>
+                                    <button type="button" @click="copyCode('jsCode')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#0F766E] hover:bg-[#14B8A6] text-white text-xs font-semibold transition-colors cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                        <span>Salin Kode</span>
+                                    </button>
+                                </div>
+                                <pre x-ref="jsCode" class="p-4 text-xs text-emerald-100 font-mono overflow-x-auto leading-relaxed">const response = await fetch(process.env.CHATBOTWA_URL, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-API-KEY': process.env.CHATBOTWA_API_KEY,
+  },
+  body: JSON.stringify({
+    phone: '6281234567890', // contoh: ganti dengan nomor WA tujuan (awalan 62)
+    message: 'Notifikasi order baru dari Node.js',
+  }),
+});
+
+const data = await response.json();</pre>
+                            </div>
+
+                            {{-- Code Block: Python --}}
+                            <div x-show="guideTab === 'python'" x-cloak class="rounded-2xl overflow-hidden border border-[#0F766E]/20 bg-[#0F2E2B]">
+                                <div class="flex items-center justify-between px-4 py-2.5 bg-[#0A2220] border-b border-white/10">
+                                    <span class="text-[11px] font-semibold text-white/80 font-mono">Python (Requests)</span>
+                                    <button type="button" @click="copyCode('pythonCode')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#0F766E] hover:bg-[#14B8A6] text-white text-xs font-semibold transition-colors cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                        <span>Salin Kode</span>
+                                    </button>
+                                </div>
+                                <pre x-ref="pythonCode" class="p-4 text-xs text-emerald-100 font-mono overflow-x-auto leading-relaxed">import os
+import requests
+
+res = requests.post(
+    os.environ["CHATBOTWA_URL"],
+    headers={"X-API-KEY": os.environ["CHATBOTWA_API_KEY"]},
+    json={"phone": "6281234567890", "message": "Halo dari Python!"},  # contoh: ganti dengan nomor WA tujuan (awalan 62)
+)
+print(res.json())</pre>
+                            </div>
+
+                            {{-- Code Block: cURL --}}
+                            <div x-show="guideTab === 'curl'" x-cloak class="rounded-2xl overflow-hidden border border-[#0F766E]/20 bg-[#0F2E2B]">
+                                <div class="flex items-center justify-between px-4 py-2.5 bg-[#0A2220] border-b border-white/10">
+                                    <span class="text-[11px] font-semibold text-white/80 font-mono">Terminal cURL</span>
+                                    <button type="button" @click="copyCode('curlCode')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#0F766E] hover:bg-[#14B8A6] text-white text-xs font-semibold transition-colors cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                        <span>Salin Kode</span>
+                                    </button>
+                                </div>
+                                <pre x-ref="curlCode" class="p-4 text-xs text-emerald-100 font-mono overflow-x-auto leading-relaxed"># Ganti 6281234567890 dengan nomor WA tujuan (awalan 62)
+curl -X POST "{{ url('/chatbotwa/api/v1/send-message') }}" \
+  -H "Content-Type: application/json" \
+  -H "X-API-KEY: PASTE_TOKEN_API_ANDA_DISINI" \
+  -d '{"phone": "6281234567890", "message": "Tes pesan cURL"}'</pre>
+                            </div>
+
+                            {{-- Live Gateway Status Bar (ala ngrok "Waiting for your app to come online..") --}}
+                            <div class="sage-subcard p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-3 h-3 rounded-full shrink-0" :class="gatewayStatus.connected ? 'bg-[#0F766E]' : 'bg-[#F97316] animate-pulse'"></span>
+                                    <div class="text-xs">
+                                        <p class="font-bold text-ink" x-text="gatewayStatus.connected ? 'WhatsApp Gateway Terhubung &amp; Siap Menerima Request API' : 'WhatsApp Belum Tertaut — Scan QR untuk mengaktifkan pengiriman pesan API'"></p>
+                                        <p class="text-[11px] font-mono text-muted mt-0.5">GET {{ url('/chatbotwa/api/v1/status') }}</p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                    <button type="button" x-show="!gatewayStatus.connected" @click="openDeviceModal('list')" class="px-3 py-1.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-semibold transition-colors cursor-pointer">
+                                        Tautkan WA Sekarang
+                                    </button>
+                                    <button type="button" @click="copyText('{{ url('/chatbotwa/api/v1/status') }}', 'URL Status API disalin!')" class="px-3 py-1.5 rounded-lg bg-[#EAF0EE] hover:bg-[#0F766E]/10 text-ink text-xs font-semibold transition-colors cursor-pointer">
+                                        Salin URL Status
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- TAB 4: PYTHON -->
-                    <div x-show="guideTab === 'python'" x-cloak class="space-y-3">
-                        <div class="relative bg-[#0F2E2B] text-[#EAF0EE] rounded-2xl p-4 font-mono text-xs overflow-x-auto shadow-inner leading-relaxed">
-                            <button type="button" @click="copyCode('codePython')" class="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-[#0F766E] hover:bg-[#14B8A6] text-white text-[11px] font-sans font-semibold transition flex items-center gap-1.5">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                                <span>Salin Kode</span>
-                            </button>
-<pre x-ref="codePython"><code><span class="text-[#14B8A6]"># Contoh Pemakaian di Python (requests)</span>
-<span class="text-[#CCFBF1]">import</span> os, requests
-
-url = <span class="text-[#CCFBF1]">"{{ url('/chatbotwa/api/v1/send-message') }}"</span>
-headers = {
-    <span class="text-[#CCFBF1]">"X-API-KEY"</span>: os.getenv(<span class="text-[#FDE68A]">"CHATBOTWA_API_KEY"</span>, <span class="text-[#FDE68A]">"PASTE_TOKEN_API_ANDA_DISINI"</span>),
-    <span class="text-[#CCFBF1]">"Accept"</span>: <span class="text-[#CCFBF1]">"application/json"</span>
-}
-payload = {
-    <span class="text-[#CCFBF1]">"phone"</span>: <span class="text-[#CCFBF1]">"081234567890"</span>,
-    <span class="text-[#CCFBF1]">"message"</span>: <span class="text-[#CCFBF1]">"Halo! Notifikasi WhatsApp dari website kami."</span>,
-    <span class="text-[#CCFBF1]">"sender"</span>: <span class="text-[#CCFBF1]">"Python Service"</span>
-}
-
-response = requests.post(url, json=payload, headers=headers, timeout=15)
-print(response.json())</code></pre>
+                    {{-- ======================================================= --}}
+                    {{-- STEP 4: UJI COBA LANGSUNG & REFERENSI PARAMETER         --}}
+                    {{-- ======================================================= --}}
+                    <div class="relative flex flex-col sm:flex-row gap-4 sm:gap-5">
+                        <div class="relative z-10 w-8 h-8 rounded-full bg-[#0F766E] text-white text-xs font-bold tabular-nums flex items-center justify-center shrink-0 shadow-sm">
+                            4
                         </div>
-                    </div>
-                </div>
+                        <div class="flex-1 min-w-0 space-y-4">
+                            <h3 class="text-base font-bold text-ink leading-8">Uji Coba Kirim Pesan &amp; Referensi</h3>
 
-                <!-- Referensi Parameter & Kode Status HTTP -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
-                    <!-- Tabel Parameter -->
-                    <div class="sage-subcard p-4 space-y-3">
-                        <h4 class="text-xs font-bold text-ink">Parameter Request (<code class="font-mono text-[#0F766E]">POST /send-message</code>)</h4>
-                        <div class="overflow-x-auto rounded-xl border border-sage-border">
-                            <table class="w-full text-left text-xs">
-                                <thead>
-                                    <tr>
-                                        <th class="px-3 py-2 font-semibold">Field</th>
-                                        <th class="px-3 py-2 font-semibold">Status</th>
-                                        <th class="px-3 py-2 font-semibold">Keterangan</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-sage-border">
-                                    <tr>
-                                        <td class="px-3 py-2 font-mono font-semibold text-ink">phone</td>
-                                        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F97316] text-white">Wajib</span></td>
-                                        <td class="px-3 py-2 text-muted">Nomor tujuan (<code class="font-mono">08xxx</code> atau <code class="font-mono">628xxx</code>).</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-3 py-2 font-mono font-semibold text-ink">message</td>
-                                        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F97316] text-white">Wajib</span></td>
-                                        <td class="px-3 py-2 text-muted">Isi pesan teks WhatsApp yang dikirim.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-3 py-2 font-mono font-semibold text-ink">sender</td>
-                                        <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E2ECE9] text-[#0F766E]">Opsional</span></td>
-                                        <td class="px-3 py-2 text-muted">Label aplikasi pengirim (maks. 50 karakter) untuk log.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                {{-- Live API Tester --}}
+                                <div class="sage-subcard p-4 space-y-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-ink">Uji Kirim Pesan Langsung</span>
+                                        <span class="px-2 py-0.5 rounded text-[11px] font-semibold" :class="gatewayStatus.connected ? 'bg-[#0F766E]/15 text-[#0F766E]' : 'bg-[#F97316]/15 text-[#F97316]'" x-text="gatewayStatus.connected ? 'Gateway Siap' : 'Gateway Terputus'"></span>
+                                    </div>
+                                    <div x-show="!gatewayStatus.connected" class="p-2.5 rounded-xl bg-[#F97316]/10 border border-[#F97316]/30 flex items-center justify-between gap-2 text-xs">
+                                        <span class="text-[#9A3412] font-medium">Tautkan WhatsApp terlebih dahulu agar tes pengiriman berhasil.</span>
+                                        <button type="button" @click="openDeviceModal('list')" class="px-2.5 py-1 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white text-[11px] font-semibold transition-colors cursor-pointer shrink-0">
+                                            Tautkan WA
+                                        </button>
+                                    </div>
+                                    <div class="space-y-2.5">
+                                        <input type="text" x-model="apiTester.phone" placeholder="Nomor WhatsApp tujuan (contoh: 6281234567890)" class="w-full px-3.5 py-2 rounded-xl bg-[#EAF0EE] border border-[#0F766E]/20 text-xs text-ink outline-none focus:border-[#0F766E] tabular-nums">
+                                        <textarea x-model="apiTester.message" rows="3" placeholder="Ketik pesan tes di sini..." class="w-full px-3.5 py-2 rounded-xl bg-[#EAF0EE] border border-[#0F766E]/20 text-xs text-ink outline-none focus:border-[#0F766E] resize-none"></textarea>
+                                        <button type="button" @click="testSendMessage()" :disabled="apiTester.loading" class="w-full py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-semibold transition-all cursor-pointer disabled:opacity-50">
+                                            <span x-show="!apiTester.loading">Kirim Tes API Sekarang</span>
+                                            <span x-show="apiTester.loading" x-cloak>Mengirim Request...</span>
+                                        </button>
+                                    </div>
+                                    <div x-show="apiTester.response" x-cloak class="p-3 rounded-xl bg-[#0F2E2B] text-emerald-100 text-[11px] font-mono overflow-x-auto">
+                                        <pre x-text="apiTester.response"></pre>
+                                    </div>
+                                    <div x-show="apiTester.error" x-cloak class="p-3 rounded-xl bg-[#F97316]/15 border border-[#F97316]/30 text-[#9A3412] text-xs font-medium" x-text="apiTester.error"></div>
+                                </div>
+
+                                {{-- Compact Parameter & HTTP Status Tables --}}
+                                <div class="space-y-3">
+                                    <div class="sage-subcard p-4">
+                                        <p class="text-xs font-bold text-ink mb-2">Parameter JSON Body</p>
+                                        <div class="overflow-x-auto">
+                                            <table class="w-full text-left text-xs">
+                                                <thead class="text-[11px] uppercase text-muted border-b border-[#0F766E]/15">
+                                                    <tr>
+                                                        <th class="py-1.5 pr-3">Field</th>
+                                                        <th class="py-1.5 pr-3">Tipe</th>
+                                                        <th class="py-1.5">Format</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody class="divide-y divide-[#0F766E]/10 text-ink">
+                                                    <tr>
+                                                        <td class="py-1.5 pr-3 font-mono font-semibold text-[#0F766E]">phone</td>
+                                                        <td class="py-1.5 pr-3">string</td>
+                                                        <td class="py-1.5 text-muted">62812xxx atau ID grup `@g.us`</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td class="py-1.5 pr-3 font-mono font-semibold text-[#0F766E]">message</td>
+                                                        <td class="py-1.5 pr-3">string</td>
+                                                        <td class="py-1.5 text-muted">Teks pesan (mendukung baris baru)</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <div class="sage-subcard p-4">
+                                        <p class="text-xs font-bold text-ink mb-2">Kode Status HTTP</p>
+                                        <div class="grid grid-cols-2 gap-2 text-xs">
+                                            <div class="flex items-center gap-2">
+                                                <span class="px-2 py-0.5 rounded bg-[#0F766E] text-white font-mono text-[11px] font-bold tabular-nums">200</span>
+                                                <span class="text-muted">Pesan terkirim</span>
+                                            </div>
+                                            <div class="flex items-center gap-2">
+                                                <span class="px-2 py-0.5 rounded bg-[#F97316] text-white font-mono text-[11px] font-bold tabular-nums">401</span>
+                                                <span class="text-muted">API Key salah</span>
+                                            </div>
+                                            <div class="flex items-center gap-2">
+                                                <span class="px-2 py-0.5 rounded bg-[#F97316] text-white font-mono text-[11px] font-bold tabular-nums">422</span>
+                                                <span class="text-muted">Input tidak valid</span>
+                                            </div>
+                                            <div class="flex items-center gap-2">
+                                                <span class="px-2 py-0.5 rounded bg-[#0F2E2B] text-white font-mono text-[11px] font-bold tabular-nums">503</span>
+                                                <span class="text-muted">Gateway offline</span>
+                                            </div>
+                                            <div class="flex items-center gap-2">
+                                                <span class="px-2 py-0.5 rounded bg-[#F97316] text-white font-mono text-[11px] font-bold tabular-nums">429</span>
+                                                <span class="text-muted">Batas 60 req/menit</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="sage-subcard p-3.5 flex items-start gap-2.5 text-xs">
+                                        <svg class="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                        <p class="text-muted leading-relaxed">
+                                            <strong class="text-ink">Proteksi Anti-Spam &amp; Ban WA:</strong> Setiap pesan keluar via API otomatis diberi <strong class="text-ink">jeda minimal 1,2 detik</strong> dan dibatasi maksimal <strong class="text-ink">60 request/menit</strong> untuk menghindari deteksi spam serta blokir nomor WhatsApp.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
-
-                    <!-- Tabel Kode Status HTTP -->
-                    <div class="sage-subcard p-4 space-y-3">
-                        <h4 class="text-xs font-bold text-ink">Kode Status HTTP &amp; Penanganan Error</h4>
-                        <div class="overflow-x-auto rounded-xl border border-sage-border">
-                            <table class="w-full text-left text-xs">
-                                <thead>
-                                    <tr>
-                                        <th class="px-3 py-2 font-semibold">Kode</th>
-                                        <th class="px-3 py-2 font-semibold">Arti</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-sage-border">
-                                    <tr>
-                                        <td class="px-3 py-2 font-mono tabular-nums font-bold text-[#0F766E]">200</td>
-                                        <td class="px-3 py-2 text-muted">Pesan berhasil dikirim ke nomor tujuan.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-3 py-2 font-mono tabular-nums font-bold text-[#9A3412]">401 / 403</td>
-                                        <td class="px-3 py-2 text-muted">Token API tidak valid atau akses API sedang dinonaktifkan.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-3 py-2 font-mono tabular-nums font-bold text-[#9A3412]">422</td>
-                                        <td class="px-3 py-2 text-muted">Data <code class="font-mono">phone</code> atau <code class="font-mono">message</code> belum lengkap.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-3 py-2 font-mono tabular-nums font-bold text-[#9A3412]">429</td>
-                                        <td class="px-3 py-2 text-muted">Permintaan terlalu cepat. Tunggu sebentar sebelum mengirim ulang.</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-3 py-2 font-mono tabular-nums font-bold text-[#9A3412]">502</td>
-                                        <td class="px-3 py-2 text-muted">Perangkat WhatsApp belum terhubung. Cek status lewat <code class="font-mono">GET /status</code>.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Spesifikasi Payload Response & Praktik Keamanan -->
-                <div class="pt-4 border-t border-sage-border space-y-3">
-                    <div class="p-3.5 sage-subcard text-xs">
-                        <p class="font-bold text-ink mb-1.5">Contoh JSON Response Sukses (<code class="font-mono text-[#0F766E]">200 OK</code>):</p>
-                        <pre class="p-3 bg-[#0F2E2B] text-[#CCFBF1] rounded-xl font-mono text-[11px] overflow-x-auto">{"success": true, "status": "sent", "message": "Pesan WhatsApp berhasil dikirim.", "data": {"id": 101, "phone": "6281234567890", "sender": "Website Utama", "timestamp": "2026-11-28T14:50:00+08:00"}}</pre>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-muted">
-                        <span class="flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-[#0F766E] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                            <span><strong>Keamanan:</strong> Selalu gunakan HTTPS saat produksi dan ganti kunci segera jika token bocor.</span>
-                        </span>
-                        <span class="text-[#0F766E] font-semibold flex items-center gap-1 shrink-0">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                            <span>Autentikasi Header X-API-KEY</span>
-                        </span>
                     </div>
                 </div>
             </div>
@@ -2857,7 +2867,6 @@ print(response.json())</code></pre>
                     </div>
                     <div>
                         <h3 class="font-bold text-sm text-slate-900" x-text="deviceView === 'list' ? 'Manajemen Perangkat WhatsApp' : 'Tautkan Perangkat: ' + targetDeviceId"></h3>
-                        <p class="text-[11px] text-slate-500" x-text="deviceView === 'list' ? 'Kelola daftar nomor WhatsApp yang terhubung ke sistem bot' : 'Scan QR atau masukkan kode tautan untuk perangkat ini'"></p>
                     </div>
                 </div>
                 <div class="flex items-center gap-1">
@@ -3060,7 +3069,6 @@ print(response.json())</code></pre>
                                 <span x-show="pairLoading">Memproses...</span>
                             </button>
                         </div>
-                        <p class="text-[11px] text-slate-400 mt-1">Masukkan nomor HP yang ingin dijadikan nomor bot.</p>
                     </div>
 
                     <!-- Hasil Kode 8 Digit -->

@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'gowa' => [
+        'url' => env('GOWA_URL', 'http://localhost:3000'),
+        'user' => env('GOWA_USER', ''),
+        'pass' => env('GOWA_PASS', ''),
+        'webhook_secret' => env('GOWA_WEBHOOK_SECRET', ''),
+    ],
+
 ];
