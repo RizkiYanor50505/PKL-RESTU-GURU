@@ -34,6 +34,7 @@ class User extends Authenticatable
         'device_id',
         'is_active',
         'division',
+        'profile_photo',
         'shift_id',
         'lokasi_id',
         'branch_id',

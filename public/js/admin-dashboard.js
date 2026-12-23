@@ -808,11 +808,22 @@
             window.showToast('Mencari Lokasi Saat Ini', 'Mengambil koordinat GPS perangkat Anda...', true);
         }
 
-        navigator.geolocation.getCurrentPosition(
-            function (pos) {
-                if (triggerBtn) triggerBtn.disabled = false;
-                if (labelSpan && originalText) labelSpan.textContent = originalText;
+        let bestPos = null;
+        let settled = false;
+        let watchId = null;
 
+        function finish(pos, err) {
+            if (settled) return;
+            settled = true;
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+            clearTimeout(lockTimer);
+            if (triggerBtn) triggerBtn.disabled = false;
+            if (labelSpan && originalText) labelSpan.textContent = originalText;
+
+            if (pos) {
                 const lat = pos.coords.latitude;
                 const lng = pos.coords.longitude;
                 if (geofenceMap && officeMarker && geofenceCircle) {
@@ -822,20 +833,42 @@
                 }
 
                 if (typeof window.showToast === 'function') {
-                    window.showToast('Lokasi Saat Ini Diambil', 'Koordinat terisi (akurasi ±' + Math.round(pos.coords.accuracy) + ' m). Klik Simpan Konfigurasi untuk menyimpan.', true);
+                    window.showToast('Lokasi Saat Ini Diambil', 'Koordinat terisi (akurasi ±' + Math.round(pos.coords.accuracy) + ' m). Klik Simpan Pengaturan untuk menyimpan.', true);
+                }
+                return;
+            }
+
+            const reasons = {
+                1: 'Izin lokasi ditolak browser.',
+                2: 'Sinyal GPS/lokasi tidak tersedia.',
+                3: 'Waktu pencarian lokasi habis.'
+            };
+            if (typeof window.showToast === 'function') {
+                window.showToast('Gagal Mengambil Lokasi', (err && reasons[err.code]) || 'Pastikan izin lokasi browser diaktifkan.', false);
+            }
+        }
+
+        const lockTimer = setTimeout(function () {
+            finish(bestPos, bestPos ? null : { code: 3 });
+        }, 7000);
+
+        watchId = navigator.geolocation.watchPosition(
+            function (pos) {
+                if (!bestPos || pos.coords.accuracy < bestPos.coords.accuracy) {
+                    bestPos = pos;
+                    if (labelSpan) {
+                        labelSpan.textContent = 'GPS ±' + Math.round(pos.coords.accuracy) + 'm...';
+                    }
+                }
+                if (bestPos.coords.accuracy <= 20) {
+                    finish(bestPos, null);
                 }
             },
             function (err) {
-                if (triggerBtn) triggerBtn.disabled = false;
-                if (labelSpan && originalText) labelSpan.textContent = originalText;
-
-                const reasons = {
-                    1: 'Izin lokasi ditolak browser.',
-                    2: 'Sinyal GPS/lokasi tidak tersedia.',
-                    3: 'Waktu pencarian lokasi habis.'
-                };
-                if (typeof window.showToast === 'function') {
-                    window.showToast('Gagal Mengambil Lokasi', reasons[err.code] || 'Pastikan izin lokasi browser diaktifkan.', false);
+                if (err && err.code === 1) {
+                    finish(null, err);
+                } else if (bestPos) {
+                    finish(bestPos, null);
                 }
             },
             { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }

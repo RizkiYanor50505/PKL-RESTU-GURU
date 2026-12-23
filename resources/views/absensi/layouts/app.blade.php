@@ -228,11 +228,13 @@
         .nav-link-pill {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            padding: 8px 15px;
+            gap: 6px;
+            padding: 8px 13px;
             border-radius: 9999px;
             font-size: 13px;
             font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
             color: rgba(248, 250, 252, 0.9);
             transition: background-color 0.2s ease, color 0.2s ease;
         }
@@ -659,12 +661,23 @@
                 text-align: left;
             }
 
+            .sage-table.responsive-cards tbody td[data-label] {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.75rem;
+                text-align: right;
+            }
+
             .sage-table.responsive-cards tbody td[data-label]::before {
-                content: attr(data-label) ": ";
-                font-weight: 700;
+                content: attr(data-label);
+                font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+                font-weight: 600;
                 font-size: 12px;
                 color: var(--muted);
-                margin-inline-end: 0.5rem;
+                white-space: nowrap;
+                flex-shrink: 0;
+                text-align: left;
             }
         }
 
@@ -697,6 +710,12 @@
         $isEmployee = $authRole === 'karyawan';
         $isAuthPage = request()->routeIs('login');
         $homeRoute = $isManager ? route('admin.dashboard') : ($isEmployee ? route('karyawan.dashboard') : route('login'));
+        $profileRoute = $isManager ? route('admin.profil') : route('karyawan.profil');
+        $profilePhotoRoute = $isManager ? route('admin.profil.photo.show') : route('karyawan.profil.photo.show');
+        $hasProfilePhoto = ! empty($authUser['profile_photo']);
+        $profileName = (string) ($authUser['name'] ?? ($isManager ? 'Budi Santoso' : 'Ahmad Fauzi'));
+        $profileInitials = collect(explode(' ', trim($profileName)))->filter()->take(2)->map(fn (string $w) => strtoupper(substr($w, 0, 1)))->implode('') ?: 'U';
+        $isProfilePage = request()->routeIs('karyawan.profil', 'admin.profil');
     @endphp
 
     @if(!$isAuthPage && $authRole)
@@ -798,14 +817,29 @@
                         <span class="font-mono text-xs font-medium text-[#F8FAFC] tabular-nums max-w-[115px] truncate" title="{{ request()->ip() }}">{{ request()->ip() }}</span>
                     </div>
 
-                    <div class="hidden lg:block text-right pr-1">
-                        <div class="text-xs font-bold text-[#F8FAFC] leading-tight">
-                            {{ $authUser['name'] ?? ($isManager ? 'Budi Santoso' : 'Ahmad Fauzi') }}
-                        </div>
-                        <div class="font-mono text-[10.5px] text-[#CCFBF1] tabular-nums">
-                            {{ $authUser['nik'] ?? ($isManager ? 'MGR-2026-014' : 'PKL-2026-081') }}
-                        </div>
-                    </div>
+                    <a href="{{ $profileRoute }}"
+                       title="Profil Akun"
+                       aria-label="Profil Akun"
+                       @if($isProfilePage) aria-current="page" @endif
+                       class="flex items-center gap-2.5 rounded-full py-0.5 pl-0.5 pr-1 lg:pr-2 transition-colors duration-200 hover:bg-white/10 shrink-0 {{ $isProfilePage ? 'ring-2 ring-teal-active bg-white/10' : '' }}">
+                        <span class="hidden lg:block text-right">
+                            <span class="block text-xs font-bold text-[#F8FAFC] leading-tight">
+                                {{ $profileName }}
+                            </span>
+                            <span class="block font-mono text-[10.5px] text-[#CCFBF1] tabular-nums">
+                                {{ $authUser['nik'] ?? ($isManager ? 'MGR-2026-014' : 'PKL-2026-081') }}
+                            </span>
+                        </span>
+                        @if($hasProfilePhoto)
+                            <img src="{{ $profilePhotoRoute }}?v={{ $authUser['profile_photo_v'] ?? 1 }}"
+                                 alt="{{ $profileName }}"
+                                 class="w-8 h-8 rounded-full object-cover ring-2 ring-white/30 shrink-0">
+                        @else
+                            <span class="w-8 h-8 rounded-full bg-teal-active text-white text-xs font-extrabold flex items-center justify-center ring-2 ring-white/30 shrink-0">
+                                {{ $profileInitials }}
+                            </span>
+                        @endif
+                    </a>
 
                     <form method="POST" action="{{ route('logout') }}" class="inline">
                         @csrf
