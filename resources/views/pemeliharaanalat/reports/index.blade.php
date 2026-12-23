@@ -69,12 +69,12 @@
                            @checked($mine) onchange="this.form.submit()">
                     <label class="form-check-label small" for="mine">Laporan saya</label>
                 </div>
-                <div class="input-group input-group-sm" style="width:230px">
+                <div class="input-group input-group-sm report-search-group">
                     <input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari no. laporan / mesin...">
                     <button class="btn btn-primary" type="submit" aria-label="Cari"><i class="bi bi-search"></i></button>
                 </div>
                 @if(request()->hasAny(['branch_id', 'q', 'mine']))
-                    <a href="{{ route('pemeliharaanalat.reports.index', array_filter(['status' => $currentStatus])) }}" class="btn btn-sm btn-light border" title="Reset filter"><i class="bi bi-x-lg"></i></a>
+                    <a href="{{ route('pemeliharaanalat.reports.index', array_filter(['status' => $currentStatus])) }}" class="btn btn-sm btn-outline-secondary" title="Reset filter"><i class="bi bi-x-lg"></i></a>
                 @endif
             </form>
         </div>
@@ -85,7 +85,7 @@
                 Tidak ada laporan yang cocok dengan filter ini.
             </div>
         @else
-            <div class="table-responsive">
+            <div class="table-responsive d-none d-md-block">
                 <table class="table table-modern">
                     <thead>
                         <tr>
@@ -137,6 +137,40 @@
                         @endforeach
                     </tbody>
                 </table>
+            </div>
+
+            <div class="mobile-card-list d-md-none">
+                @foreach($reports as $report)
+                    <div class="mobile-data-card">
+                        <div class="mobile-card-top">
+                            <span class="mono fw-bold small" style="color: var(--teal);">{{ $report->report_number }}</span>
+                            <x-badge :enum="$report->status" />
+                        </div>
+                        <div class="mobile-card-title">{{ $report->asset->name }}</div>
+                        <div class="mobile-card-sub mt-1">{{ \Illuminate\Support\Str::limit($report->issue_description, 100) }}</div>
+                        <div class="mobile-card-meta">
+                            <span><i class="bi bi-buildings me-1"></i>{{ $report->branch?->name ?? $report->asset->branch?->name ?? '—' }}</span>
+                            <span><i class="bi bi-geo-alt me-1"></i>{{ $report->asset->location }}</span>
+                            <span><i class="bi bi-person me-1"></i>{{ $report->reporter_name }}</span>
+                            @if($report->technician)
+                                <span><i class="bi bi-wrench me-1"></i>{{ $report->technician->name }}</span>
+                            @endif
+                            <span class="mono"><i class="bi bi-calendar3 me-1"></i>{{ $report->reported_at->translatedFormat('d M Y, H:i') }}</span>
+                        </div>
+                        <div class="mobile-card-actions">
+                            <a href="{{ route('pemeliharaanalat.reports.show', $report) }}" class="btn btn-sm btn-detail flex-fill">
+                                <i class="bi bi-eye"></i> Detail
+                            </a>
+                            @if(auth()->user()?->isAdmin())
+                                <form action="{{ route('pemeliharaanalat.reports.destroy', $report) }}" method="POST" class="d-inline"
+                                      onsubmit="return confirm('Hapus laporan {{ $report->report_number }}? Tindakan ini tidak dapat dibatalkan.')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
             </div>
 
             @if($reports->hasPages())
