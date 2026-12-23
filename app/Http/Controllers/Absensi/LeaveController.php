@@ -55,7 +55,7 @@ class LeaveController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'jenis' => ['required', Rule::in(PengajuanIzin::TYPES)],
+            'jenis' => ['required', Rule::in(['Sakit', 'Izin Khusus', 'Izin Terlambat'])],
             'tgl_mulai' => ['required', 'date'],
             'tgl_selesai' => ['required', 'date', 'after_or_equal:tgl_mulai'],
             'alasan' => ['required', 'string', 'max:1000'],
