@@ -168,7 +168,10 @@
                                 <div class="text-xs text-muted mt-0.5">{{ $empDiv }}</div>
                             </th>
                             <td data-label="Masuk" class="font-mono text-xs font-semibold text-ink tabular-nums">
-                                {{ $timeStr }}
+                                <div>{{ $timeStr }}</div>
+                                @if($log->masuk_at && $log->shift)
+                                    <div class="font-sans text-[11px] font-semibold text-muted mt-0.5">{{ $log->shift->nama_shift === 'Shift Malam' ? 'Shift Malam' : 'Shift Siang' }}</div>
+                                @endif
                             </td>
                             <td data-label="Status">
                                 <span class="badge-pill {{ $badgeClass }}">{{ $statusText }}</span>

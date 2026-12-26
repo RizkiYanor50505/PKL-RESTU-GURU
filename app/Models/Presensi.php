@@ -29,6 +29,7 @@ class Presensi extends Model
     protected $fillable = [
         'user_id',
         'lokasi_id',
+        'shift_id',
         'pengajuan_izin_id',
         'nik',
         'attendance_date',
@@ -127,6 +128,14 @@ class Presensi extends Model
     public function lokasi(): BelongsTo
     {
         return $this->belongsTo(Lokasi::class);
+    }
+
+    /**
+     * @return BelongsTo<Shift, $this>
+     */
+    public function shift(): BelongsTo
+    {
+        return $this->belongsTo(Shift::class);
     }
 
     /**

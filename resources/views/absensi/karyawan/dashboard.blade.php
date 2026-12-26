@@ -23,7 +23,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="inline-flex items-center gap-2 text-xs font-semibold text-teal bg-sage-recessed px-3.5 py-1.5 rounded-full border border-sage-recessedBorder">
                     <span class="w-2 h-2 rounded-full bg-teal" aria-hidden="true"></span>
-                    <span>{{ $lokasi->nama_lokasi }} &middot; 08:00 - 17:00 WIB</span>
+                    <span>{{ $lokasi->nama_lokasi }} &middot; {{ config('attendance.shift_start') }}-{{ config('attendance.checkout_opens_at') }} / {{ config('attendance.night_shift_start') }}-{{ config('attendance.night_shift_checkout_opens_at') }} WIB</span>
                 </div>
                 @if ($today === null)
                     <span class="badge-pill badge-orange-solid">

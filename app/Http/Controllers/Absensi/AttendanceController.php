@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Lokasi;
 use App\Models\PengajuanIzin;
 use App\Models\Presensi;
+use App\Models\Shift;
 use App\Models\User;
 use App\Services\AttendanceRecapService;
 use Carbon\Carbon;
@@ -122,6 +123,7 @@ class AttendanceController extends Controller
         $lokasi = $user?->lokasi ?? $this->fallbackLokasi();
 
         $records = Presensi::query()
+            ->with('shift')
             ->where('nik', $nik)
             ->orderByDesc('attendance_date')
             ->get();
@@ -180,7 +182,7 @@ class AttendanceController extends Controller
             ->get();
 
         $todayLogs = Presensi::query()
-            ->with('user')
+            ->with(['user', 'shift'])
             ->where('lokasi_id', $lokasi->id)
             ->whereDate('attendance_date', $today)
             ->orderByDesc('updated_at')
@@ -661,6 +663,7 @@ class AttendanceController extends Controller
         }
 
         $presensi = Presensi::query()
+            ->with('shift')
             ->where('nik', $nik)
             ->whereDate('attendance_date', $now->toDateString())
             ->first();
@@ -687,8 +690,8 @@ class AttendanceController extends Controller
             $type = 'masuk';
         } elseif ($presensi->pulang_at !== null) {
             return $this->reject($result, 7, 'Presensi Hari Ini Lengkap', 'Presensi masuk dan pulang hari ini sudah tercatat.');
-        } elseif ($now->lt($now->copy()->setTimeFromTimeString(config('attendance.checkout_opens_at')))) {
-            return $this->reject($result, 7, 'Sesi Pulang Belum Dibuka', 'Presensi pulang dibuka pukul '.config('attendance.checkout_opens_at').' WIB.');
+        } elseif ($now->lt($now->copy()->setTimeFromTimeString($checkoutOpensAt = $this->checkoutOpensAtFor($presensi)))) {
+            return $this->reject($result, 7, 'Sesi Pulang Belum Dibuka', 'Presensi pulang '.$this->shiftDisplayLabel($presensi).' dibuka pukul '.$checkoutOpensAt.' WIB.');
         } else {
             $presensi->update([
                 'pulang_at' => $now->copy()->utc(),
@@ -705,6 +708,7 @@ class AttendanceController extends Controller
             'success' => true,
             'type' => $type,
             'type_label' => $type === 'masuk' ? 'Presensi Masuk Tercatat' : 'Presensi Pulang Tercatat',
+            'shift_name' => $this->shiftDisplayLabel($presensi),
             'status' => $presensi->status,
             'late_minutes' => $presensi->late_minutes,
         ]);
@@ -715,14 +719,16 @@ class AttendanceController extends Controller
      */
     private function recordCheckIn(User $user, Lokasi $lokasi, CarbonInterface $now, array $location): Presensi
     {
-        $isLate = $now->gt($now->copy()->setTimeFromTimeString(config('attendance.late_tolerance')));
+        $shiftInfo = $this->resolveShiftForCheckIn($now);
+        $isLate = $now->gt($now->copy()->setTimeFromTimeString($shiftInfo['late_tolerance']));
         $lateMinutes = $isLate
-            ? (int) $now->copy()->setTimeFromTimeString(config('attendance.shift_start'))->diffInMinutes($now)
+            ? (int) $now->copy()->setTimeFromTimeString($shiftInfo['start'])->diffInMinutes($now)
             : 0;
 
-        return Presensi::create([
+        $presensi = Presensi::create([
             'user_id' => $user->id,
             'lokasi_id' => $lokasi->id,
+            'shift_id' => $shiftInfo['shift']->id,
             'nik' => (string) $user->nik,
             'attendance_date' => $now->toDateString(),
             'status' => $isLate ? Presensi::STATUS_LATE : Presensi::STATUS_ON_TIME,
@@ -734,6 +740,78 @@ class AttendanceController extends Controller
             'masuk_distance' => $location['distance'],
             'masuk_ip' => $location['ip'],
         ]);
+
+        return $presensi->setRelation('shift', $shiftInfo['shift']);
+    }
+
+    /**
+     * Auto-detect day vs night shift based on check-in time.
+     *
+     * @return array{shift: Shift, start: string, late_tolerance: string, checkout_opens_at: string}
+     */
+    private function resolveShiftForCheckIn(CarbonInterface $now): array
+    {
+        $nightDetectFrom = (string) config('attendance.night_shift_detect_from', '14:00');
+        $isNightShift = $now->format('H:i') >= $nightDetectFrom;
+
+        if ($isNightShift) {
+            $start = (string) config('attendance.night_shift_start', '17:00');
+            $tolerance = (string) config('attendance.night_shift_late_tolerance', '17:15');
+            $checkout = (string) config('attendance.night_shift_checkout_opens_at', '21:00');
+
+            $shift = Shift::firstOrCreate(
+                ['nama_shift' => 'Shift Malam'],
+                [
+                    'jam_masuk' => $start.':00',
+                    'jam_pulang' => $checkout.':00',
+                    'toleransi_menit' => 15,
+                ]
+            );
+        } else {
+            $start = (string) config('attendance.shift_start', '09:00');
+            $tolerance = (string) config('attendance.late_tolerance', '09:15');
+            $checkout = (string) config('attendance.checkout_opens_at', '17:00');
+
+            $shift = Shift::firstOrCreate(
+                ['nama_shift' => 'Shift Pagi'],
+                [
+                    'jam_masuk' => $start.':00',
+                    'jam_pulang' => $checkout.':00',
+                    'toleransi_menit' => 15,
+                ]
+            );
+        }
+
+        return [
+            'shift' => $shift,
+            'start' => $start,
+            'late_tolerance' => $tolerance,
+            'checkout_opens_at' => $checkout,
+        ];
+    }
+
+    private function isNightShiftPresensi(Presensi $presensi): bool
+    {
+        if ($presensi->shift !== null) {
+            return $presensi->shift->nama_shift === 'Shift Malam';
+        }
+
+        $masukLocal = $presensi->masukLocal();
+
+        return $masukLocal !== null
+            && $masukLocal->format('H:i') >= (string) config('attendance.night_shift_detect_from', '14:00');
+    }
+
+    private function checkoutOpensAtFor(Presensi $presensi): string
+    {
+        return $this->isNightShiftPresensi($presensi)
+            ? (string) config('attendance.night_shift_checkout_opens_at', '21:00')
+            : (string) config('attendance.checkout_opens_at', '17:00');
+    }
+
+    private function shiftDisplayLabel(Presensi $presensi): string
+    {
+        return $this->isNightShiftPresensi($presensi) ? 'Shift Malam' : 'Shift Siang';
     }
 
     private function currentUser(Request $request): ?User

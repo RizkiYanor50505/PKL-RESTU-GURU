@@ -11,11 +11,19 @@ return [
 
     'timezone' => env('ATTENDANCE_TIMEZONE', 'Asia/Jakarta'),
 
-    'shift_start' => env('ATTENDANCE_SHIFT_START', '08:00'),
+    'shift_start' => env('ATTENDANCE_SHIFT_START', '09:00'),
 
-    'late_tolerance' => env('ATTENDANCE_LATE_TOLERANCE', '08:15'),
+    'late_tolerance' => env('ATTENDANCE_LATE_TOLERANCE', '09:15'),
 
     'checkout_opens_at' => env('ATTENDANCE_CHECKOUT_OPENS_AT', '17:00'),
+
+    'night_shift_detect_from' => env('ATTENDANCE_NIGHT_SHIFT_FROM', '14:00'),
+
+    'night_shift_start' => env('ATTENDANCE_NIGHT_SHIFT_START', '17:00'),
+
+    'night_shift_late_tolerance' => env('ATTENDANCE_NIGHT_SHIFT_LATE_TOLERANCE', '17:15'),
+
+    'night_shift_checkout_opens_at' => env('ATTENDANCE_NIGHT_SHIFT_CHECKOUT_OPENS_AT', '21:00'),
 
     'qr_token' => env('ATTENDANCE_QR_TOKEN', 'LOC-PST-99A'),
 

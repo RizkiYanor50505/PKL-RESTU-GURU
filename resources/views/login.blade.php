@@ -150,46 +150,9 @@
                 </span>
             </button>
 
-            <div data-module-demo="chatbotwa" class="hidden space-y-3">
-                <p class="text-sm text-muted">Akun demo Chatbot WA, langsung masuk sebagai:</p>
-                <button type="button" data-demo-role="admin" data-demo-email="manajemen.banjarmasin@perusahaan.co.id"
-                        class="h-12 w-full rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/35 bg-teal-soft text-xs sm:text-sm font-bold text-teal-deep transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Admin Chatbot WA</button>
-            </div>
-
             <div data-module-demo="penyewaanreklame" class="hidden space-y-3">
-                <p class="text-sm text-muted">Akses Penyewaan Reklame:</p>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button type="button" data-demo-role="admin" data-demo-email="manajemen.banjarmasin@perusahaan.co.id"
-                            class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/35 bg-teal-soft text-xs sm:text-sm font-bold text-teal-deep transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Admin Reklame</button>
-                    <a href="{{ route('penyewaanreklame.katalog') }}"
-                       class="flex items-center justify-center h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/20 bg-cloud text-xs sm:text-sm font-bold text-ink transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Katalog Publik</a>
-                </div>
-            </div>
-
-            <div data-module-demo="pemeliharaanalat" class="hidden space-y-3">
-                <p class="text-sm text-muted">Akun cepat Pemeliharaan Alat, langsung masuk sebagai:</p>
-                <div class="grid grid-cols-3 gap-2.5">
-                    <button type="button" data-demo-role="karyawan" data-demo-email="abdul.aziz@restuguru.co.id"
-                            class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/20 bg-cloud text-xs sm:text-sm font-bold text-ink transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Karyawan</button>
-                    <button type="button" data-demo-role="manajer" data-demo-email="eddy.syarwani@restuguru.co.id"
-                            class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/20 bg-cloud text-xs sm:text-sm font-bold text-ink transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Manajer</button>
-                    <button type="button" data-demo-role="super_admin" data-demo-email="hairil.anwar@restuguru.co.id"
-                            class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/35 bg-teal-soft text-xs sm:text-sm font-bold text-teal-deep transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Super Admin</button>
-                </div>
-                <div class="space-y-1.5">
-                    <label for="techBranchDemoSelect" class="block text-xs font-semibold text-muted">Atau pilih akun Super Admin / Manajer Cabang:</label>
-                    <select id="techBranchDemoSelect" class="h-11 w-full rounded-2xl border border-teal/20 bg-cloud px-4 text-xs font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
-                        <option value="">-- Pilih Akun Super Admin / Manajer --</option>
-                        <option value="super_admin|hairil.anwar@restuguru.co.id">Super Admin · Hairil Anwar</option>
-                        <option value="super_admin|irma.dyah.saniscara@restuguru.co.id">Super Admin · Irma Dyah Saniscara</option>
-                        <option value="super_admin|nor.aisyah@restuguru.co.id">Super Admin · Nor Aisyah</option>
-                        <option value="super_admin|yuliat.ananda@restuguru.co.id">Super Admin · Yuliat Ananda</option>
-                        <option value="manajer|eddy.syarwani@restuguru.co.id">Manajer Banjarbaru · Eddy Syarwani</option>
-                        <option value="manajer|handoko.atmo.sudiyarsana@restuguru.co.id">Manajer Banjarmasin · Handoko Atmo Sudiyarsana</option>
-                        <option value="manajer|ahmad.mujahid@restuguru.co.id">Manajer Martapura · Ahmad Mujahid</option>
-                        <option value="manajer|jumati.normila@restuguru.co.id">Manajer Liang Anggang · Jum'ati Normila</option>
-                    </select>
-                </div>
+                <a href="{{ route('penyewaanreklame.katalog') }}"
+                   class="flex items-center justify-center h-12 w-full rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/20 bg-cloud text-xs sm:text-sm font-bold text-ink transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Lihat Katalog Publik</a>
             </div>
         </div>
     </section>
@@ -206,26 +169,6 @@
         toggle.textContent = hidden ? 'Sembunyikan' : 'Tampilkan';
     });
 
-    document.querySelectorAll('[data-demo-role]').forEach((button) => {
-        button.addEventListener('click', () => {
-            document.getElementById('roleInput').value = button.dataset.demoRole;
-            document.getElementById('loginEmail').value = button.dataset.demoEmail;
-            if (!pwd.value) pwd.value = 'password';
-            form.requestSubmit();
-        });
-    });
-
-    const techBranchDemoSelect = document.getElementById('techBranchDemoSelect');
-    if (techBranchDemoSelect) {
-        techBranchDemoSelect.addEventListener('change', () => {
-            if (!techBranchDemoSelect.value) return;
-            const [role, email] = techBranchDemoSelect.value.split('|');
-            document.getElementById('roleInput').value = role;
-            document.getElementById('loginEmail').value = email;
-            if (!pwd.value) pwd.value = 'password';
-            form.requestSubmit();
-        });
-    }
     const moduleDemoSections = document.querySelectorAll('[data-module-demo]');
     function syncDemoSectionByModule() {
         const selectedModule = document.querySelector('input[name="module"]:checked')?.value || 'absensi';

@@ -28,7 +28,7 @@ class KaryawanExcelSeeder extends Seeder
         $shiftPagi = Shift::firstOrCreate(
             ['nama_shift' => 'Shift Pagi'],
             [
-                'jam_masuk' => '08:00:00',
+                'jam_masuk' => '09:00:00',
                 'jam_pulang' => '17:00:00',
                 'toleransi_menit' => 15,
             ]

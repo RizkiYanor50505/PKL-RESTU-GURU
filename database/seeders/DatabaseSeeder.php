@@ -24,8 +24,17 @@ class DatabaseSeeder extends Seeder
         $shiftPagi = Shift::firstOrCreate(
             ['nama_shift' => 'Shift Pagi'],
             [
-                'jam_masuk' => '08:00:00',
+                'jam_masuk' => '09:00:00',
                 'jam_pulang' => '17:00:00',
+                'toleransi_menit' => 15,
+            ]
+        );
+
+        Shift::firstOrCreate(
+            ['nama_shift' => 'Shift Malam'],
+            [
+                'jam_masuk' => '17:00:00',
+                'jam_pulang' => '21:00:00',
                 'toleransi_menit' => 15,
             ]
         );

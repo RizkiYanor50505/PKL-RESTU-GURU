@@ -243,6 +243,10 @@
                     <dd class="font-bold text-ink">{{ $user?->name ?? session('auth_user.name') }} ({{ $user?->nik ?? session('auth_user.nik') }})</dd>
                 </div>
                 <div class="flex justify-between py-1.5 border-b border-sage-recessedBorder">
+                    <dt class="text-muted">Shift Terdeteksi</dt>
+                    <dd id="successShift" class="font-bold text-teal">-</dd>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-sage-recessedBorder">
                     <dt class="text-muted">Waktu Server</dt>
                     <dd id="successTime" class="font-mono font-bold text-teal tabular-nums">-</dd>
                 </div>
@@ -346,7 +350,7 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
-    const VERIFY_URL = @json(route('karyawan.scan.verify'));
+    const VERIFY_URL = @json($verifyUrl ?? route('karyawan.scan.verify', [], false));
     const CSRF_TOKEN = @json(csrf_token());
     const MAX_ACCURACY = {{ (float) $maxAccuracy }};
     const TARGET_GPS_ACCURACY = Math.min(20, MAX_ACCURACY);
@@ -626,6 +630,7 @@
         setLayer('Qr', token, 'Aktif', true);
         setLayer('Dist', formatMeters(data.distance) + ' (≤ ' + formatMeters(data.radius) + ')', 'Valid', true);
         el('successTime').textContent = data.server_time + ' WIB';
+        el('successShift').textContent = data.shift_name || '-';
         el('modalSuccessTitle').textContent = data.type_label;
         el('successDistance').textContent = formatMeters(data.distance) + ' (≤ ' + formatMeters(data.radius) + ')';
         el('successIp').textContent = data.ip;
