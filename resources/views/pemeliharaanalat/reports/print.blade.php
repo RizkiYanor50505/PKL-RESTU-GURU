@@ -90,7 +90,7 @@
         <tr><td class="k">Pelapor</td><td class="s">:</td><td>{{ $report->reporter_name }}</td></tr>
         <tr><td class="k">Tanggal Lapor</td><td class="s">:</td><td>{{ $report->reported_at->translatedFormat('d F Y, H:i') }} WITA</td></tr>
         <tr><td class="k">Status</td><td class="s">:</td><td>{{ $report->status->label() }}</td></tr>
-        <tr><td class="k">Teknisi Penanggung Jawab</td><td class="s">:</td><td>{{ $report->technician?->name ?? '-' }}</td></tr>
+        <tr><td class="k">Super Admin Penanggung Jawab</td><td class="s">:</td><td>{{ $report->technician?->name ?? '-' }}</td></tr>
         <tr><td class="k">Tanggal Diproses</td><td class="s">:</td><td>{{ $report->processed_at?->translatedFormat('d F Y, H:i') ?? '-' }}</td></tr>
         <tr><td class="k">Tanggal Selesai</td><td class="s">:</td><td>{{ $report->resolved_at?->translatedFormat('d F Y, H:i') ?? '-' }}</td></tr>
     </table>
@@ -134,7 +134,7 @@
             <div class="name">{{ $report->reporter_name }}</div>
         </div>
         <div>
-            <div class="role">Teknisi</div>
+            <div class="role">Super Admin</div>
             <div class="space"></div>
             <div class="name">{{ $report->technician?->name ?? '..............................' }}</div>
         </div>

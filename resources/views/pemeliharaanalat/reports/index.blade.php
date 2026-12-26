@@ -101,7 +101,7 @@
                             <th>Mesin / Cabang</th>
                             <th>Kendala</th>
                             <th>Status</th>
-                            <th>Teknisi</th>
+                            <th>Super Admin</th>
                             <th>Dilaporkan</th>
                             <th class="text-end">Aksi</th>
                         </tr>

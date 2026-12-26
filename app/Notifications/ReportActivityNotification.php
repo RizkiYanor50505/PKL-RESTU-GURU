@@ -66,7 +66,7 @@ class ReportActivityNotification extends Notification
                 ->line('• Kendala: '.Str::limit($report->issue_description, 220));
         } else {
             if ($report->technician) {
-                $mail->line("• Teknisi: {$report->technician->name}");
+                $mail->line("• Super Admin Penanggung Jawab: {$report->technician->name}");
             }
             if ($report->repair_notes) {
                 $mail->line('• Catatan Penanganan: '.Str::limit($report->repair_notes, 220));
@@ -102,7 +102,7 @@ class ReportActivityNotification extends Notification
             ],
             'assigned' => [
                 "Penugasan {$report->report_number}",
-                "Laporan {$assetName} ({$branchName}) ditugaskan kepada ".($report->technician?->name ?? 'teknisi').'.',
+                "Laporan {$assetName} ({$branchName}) ditangani oleh ".($report->technician?->name ?? 'Super Admin').'.',
                 'bi-person-check-fill',
                 'info',
             ],
@@ -150,7 +150,7 @@ class ReportActivityNotification extends Notification
     {
         return match ($this->event) {
             'created' => "[Pemeliharaan Alat] Laporan Kendala Baru — {$report->report_number}",
-            'assigned' => "[Pemeliharaan Alat] Penugasan Teknisi — {$report->report_number}",
+            'assigned' => "[Pemeliharaan Alat] Penugasan Super Admin — {$report->report_number}",
             'diproses' => "[Pemeliharaan Alat] Laporan Sedang Diproses — {$report->report_number}",
             'selesai' => "[Pemeliharaan Alat] Perbaikan Selesai — {$report->report_number}",
             'dibatalkan' => "[Pemeliharaan Alat] Laporan Dibatalkan — {$report->report_number}",
@@ -162,7 +162,7 @@ class ReportActivityNotification extends Notification
     {
         return match ($this->event) {
             'created' => 'Ada laporan kendala mesin/alat baru yang perlu segera ditindaklanjuti:',
-            'assigned' => 'Laporan kendala berikut telah ditugaskan untuk penanganan teknisi:',
+            'assigned' => 'Laporan kendala berikut telah ditugaskan untuk penanganan Super Admin:',
             'diproses' => 'Laporan kendala mesin/alat Anda saat ini sedang dalam proses penanganan:',
             'selesai' => 'Perbaikan mesin/alat pada laporan berikut telah selesai dikerjakan:',
             'dibatalkan' => 'Laporan kendala berikut telah dibatalkan:',

@@ -13,47 +13,47 @@ class PemeliharaanAlatSeeder extends Seeder
     public function run(): void
     {
         // 1. Cabang Restu Guru Promosindo
-        $bjb = Branch::firstOrCreate(
+        $bjb = Branch::updateOrCreate(
             ['code' => 'BJB'],
             [
                 'name' => 'Cabang Banjarbaru',
                 'city' => 'Banjarbaru',
                 'address' => 'Jl. A. Yani Km. 34 No. 12, Loktabat Utara',
                 'phone' => null,
-                'manager_name' => 'Rahmat Hidayat',
+                'manager_name' => 'Eddy Syarwani',
             ]
         );
 
-        $bjm = Branch::firstOrCreate(
+        $bjm = Branch::updateOrCreate(
             ['code' => 'BJM'],
             [
                 'name' => 'Cabang Banjarmasin',
                 'city' => 'Banjarmasin',
                 'address' => 'Jl. Brigjend H. Hasan Basry No. 88, Kayu Tangi',
                 'phone' => null,
-                'manager_name' => 'Muhammad Firdaus',
+                'manager_name' => 'Handoko Atmo Sudiyarsana',
             ]
         );
 
-        $mtp = Branch::firstOrCreate(
+        $mtp = Branch::updateOrCreate(
             ['code' => 'MTP'],
             [
                 'name' => 'Cabang Martapura',
                 'city' => 'Martapura',
                 'address' => 'Jl. A. Yani No. 45, Cindai Alus',
                 'phone' => null,
-                'manager_name' => 'Akhmad Zaini',
+                'manager_name' => 'Ahmad Mujahid',
             ]
         );
 
-        $lag = Branch::firstOrCreate(
+        $lag = Branch::updateOrCreate(
             ['code' => 'LAG'],
             [
                 'name' => 'Cabang Liang Anggang',
                 'city' => 'Banjarbaru',
                 'address' => 'Jl. Jurusan Pelaihari Km. 20, Liang Anggang',
                 'phone' => null,
-                'manager_name' => 'Hendra Saputra',
+                'manager_name' => "Jum'ati Normila",
             ]
         );
 
@@ -191,69 +191,97 @@ class PemeliharaanAlatSeeder extends Seeder
             ['prefix' => 'LAG-OUT', 'name' => 'AC (Pendingin Ruangan)', 'subtitle' => 'Pendingin Ruangan (AC)', 'brand' => 'Sharp', 'location' => 'Outdoor', 'qty' => 2],
         ]);
 
-        // 6. 1 Akun Admin Pusat (Semua Cabang)
-        User::firstOrCreate(
-            ['email' => 'superadmin@perusahaan.co.id'],
-            [
-                'name' => 'Admin Pusat',
-                'nik' => 'SA-2026-001',
-                'password' => Hash::make('password'),
-                'role' => 'super_admin',
-                'device_id' => 'dev-sa-001',
-                'is_active' => true,
-                'division' => 'Admin Pemeliharaan Alat',
-                'branch_id' => null,
-            ]
-        );
-
-        // 5. 4 Akun Teknisi (1 Akun untuk Setiap Cabang)
-        $technicians = [
-            [
-                'email' => 'teknisi.banjarbaru@perusahaan.co.id',
-                'name' => 'Teknisi Banjarbaru',
-                'nik' => 'TEK-BJB-001',
-                'device_id' => 'dev-tek-bjb',
-                'division' => 'Teknisi Cabang Banjarbaru',
-                'branch_id' => $bjb->id,
-            ],
-            [
-                'email' => 'teknisi.banjarmasin@perusahaan.co.id',
-                'name' => 'Teknisi Banjarmasin',
-                'nik' => 'TEK-BJM-001',
-                'device_id' => 'dev-tek-bjm',
-                'division' => 'Teknisi Cabang Banjarmasin',
-                'branch_id' => $bjm->id,
-            ],
-            [
-                'email' => 'teknisi.martapura@perusahaan.co.id',
-                'name' => 'Teknisi Martapura',
-                'nik' => 'TEK-MTP-001',
-                'device_id' => 'dev-tek-mtp',
-                'division' => 'Teknisi Cabang Martapura',
-                'branch_id' => $mtp->id,
-            ],
-            [
-                'email' => 'teknisi.lianganggang@perusahaan.co.id',
-                'name' => 'Teknisi Liang Anggang',
-                'nik' => 'TEK-LAG-001',
-                'device_id' => 'dev-tek-lag',
-                'division' => 'Teknisi Cabang Liang Anggang',
-                'branch_id' => $lag->id,
-            ],
+        // 6. Data 58 Akun Asli dari DAFTAR AKUN & KATA SANDI RGP PORTAL.xlsx
+        //    (4 Super Admin, 4 Manajer/Supervisor cabang, 49 Karyawan, 1 Akun Uji Coba)
+        $branchMap = [
+            'BJB' => $bjb->id,
+            'MTP' => $mtp->id,
+            'LAG' => $lag->id,
+            'BJM' => $bjm->id,
         ];
 
-        foreach ($technicians as $tech) {
+        $accounts = [
+            // Cabang Banjarbaru (20 akun: 1 Manajer + 19 Karyawan)
+            ['nik' => 'K0032RG11', 'name' => 'Eddy Syarwani', 'email' => 'eddy.syarwani@restuguru.co.id', 'role' => 'manajer', 'code' => 'BJB', 'division' => 'Supervisor'],
+            ['nik' => 'K0041RG17', 'name' => 'Abdul Aziz', 'email' => 'abdul.aziz@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Op Outdoor'],
+            ['nik' => 'K0234RG26', 'name' => "Ahmad Rifa'i Raqib", 'email' => 'ahmad.rifai.raqib@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Desainer'],
+            ['nik' => 'K0207RG24', 'name' => 'Ahmad Zaini', 'email' => 'ahmad.zaini@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Ass Op Outdoor'],
+            ['nik' => 'K0109RG22', 'name' => 'Aya Shofia', 'email' => 'aya.shofia@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Admin'],
+            ['nik' => 'K0009RG14', 'name' => 'Dina Noviana', 'email' => 'dina.noviana@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Admin'],
+            ['nik' => 'K0052RG15', 'name' => 'Gusti Aditya Rakhman', 'email' => 'gusti.aditya.rakhman@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Multigrafika'],
+            ['nik' => 'K0068RG13', 'name' => 'Junaidi Malik', 'email' => 'junaidi.malik@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Op Handycraft'],
+            ['nik' => 'K0126RG23', 'name' => 'M Fajar Irwanda', 'email' => 'm.fajar.irwanda@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Desainer'],
+            ['nik' => 'K0056RG20', 'name' => 'M Rahman', 'email' => 'm.rahman@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Multigrafika'],
+            ['nik' => 'K0065RG15', 'name' => 'M Rifian Noor', 'email' => 'm.rifian.noor@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Driver'],
+            ['nik' => 'K0066RG17', 'name' => 'M Tovan Fernadi', 'email' => 'm.tovan.fernadi@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Driver'],
+            ['nik' => 'K0211RG24', 'name' => 'M. Ali Yusni', 'email' => 'm.ali.yusni@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Desainer'],
+            ['nik' => 'K0043RG19', 'name' => 'Muhammad Fathul Mubin', 'email' => 'muhammad.fathul.mubin@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Op Indoor'],
+            ['nik' => 'K0108RG22', 'name' => 'Muhammad Nasrudin', 'email' => 'muhammad.nasrudin@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Ass Op Outdoor'],
+            ['nik' => 'K0208RG24', 'name' => 'Nur Syifa', 'email' => 'nur.syifa@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Desainer'],
+            ['nik' => 'K0076RG17', 'name' => 'Ramadhani', 'email' => 'ramadhani@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Ass Op Outdoor'],
+            ['nik' => 'K0227RG26', 'name' => 'Rifqi Nazih', 'email' => 'rifqi.nazih@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Desainer'],
+            ['nik' => 'K0223RG25', 'name' => 'Riky Ridho', 'email' => 'riky.ridho@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Desainer'],
+            ['nik' => 'K0017RG19', 'name' => 'Yeni Dwi Wulansari', 'email' => 'yeni.dwi.wulansari@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Admin'],
+
+            // Cabang Martapura (21 akun: 4 Super Admin + 1 Manajer + 16 Karyawan)
+            ['nik' => 'K0089RG21', 'name' => 'Hairil Anwar', 'email' => 'hairil.anwar@restuguru.co.id', 'role' => 'super_admin', 'code' => 'MTP', 'division' => 'Manager'],
+            ['nik' => 'K0003RG16', 'name' => 'Irma Dyah Saniscara', 'email' => 'irma.dyah.saniscara@restuguru.co.id', 'role' => 'super_admin', 'code' => 'MTP', 'division' => 'Admin'],
+            ['nik' => 'K0005RG19', 'name' => 'Nor Aisyah', 'email' => 'nor.aisyah@restuguru.co.id', 'role' => 'super_admin', 'code' => 'MTP', 'division' => 'Admin'],
+            ['nik' => 'K0215RG25', 'name' => 'Yuliat Ananda', 'email' => 'yuliat.ananda@restuguru.co.id', 'role' => 'super_admin', 'code' => 'MTP', 'division' => 'Gudang'],
+            ['nik' => 'K0021RG14', 'name' => 'Ahmad Mujahid', 'email' => 'ahmad.mujahid@restuguru.co.id', 'role' => 'manajer', 'code' => 'MTP', 'division' => 'Supervisor'],
+            ['nik' => 'K0214RG25', 'name' => "Alif Rizki Sya'ban", 'email' => 'alif.rizki.syaban@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Desainer'],
+            ['nik' => 'K0219RG25', 'name' => 'Bustomi', 'email' => 'bustomi@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Multigrafika'],
+            ['nik' => 'K0100RG21', 'name' => 'Dini Rahman', 'email' => 'dini.rahman@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Desainer'],
+            ['nik' => 'K0200RG24', 'name' => 'Egy Dinda Wulandari', 'email' => 'egy.dinda.wulandari@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Admin'],
+            ['nik' => 'K0107RG22', 'name' => 'Firdaus', 'email' => 'firdaus@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Ass Op Outdoor'],
+            ['nik' => 'K0221RG25', 'name' => 'Indah Lestari', 'email' => 'indah.lestari@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Desainer'],
+            ['nik' => 'K0093RG21', 'name' => 'Mahmud', 'email' => 'mahmud@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Desainer'],
+            ['nik' => 'K0069RG17', 'name' => 'Muhammad Akbar', 'email' => 'muhammad.akbar@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Op Outdoor'],
+            ['nik' => 'K0220RG25', 'name' => 'Muhammad Fadil', 'email' => 'muhammad.fadil@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Ass Op Outdoor'],
+            ['nik' => 'K0123RG23', 'name' => 'Muhammad Nofal', 'email' => 'muhammad.nofal@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Multigrafika'],
+            ['nik' => 'K0075RG14', 'name' => 'Muhammad Riezky', 'email' => 'muhammad.riezky@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Op Indoor'],
+            ['nik' => 'K0212RG25', 'name' => 'Muhammad Sayuti Aditia', 'email' => 'muhammad.sayuti.aditia@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Desainer'],
+            ['nik' => 'K0120RG23', 'name' => 'Nazwah Fahiroh', 'email' => 'nazwah.fahiroh@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Desainer'],
+            ['nik' => 'K0121RG23', 'name' => 'Rizky Mahdini', 'email' => 'rizky.mahdini@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Admin'],
+            ['nik' => 'K0048RG10', 'name' => "Sam'anuddin", 'email' => 'samanuddin@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Op Outdoor'],
+            ['nik' => 'K0232RG26', 'name' => 'Siti Saidah', 'email' => 'siti.saidah@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Admin'],
+
+            // Cabang Liang Anggang (4 akun: 1 Manajer + 3 Karyawan)
+            ['nik' => 'K0098RG21', 'name' => "Jum'ati Normila", 'email' => 'jumati.normila@restuguru.co.id', 'role' => 'manajer', 'code' => 'LAG', 'division' => 'Supervisor'],
+            ['nik' => 'K0047RG10', 'name' => 'Budi', 'email' => 'budi@restuguru.co.id', 'role' => 'karyawan', 'code' => 'LAG', 'division' => 'Op Outdoor'],
+            ['nik' => 'K0110RG23', 'name' => 'Darian Ramadhan', 'email' => 'darian.ramadhan@restuguru.co.id', 'role' => 'karyawan', 'code' => 'LAG', 'division' => 'Desainer'],
+            ['nik' => 'K0031RG18', 'name' => 'Siti Fairuz Khalilah', 'email' => 'siti.fairuz.khalilah@restuguru.co.id', 'role' => 'karyawan', 'code' => 'LAG', 'division' => 'Admin'],
+
+            // Cabang Banjarmasin (13 akun: 1 Manajer + 11 Karyawan + 1 Akun Uji Coba)
+            ['nik' => 'K0209RG24', 'name' => 'Handoko Atmo Sudiyarsana', 'email' => 'handoko.atmo.sudiyarsana@restuguru.co.id', 'role' => 'manajer', 'code' => 'BJM', 'division' => 'Supervisor'],
+            ['nik' => 'K0205RG24', 'name' => 'Afdila Hidayah', 'email' => 'afdila.hidayah@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Admin'],
+            ['nik' => 'K0028RG18', 'name' => 'Jauhar Rabbani', 'email' => 'jauhar.rabbani@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Desainer'],
+            ['nik' => 'K0046RG15', 'name' => 'M Husaini', 'email' => 'm.husaini@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Op Indoor'],
+            ['nik' => 'K0236RG26', 'name' => 'Monica Frilia', 'email' => 'monica.frilia@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Desainer'],
+            ['nik' => 'K0237RG26', 'name' => 'Muhammad Ikram Alfarabi', 'email' => 'muhammad.ikram.alfarabi@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Ass Op Outdoor'],
+            ['nik' => 'K0092RG21', 'name' => 'Muhammad Iqbal', 'email' => 'muhammad.iqbal@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Desainer'],
+            ['nik' => 'K0233RG26', 'name' => 'Normeilita Azhiza Abidin', 'email' => 'normeilita.azhiza.abidin@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Admin'],
+            ['nik' => 'K0203RG24', 'name' => 'Nur Lisdasifa', 'email' => 'nur.lisdasifa@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Desainer'],
+            ['nik' => 'K0044RG19', 'name' => 'Rahmatillah', 'email' => 'rahmatillah@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Op Outdoor'],
+            ['nik' => 'K0045RG12', 'name' => 'Syahruji', 'email' => 'syahruji@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Op Outdoor'],
+            ['nik' => 'K0073RG19', 'name' => 'Taufik Rahman', 'email' => 'taufik.rahman@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Ass Op Outdoor'],
+            ['nik' => 'PKL-2026-081', 'name' => 'Ahmad Fauzi', 'email' => 'ahmad.fauzi@perusahaan.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'IT Development'],
+        ];
+
+        $defaultPassword = Hash::make('password');
+
+        foreach ($accounts as $acc) {
             User::updateOrCreate(
-                ['email' => $tech['email']],
+                ['email' => $acc['email']],
                 [
-                    'name' => $tech['name'],
-                    'nik' => $tech['nik'],
-                    'password' => Hash::make('password'),
-                    'role' => 'teknisi',
-                    'device_id' => $tech['device_id'],
+                    'name' => $acc['name'],
+                    'nik' => $acc['nik'],
+                    'password' => $defaultPassword,
+                    'role' => $acc['role'],
+                    'device_id' => 'dev-'.strtolower($acc['nik']),
                     'is_active' => true,
-                    'division' => $tech['division'],
-                    'branch_id' => $tech['branch_id'],
+                    'division' => $acc['division'],
+                    'branch_id' => $branchMap[$acc['code']],
                 ]
             );
         }

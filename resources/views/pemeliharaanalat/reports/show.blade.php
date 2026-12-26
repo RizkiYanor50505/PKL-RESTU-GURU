@@ -128,7 +128,7 @@
                                     {{ $report->processed_at->translatedFormat('d M Y, H:i') }}
                                     @if($report->technician) · oleh {{ $report->technician->name }} @endif
                                 @else
-                                    Menunggu penanganan teknisi
+                                    Menunggu penanganan Super Admin
                                 @endif
                             </div>
                         </li>
@@ -158,7 +158,7 @@
                 <form action="{{ route('pemeliharaanalat.reports.update', $report) }}" method="POST" class="card-panel" id="form-handling">
                     @csrf @method('PUT')
                     <div class="panel-head">
-                        <h2><i class="bi bi-wrench-adjustable me-1 text-primary"></i> Penanganan Teknisi</h2>
+                        <h2><i class="bi bi-wrench-adjustable me-1 text-primary"></i> Penanganan Super Admin</h2>
                     </div>
                     <div class="panel-body">
                         <div class="row g-3">
@@ -175,7 +175,7 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label for="technician_id" class="form-label">Teknisi Penanggung Jawab</label>
+                                <label for="technician_id" class="form-label">Super Admin Penanggung Jawab</label>
                                 <select name="technician_id" id="technician_id" class="form-select @error('technician_id') is-invalid @enderror">
                                     <option value="">— Belum ditugaskan —</option>
                                     @foreach($technicians as $technician)
@@ -235,11 +235,11 @@
                         @if($report->status === \App\Enums\ReportStatus::Menunggu)
                             <div class="empty-state py-4">
                                 <i class="bi bi-hourglass-split"></i>
-                                Laporan Anda sudah diterima dan menunggu teknisi.
+                                Laporan Anda sudah diterima dan menunggu Super Admin.
                             </div>
                         @else
                             <dl class="detail-list">
-                                <dt>Teknisi</dt><dd>{{ $report->technician?->name ?? '—' }}</dd>
+                                <dt>Super Admin</dt><dd>{{ $report->technician?->name ?? '—' }}</dd>
                                 <dt>Uraian</dt><dd style="white-space:pre-line">{{ $report->repair_notes ?? '—' }}</dd>
                                 <dt>Komponen diganti</dt>
                                 <dd>

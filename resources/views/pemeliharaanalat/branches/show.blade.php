@@ -182,7 +182,7 @@
                             <th>Mesin / Alat</th>
                             <th>Uraian Kendala</th>
                             <th>Status</th>
-                            <th>Teknisi</th>
+                            <th>Super Admin</th>
                             <th class="text-end">Biaya Servis</th>
                             <th>Tanggal</th>
                         </tr>

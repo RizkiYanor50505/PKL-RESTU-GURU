@@ -95,10 +95,18 @@ class ReportController extends Controller
 
     public function store(StoreReportRequest $request): RedirectResponse
     {
-        $report = $this->reports->create($request->validated(), $request->user());
+        $scopedBranchId = $request->user()?->scopedBranchId();
+        $validated = $request->validated();
+
+        if ($scopedBranchId !== null) {
+            $asset = Asset::findOrFail($validated['asset_id']);
+            abort_if($asset->branch_id !== $scopedBranchId, 403, 'Anda hanya dapat melaporkan alat di cabang Anda.');
+        }
+
+        $report = $this->reports->create($validated, $request->user());
 
         return redirect()->route('pemeliharaanalat.reports.show', $report)
-            ->with('success', "Laporan {$report->report_number} berhasil dikirim. Tim teknisi akan segera menindaklanjuti.");
+            ->with('success', "Laporan {$report->report_number} berhasil dikirim. Super Admin akan segera menindaklanjuti.");
     }
 
     public function show(Request $request, Report $report): View
@@ -111,9 +119,17 @@ class ReportController extends Controller
         return view('pemeliharaanalat.reports.show', [
             'report' => $report,
             'technicians' => User::query()
+                ->where('is_active', true)
                 ->where(function ($q) use ($report): void {
-                    $q->whereNull('branch_id')->orWhere('branch_id', $report->branch_id);
+                    $q->where('role', User::ROLE_SUPER_ADMIN)
+                        ->orWhere(function ($q2) use ($report): void {
+                            $q2->whereIn('role', [User::ROLE_MANAGER, 'manajemen', 'admin', 'teknisi'])
+                                ->where(function ($q3) use ($report): void {
+                                    $q3->whereNull('branch_id')->orWhere('branch_id', $report->branch_id);
+                                });
+                        });
                 })
+                ->orderByRaw("CASE WHEN role = 'super_admin' THEN 0 ELSE 1 END")
                 ->orderBy('name')
                 ->get(),
             'statuses' => ReportStatus::cases(),

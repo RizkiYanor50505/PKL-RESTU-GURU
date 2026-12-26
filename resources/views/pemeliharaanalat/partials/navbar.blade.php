@@ -168,7 +168,7 @@
                             <div class="badge bg-light text-dark border mt-1">{{ $userJabatan }}</div>
                         @endif
                         <div class="text-muted small mt-1">
-                            <i class="bi bi-geo-alt"></i> {{ auth()->user()?->branch ? auth()->user()->branch->name : 'Pusat & Semua Cabang' }}
+                            <i class="bi bi-geo-alt"></i> {{ auth()->user()?->isSuperAdmin() ? 'Pusat & Semua Cabang' : (auth()->user()?->branch ? auth()->user()->branch->name : 'Pusat & Semua Cabang') }}
                         </div>
                     </li>
                 </ul>

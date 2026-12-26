@@ -151,7 +151,7 @@
                             <th>Cabang</th>
                             <th>Mesin</th>
                             <th>Komponen Diganti</th>
-                            <th>Teknisi</th>
+                            <th>Super Admin</th>
                             <th class="text-end">Biaya</th>
                             <th class="text-end">Aksi</th>
                         </tr>

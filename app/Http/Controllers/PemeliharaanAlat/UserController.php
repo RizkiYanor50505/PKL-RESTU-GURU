@@ -16,13 +16,16 @@ class UserController extends Controller
 {
     public function index(Request $request): View
     {
+        $scopedBranchId = $request->user()?->scopedBranchId();
+        $selectedBranchId = $scopedBranchId ?? ($request->filled('branch_id') ? (int) $request->query('branch_id') : null);
+
         $users = User::query()
             ->with('branch')
             ->when($request->filled('q'), function ($q) use ($request) {
                 $term = $request->query('q');
                 $q->where(fn ($q) => $q->where('name', 'like', "%{$term}%")->orWhere('email', 'like', "%{$term}%"));
             })
-            ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->query('branch_id')))
+            ->when($selectedBranchId, fn ($q) => $q->where('branch_id', $selectedBranchId))
             ->when(
                 in_array($request->query('role'), Role::values(), true),
                 function ($q) use ($request): void {
@@ -42,7 +45,10 @@ class UserController extends Controller
         return view('pemeliharaanalat.users.index', [
             'users' => $users,
             'roles' => Role::options(),
-            'branches' => Branch::orderBy('name')->get(['id', 'name', 'code', 'city']),
+            'branches' => Branch::query()
+                ->when($scopedBranchId, fn ($q) => $q->where('id', $scopedBranchId))
+                ->orderBy('name')
+                ->get(['id', 'name', 'code', 'city']),
         ]);
     }
 

@@ -171,13 +171,17 @@ class ReportService
     {
         $recipients = User::query()
             ->where('is_active', true)
-            ->where(function ($query): void {
-                $query->whereIn('role', [User::ROLE_SUPER_ADMIN, User::ROLE_MANAGER, 'manajemen', 'admin', 'teknisi'])
-                    ->orWhere('division', 'like', '%teknisi%');
-            })
             ->where(function ($query) use ($report): void {
-                $query->whereNull('branch_id')
-                    ->orWhere('branch_id', $report->branch_id);
+                $query->where('role', User::ROLE_SUPER_ADMIN)
+                    ->orWhere(function ($q2) use ($report): void {
+                        $q2->where(function ($roleQuery): void {
+                            $roleQuery->whereIn('role', [User::ROLE_MANAGER, 'manajemen', 'admin', 'teknisi'])
+                                ->orWhere('division', 'like', '%teknisi%');
+                        })->where(function ($branchQuery) use ($report): void {
+                            $branchQuery->whereNull('branch_id')
+                                ->orWhere('branch_id', $report->branch_id);
+                        });
+                    });
             })
             ->get()
             ->when($reporter, fn (Collection $users) => $users->reject(fn (User $u) => $u->is($reporter)))
@@ -214,10 +218,15 @@ class ReportService
         if (in_array($report->status, [ReportStatus::Selesai, ReportStatus::Dibatalkan], true)) {
             $admins = User::query()
                 ->where('is_active', true)
-                ->whereIn('role', [User::ROLE_SUPER_ADMIN, User::ROLE_MANAGER, 'manajemen', 'admin'])
                 ->where(function ($query) use ($report): void {
-                    $query->whereNull('branch_id')
-                        ->orWhere('branch_id', $report->branch_id);
+                    $query->where('role', User::ROLE_SUPER_ADMIN)
+                        ->orWhere(function ($q2) use ($report): void {
+                            $q2->whereIn('role', [User::ROLE_MANAGER, 'manajemen', 'admin'])
+                                ->where(function ($branchQuery) use ($report): void {
+                                    $branchQuery->whereNull('branch_id')
+                                        ->orWhere('branch_id', $report->branch_id);
+                                });
+                        });
                 })
                 ->get();
 
