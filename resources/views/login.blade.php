@@ -128,7 +128,7 @@
                 <div class="space-y-2">
                     <label for="loginEmail" class="block text-sm font-semibold text-ink">Email</label>
                     <input type="email" name="email" id="loginEmail" required autocomplete="username"
-                           value="{{ old('email', 'ahmad.fauzi@perusahaan.co.id') }}" placeholder="nama@perusahaan.co.id"
+                           value="{{ old('email') }}" placeholder="nama@restuguru.co.id"
                            class="h-14 w-full rounded-2xl lg:h-[clamp(2.75rem,6.5vh,3.5rem)] border border-[#6E8285] bg-surface px-5 text-base text-ink placeholder:text-muted/75 transition-all duration-500 ease-spring focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
                 </div>
 
@@ -137,7 +137,8 @@
                         <label for="loginPassword" class="block text-sm font-semibold text-ink">Kata sandi</label>
                         <button type="button" id="togglePwd" class="rounded px-1 text-sm font-semibold text-teal underline-offset-4 hover:text-teal-deep hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Tampilkan</button>
                     </div>
-                    <input type="password" name="password" id="loginPassword" required autocomplete="current-password" value="password123"
+                    <input type="password" name="password" id="loginPassword" required autocomplete="current-password"
+                           placeholder="Masukkan kata sandi"
                            class="h-14 w-full rounded-2xl lg:h-[clamp(2.75rem,6.5vh,3.5rem)] border border-[#6E8285] bg-surface px-5 text-base text-ink transition-all duration-500 ease-spring focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
                 </div>
             </div>

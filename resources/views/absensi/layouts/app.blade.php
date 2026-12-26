@@ -724,7 +724,7 @@
             <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-3 min-w-0">
 
                 <!-- Left Floating Pill: Brand RGP Portal -->
-                <a href="{{ $homeRoute }}" class="nav-pill inline-flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 min-w-0 flex-1 md:flex-initial md:shrink-0 group">
+                <a href="{{ $homeRoute }}" class="nav-pill inline-flex items-center gap-2.5 pl-2 pr-3.5 py-1.5 min-w-0 flex-1 md:flex-initial md:max-w-[215px] group">
                     <span class="w-8 h-8 rounded-full bg-teal-active text-white flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
                         <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
@@ -811,22 +811,22 @@
                 </nav>
 
                 <!-- Right Floating Pill: IP, User Info, Orange Keluar Button -->
-                <div class="nav-pill flex items-center gap-2.5 p-1.5 sm:pl-3.5 sm:pr-1.5 sm:py-1.5 shrink-0">
-                    <div class="hidden sm:flex items-center gap-2 pr-2.5 border-r border-white/20 min-w-0">
+                <div class="nav-pill flex items-center gap-2 p-1.5 xl:pl-3.5 xl:pr-1.5 shrink-0 min-w-0">
+                    <div class="hidden xl:flex items-center gap-2 pr-2 border-r border-white/20 min-w-0">
                         <span class="inline-flex rounded-full h-2 w-2 bg-teal-active shrink-0" aria-hidden="true"></span>
-                        <span class="font-mono text-xs font-medium text-[#F8FAFC] tabular-nums max-w-[115px] truncate" title="{{ request()->ip() }}">{{ request()->ip() }}</span>
+                        <span class="font-mono text-xs font-medium text-[#F8FAFC] tabular-nums max-w-[100px] truncate" title="{{ request()->ip() }}">{{ request()->ip() }}</span>
                     </div>
 
                     <a href="{{ $profileRoute }}"
-                       title="Profil Akun"
+                       title="{{ $profileName }} · Profil Akun"
                        aria-label="Profil Akun"
                        @if($isProfilePage) aria-current="page" @endif
-                       class="flex items-center gap-2.5 rounded-full py-0.5 pl-0.5 pr-1 lg:pr-2 transition-colors duration-200 hover:bg-white/10 shrink-0 {{ $isProfilePage ? 'ring-2 ring-teal-active bg-white/10' : '' }}">
-                        <span class="hidden lg:block text-right">
-                            <span class="block text-xs font-bold text-[#F8FAFC] leading-tight">
+                       class="flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-0.5 xl:pr-1.5 transition-colors duration-200 hover:bg-white/10 min-w-0 {{ $isProfilePage ? 'ring-2 ring-teal-active bg-white/10' : '' }}">
+                        <span class="hidden xl:block text-right min-w-0 max-w-[135px]">
+                            <span class="block text-xs font-bold text-[#F8FAFC] leading-tight truncate">
                                 {{ $profileName }}
                             </span>
-                            <span class="block font-mono text-[10.5px] text-[#CCFBF1] tabular-nums">
+                            <span class="block font-mono text-[10.5px] text-[#CCFBF1] tabular-nums truncate">
                                 {{ $authUser['nik'] ?? ($isManager ? 'MGR-2026-014' : 'PKL-2026-081') }}
                             </span>
                         </span>
@@ -841,7 +841,7 @@
                         @endif
                     </a>
 
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
+                    <form method="POST" action="{{ route('logout') }}" class="inline shrink-0">
                         @csrf
                         <button type="submit"
                                 class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-orange hover:bg-orange-hover text-white text-xs font-bold whitespace-nowrap transition-colors duration-200 active:scale-95"
