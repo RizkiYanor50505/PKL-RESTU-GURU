@@ -46,6 +46,9 @@ Route::prefix('karyawan')->name('karyawan.')->middleware('role:karyawan')->group
 
 Route::prefix('admin')->name('admin.')->middleware('role:super_admin,manajer')->group(function () {
     Route::get('/dashboard', [AttendanceController::class, 'adminDashboard'])->name('dashboard');
+    Route::get('/scan', [AttendanceController::class, 'scan'])->name('scan');
+    Route::post('/scan/verify', [AttendanceController::class, 'verify'])->name('scan.verify');
+    Route::get('/riwayat-saya', [AttendanceController::class, 'history'])->name('riwayat');
     Route::get('/rekap', [AttendanceController::class, 'adminRekap'])->name('rekap');
     Route::get('/izin', [AttendanceController::class, 'adminIzin'])->name('izin');
     Route::get('/pengaturan', [AttendanceController::class, 'adminPengaturan'])->name('pengaturan');

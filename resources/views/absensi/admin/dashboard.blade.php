@@ -15,6 +15,12 @@
         'routeName' => 'admin.dashboard',
     ])
         <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('admin.scan') }}" class="btn-cta-orange !min-h-[38px] !py-1.5 !px-4 text-xs">
+                <span>Scan Absen</span>
+            </a>
+            <a href="{{ route('admin.riwayat') }}" class="btn-cta-secondary !min-h-[38px] !py-1.5 !px-4 text-xs">
+                <span>Riwayat Saya</span>
+            </a>
             <a href="{{ route('admin.qr.display', $lokasi) }}" target="_blank" rel="noopener" class="btn-cta-teal !min-h-[38px] !py-1.5 !px-4 text-xs">
                 <span>Monitor QR</span>
             </a>

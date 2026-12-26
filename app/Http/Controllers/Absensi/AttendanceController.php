@@ -22,6 +22,8 @@ class AttendanceController extends Controller
 {
     private const EARTH_RADIUS_METERS = 6371000;
 
+    private const ATTENDANCE_ROLES = ['karyawan', 'manajer', 'super_admin'];
+
     private bool $userResolved = false;
 
     private ?User $cachedUser = null;
@@ -96,6 +98,8 @@ class AttendanceController extends Controller
             ->first();
         $clientIp = $request->ip();
 
+        $isAdminArea = $request->routeIs('admin.*');
+
         return view('absensi.karyawan.scan', [
             'user' => $user,
             'lokasi' => $lokasi,
@@ -103,6 +107,8 @@ class AttendanceController extends Controller
             'clientIp' => $clientIp,
             'ipAllowed' => $this->isAllowedBranchIp($clientIp, $lokasi->allowed_ips ?? []),
             'maxAccuracy' => $this->effectiveMaxAccuracyMeters($lokasi),
+            'dashboardUrl' => route($isAdminArea ? 'admin.dashboard' : 'karyawan.dashboard'),
+            'verifyUrl' => route($isAdminArea ? 'admin.scan.verify' : 'karyawan.scan.verify', [], false),
         ]);
     }
 
@@ -138,6 +144,8 @@ class AttendanceController extends Controller
             ? 0
             : (int) round($completed->avg(fn (Presensi $record) => $record->masuk_at->diffInMinutes($record->pulang_at)));
 
+        $isAdminArea = $request->routeIs('admin.*');
+
         return view('absensi.karyawan.riwayat', [
             'lokasi' => $lokasi,
             'records' => $records,
@@ -147,6 +155,7 @@ class AttendanceController extends Controller
             'lateRecords' => $records->filter(fn (Presensi $record) => $record->isLate()),
             'totalMinutes' => (int) $completed->sum(fn (Presensi $record) => $record->masuk_at->diffInMinutes($record->pulang_at)),
             'averageMinutes' => $averageMinutes,
+            'isAdminArea' => $isAdminArea,
         ]);
     }
 
@@ -164,7 +173,7 @@ class AttendanceController extends Controller
         $lokasi = $this->resolveManagedBranch($request, $request->integer('lokasi_id') ?: null);
 
         $branchEmployees = User::query()
-            ->where('role', 'karyawan')
+            ->whereIn('role', self::ATTENDANCE_ROLES)
             ->where('is_active', true)
             ->where('lokasi_id', $lokasi->id)
             ->orderBy('name')
@@ -236,7 +245,7 @@ class AttendanceController extends Controller
         $selectedMonth = (string) $request->query('month', $now->format('Y-m'));
 
         $branchEmployees = User::query()
-            ->where('role', 'karyawan')
+            ->whereIn('role', self::ATTENDANCE_ROLES)
             ->where('is_active', true)
             ->where('lokasi_id', $lokasi->id)
             ->orderBy('name')
@@ -263,7 +272,7 @@ class AttendanceController extends Controller
         $lokasi = $this->resolveManagedBranch($request, $request->integer('lokasi_id') ?: null);
 
         $branchEmployees = User::query()
-            ->where('role', 'karyawan')
+            ->whereIn('role', self::ATTENDANCE_ROLES)
             ->where('is_active', true)
             ->where('lokasi_id', $lokasi->id)
             ->orderBy('name')

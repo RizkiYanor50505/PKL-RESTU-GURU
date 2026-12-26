@@ -149,33 +149,6 @@
                 </span>
             </button>
 
-            <div data-module-demo="absensi" class="space-y-3">
-                <p class="text-sm text-muted">Akun demo Absensi, langsung masuk sebagai:</p>
-                <div class="grid grid-cols-3 gap-2.5">
-                    <button type="button" data-demo-role="karyawan" data-demo-email="ahmad.fauzi@perusahaan.co.id"
-                            class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/20 bg-cloud text-xs sm:text-sm font-bold text-ink transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Karyawan</button>
-                    <button type="button" data-demo-role="manajer" data-demo-email="manajemen.banjarmasin@perusahaan.co.id"
-                            class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/20 bg-cloud text-xs sm:text-sm font-bold text-ink transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Manajemen</button>
-                    <button type="button" data-demo-role="super_admin" data-demo-email="superadmin@perusahaan.co.id"
-                            class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/35 bg-teal-soft text-xs sm:text-sm font-bold text-teal-deep transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Super Admin</button>
-                </div>
-                <div class="space-y-1.5">
-                    <label for="branchDemoSelect" class="block text-xs font-semibold text-muted">Atau pilih akun cabang:</label>
-                    <select id="branchDemoSelect" class="h-11 w-full rounded-2xl border border-teal/20 bg-cloud px-4 text-xs font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
-                        <option value="">-- Pilih Akun Cabang --</option>
-                        <option value="super_admin|superadmin@perusahaan.co.id">Super Admin (Semua 4 Cabang)</option>
-                        <option value="manajer|manajemen.banjarmasin@perusahaan.co.id">Manajemen Cabang Banjarmasin</option>
-                        <option value="manajer|manajemen.martapura@perusahaan.co.id">Manajemen Cabang Martapura</option>
-                        <option value="manajer|manajemen.banjarbaru@perusahaan.co.id">Manajemen Cabang Banjarbaru</option>
-                        <option value="manajer|manajemen.pelaihari@perusahaan.co.id">Manajemen Cabang Pelaihari</option>
-                        <option value="karyawan|ahmad.fauzi@perusahaan.co.id">Karyawan Banjarmasin · Ahmad Fauzi</option>
-                        <option value="karyawan|nadya.putri@perusahaan.co.id">Karyawan Martapura · Nadya Putri</option>
-                        <option value="karyawan|fajar.nugroho@perusahaan.co.id">Karyawan Banjarbaru · Fajar Nugroho</option>
-                        <option value="karyawan|nadia.lestari@perusahaan.co.id">Karyawan Pelaihari · Nadia Lestari</option>
-                    </select>
-                </div>
-            </div>
-
             <div data-module-demo="chatbotwa" class="hidden space-y-3">
                 <p class="text-sm text-muted">Akun demo Chatbot WA, langsung masuk sebagai:</p>
                 <button type="button" data-demo-role="admin" data-demo-email="manajemen.banjarmasin@perusahaan.co.id"
@@ -225,17 +198,6 @@
             form.requestSubmit();
         });
     });
-
-    const branchDemoSelect = document.getElementById('branchDemoSelect');
-    if (branchDemoSelect) {
-        branchDemoSelect.addEventListener('change', () => {
-            if (!branchDemoSelect.value) return;
-            const [role, email] = branchDemoSelect.value.split('|');
-            document.getElementById('roleInput').value = role;
-            document.getElementById('loginEmail').value = email;
-            form.requestSubmit();
-        });
-    }
 
     const moduleDemoSections = document.querySelectorAll('[data-module-demo]');
     function syncDemoSectionByModule() {
