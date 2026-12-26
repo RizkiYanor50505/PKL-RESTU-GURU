@@ -19,6 +19,9 @@
     $waitingCount = \App\Models\Report::where('status', \App\Enums\ReportStatus::Menunggu->value)
         ->when($scopedBranchId, fn ($q) => $q->where('branch_id', $scopedBranchId))
         ->count();
+    if ($authUser) {
+        app(\App\Services\ReportService::class)->pruneOldNotificationsPeriodically(90);
+    }
     $unreadNotificationsCount = $authUser ? $authUser->unreadNotifications()->count() : 0;
     $recentNotifications = $authUser ? $authUser->notifications()->latest()->limit(10)->get() : collect();
 @endphp
@@ -129,26 +132,52 @@
                                 $isUnread = $notif->read_at === null;
                                 $tone = $data['tone'] ?? 'info';
                             @endphp
-                            <a href="{{ route('pemeliharaanalat.notifications.read', $notif->id) }}"
-                               class="notif-item {{ $isUnread ? 'unread' : '' }}">
-                                <span class="notif-icon tone-{{ $tone }}">
-                                    <i class="bi {{ $data['icon'] ?? 'bi-bell-fill' }}"></i>
-                                </span>
-                                <span class="notif-body">
-                                    <span class="notif-title">{{ $data['title'] ?? 'Pembaruan Laporan' }}</span>
-                                    <span class="notif-msg">{{ $data['message'] ?? '' }}</span>
-                                    <span class="notif-time">{{ $notif->created_at->diffForHumans() }}</span>
-                                </span>
-                                @if($isUnread)
-                                    <span class="notif-unread-dot" aria-label="Belum dibaca"></span>
-                                @endif
-                            </a>
+                            <div class="notif-item {{ $isUnread ? 'unread' : '' }}">
+                                <a href="{{ route('pemeliharaanalat.notifications.read', $notif->id) }}"
+                                   class="notif-item-link">
+                                    <span class="notif-icon tone-{{ $tone }}">
+                                        <i class="bi {{ $data['icon'] ?? 'bi-bell-fill' }}"></i>
+                                    </span>
+                                    <span class="notif-body">
+                                        <span class="notif-title">{{ $data['title'] ?? 'Pembaruan Laporan' }}</span>
+                                        <span class="notif-msg">{{ $data['message'] ?? '' }}</span>
+                                        <span class="notif-time">{{ $notif->created_at->diffForHumans() }}</span>
+                                    </span>
+                                </a>
+                                <div class="notif-item-actions">
+                                    @if($isUnread)
+                                        <span class="notif-unread-dot" aria-label="Belum dibaca"></span>
+                                    @endif
+                                    <form action="{{ route('pemeliharaanalat.notifications.destroy', $notif->id) }}" method="POST" class="m-0">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="notif-delete-btn" title="Hapus notifikasi" aria-label="Hapus notifikasi">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
                         @empty
                             <div class="notif-empty">
                                 <i class="bi bi-bell-slash"></i>
                                 <span>Belum ada notifikasi.</span>
                             </div>
                         @endforelse
+                    </div>
+
+                    <div class="notif-dropdown-footer">
+                        <span class="notif-retention-note">
+                            <i class="bi bi-clock-history"></i> Otomatis terhapus setelah 90 hari
+                        </span>
+                        @if($recentNotifications->isNotEmpty())
+                            <form action="{{ route('pemeliharaanalat.notifications.destroy-all') }}" method="POST" class="m-0" onsubmit="return confirm('Hapus semua notifikasi Anda?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="notif-clear-all-btn">
+                                    <i class="bi bi-trash3"></i> Hapus semua
+                                </button>
+                            </form>
+                        @endif
                     </div>
                 </div>
             </div>

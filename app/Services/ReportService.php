@@ -8,7 +8,9 @@ use App\Models\Report;
 use App\Models\User;
 use App\Notifications\ReportActivityNotification;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -138,6 +140,37 @@ class ReportService
             'deleted_count' => $deletedCount,
             'freed_bytes' => $freedBytes,
         ];
+    }
+
+    /**
+     * Hapus otomatis notifikasi dalam web yang berusia lebih dari $days hari (default 90 hari).
+     */
+    public function pruneOldNotifications(int $days = 90): int
+    {
+        $cutoff = now()->subDays(max(1, $days));
+
+        return DatabaseNotification::query()
+            ->where('created_at', '<=', $cutoff)
+            ->delete();
+    }
+
+    /**
+     * Jalankan pembersihan notifikasi > $days hari secara berkala (maksimal sekali per 12 jam)
+     * agar pembersihan otomatis tetap berjalan meskipun cron scheduler server belum aktif.
+     */
+    public function pruneOldNotificationsPeriodically(int $days = 90): void
+    {
+        try {
+            Cache::remember(
+                "pemeliharaanalat:notifications_pruned_{$days}d",
+                now()->addHours(12),
+                fn (): int => $this->pruneOldNotifications($days),
+            );
+        } catch (\Throwable $e) {
+            Log::warning('Gagal menjalankan pembersihan otomatis notifikasi lama.', [
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     /**

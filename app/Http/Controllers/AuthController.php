@@ -86,7 +86,7 @@ class AuthController extends Controller
             if ($isTechnician) {
                 $sessionRole = 'teknisi';
                 $roleLabel = 'Teknisi';
-                $division = 'Tim Teknisi';
+                $division = $dbUser->division ?? 'Tim Teknisi';
             } elseif ($isSuperAdmin) {
                 $sessionRole = 'super_admin';
                 $roleLabel = $explicitRole === 'admin' ? 'Admin' : 'Super Admin';
