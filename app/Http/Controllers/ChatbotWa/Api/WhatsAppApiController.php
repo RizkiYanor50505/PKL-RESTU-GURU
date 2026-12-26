@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\ChatbotWa\Api;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendWhatsAppMessageJob;
 use App\Models\WhatsAppMessage;
 use App\Services\WhatsAppService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 
 class WhatsAppApiController extends Controller
 {
@@ -27,30 +27,46 @@ class WhatsAppApiController extends Controller
         $message = trim($validated['message']);
         $senderName = $validated['sender'] ?? 'API Gateway';
 
-        $this->paceOutgoingMessage();
-
-        $sent = $wa->sendMessage($phone, $message);
-
         $msgRecord = WhatsAppMessage::create([
             'chat_id' => $phone.'@s.whatsapp.net',
             'sender_phone' => $phone,
             'sender_name' => $senderName,
             'direction' => 'outbound',
             'body' => $message,
-            'status' => $sent ? 'sent' : 'failed',
+            'status' => 'queued',
         ]);
 
+        if (config('queue.default') === 'sync') {
+            SendWhatsAppMessageJob::dispatchSync($msgRecord->id, $phone, $message);
+            $msgRecord->refresh();
+            $sent = $msgRecord->status === 'sent';
+
+            return response()->json([
+                'success' => $sent,
+                'status' => $sent ? 'sent' : 'failed',
+                'message' => $sent ? 'Pesan WhatsApp berhasil dikirim.' : 'Pesan belum terkirim. WhatsApp belum terhubung, silakan scan QR di dashboard.',
+                'data' => [
+                    'id' => $msgRecord->id,
+                    'phone' => $phone,
+                    'sender' => $senderName,
+                    'timestamp' => $msgRecord->created_at->toIso8601String(),
+                ],
+            ], $sent ? 200 : 502);
+        }
+
+        SendWhatsAppMessageJob::dispatch($msgRecord->id, $phone, $message);
+
         return response()->json([
-            'success' => $sent,
-            'status' => $sent ? 'sent' : 'failed',
-            'message' => $sent ? 'Pesan WhatsApp berhasil dikirim.' : 'Pesan belum terkirim. WhatsApp belum terhubung, silakan scan QR di dashboard.',
+            'success' => true,
+            'status' => 'queued',
+            'message' => 'Pesan WhatsApp masuk ke antrean pengiriman.',
             'data' => [
                 'id' => $msgRecord->id,
                 'phone' => $phone,
                 'sender' => $senderName,
                 'timestamp' => $msgRecord->created_at->toIso8601String(),
             ],
-        ], $sent ? 200 : 502);
+        ], 202);
     }
 
     /**
