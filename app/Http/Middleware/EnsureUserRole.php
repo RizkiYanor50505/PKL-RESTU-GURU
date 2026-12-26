@@ -18,14 +18,18 @@ class EnsureUserRole
     {
         $currentRole = $this->normalizeRole($request->session()->get('auth_role'));
         $nik = $request->session()->get('auth_user.nik');
+        $sessionEmail = $request->session()->get('auth_user.email');
+        $hasIdentity = (is_string($nik) && $nik !== '') || (is_string($sessionEmail) && $sessionEmail !== '');
 
-        if ($currentRole === null || ! is_string($nik) || $nik === '') {
+        if ($currentRole === null || ! $hasIdentity) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Sesi login telah berakhir. Silakan masuk kembali.',
                 ], 401);
             }
+
+            $request->session()->forget(['auth_role', 'auth_user']);
 
             return redirect()->route('login');
         }
@@ -43,9 +47,11 @@ class EnsureUserRole
                 ], 403);
             }
 
-            $targetRoute = in_array($currentRole, ['super_admin', 'manajer'], true)
-                ? 'admin.dashboard'
-                : 'karyawan.dashboard';
+            $targetRoute = match ($currentRole) {
+                'super_admin', 'manajer' => 'admin.dashboard',
+                'teknisi' => 'pemeliharaanalat.dashboard',
+                default => 'karyawan.dashboard',
+            };
 
             return redirect()->route($targetRoute)->with('access_error', 'Anda tidak memiliki hak akses ke halaman tersebut.');
         }

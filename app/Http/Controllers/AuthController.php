@@ -28,6 +28,10 @@ class AuthController extends Controller
                 return redirect()->route('penyewaanreklame.dashboard');
             }
 
+            if ($role === 'teknisi') {
+                return redirect()->route('pemeliharaanalat.dashboard');
+            }
+
             return in_array($role, ['super_admin', 'manajer', 'manajemen'], true)
                 ? redirect()->route('admin.dashboard')
                 : redirect()->route('karyawan.dashboard');
@@ -95,7 +99,7 @@ class AuthController extends Controller
                 'id' => $dbUser->id,
                 'name' => $dbUser->name,
                 'email' => $dbUser->email,
-                'nik' => $dbUser->nik,
+                'nik' => $dbUser->nik ?: 'USR-'.$dbUser->id,
                 'division' => $division,
                 'lokasi_id' => $dbUser->lokasi_id,
                 'branch_name' => $isSuperAdmin ? 'Semua Cabang (Pusat)' : ($dbUser->lokasi?->nama_lokasi ?? 'Cabang Belum Ditentukan'),
@@ -179,6 +183,10 @@ class AuthController extends Controller
 
         if ($targetModule === 'penyewaanreklame') {
             return redirect()->route('penyewaanreklame.dashboard');
+        }
+
+        if ($isTechnician) {
+            return redirect()->route('pemeliharaanalat.dashboard');
         }
 
         return $isAdminArea

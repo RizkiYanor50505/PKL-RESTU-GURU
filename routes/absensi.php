@@ -22,6 +22,10 @@ Route::get('/', function (Request $request) {
         return redirect()->route('admin.dashboard');
     }
 
+    if ($role === 'teknisi') {
+        return redirect()->route('pemeliharaanalat.dashboard');
+    }
+
     if ($role === 'karyawan') {
         return redirect()->route('karyawan.dashboard');
     }
