@@ -1,6 +1,6 @@
 @if ($dueAlerts->isNotEmpty())
     <div id="sipr-due-toast"
-         class="fixed bottom-24 right-4 z-50 hidden w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-teal-active/40 bg-ink p-4 text-white shadow-xl lg:bottom-4">
+         class="fixed bottom-24 right-4 z-[1070] hidden w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-teal-active/40 bg-ink p-4 text-white shadow-xl lg:bottom-4">
         <div class="flex items-start justify-between gap-3">
             <div class="flex items-center gap-2.5">
                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-orange text-white">

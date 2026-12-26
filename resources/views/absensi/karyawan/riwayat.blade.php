@@ -240,12 +240,12 @@
                             </td>
                             <td data-label="Aksi" class="text-right">
                                 @if ($leave->foto_bukti)
-                                    <a href="{{ route('karyawan.izin.bukti', $leave) }}" target="_blank" rel="noopener"
+                                    <a href="{{ route(($isAdminArea ?? false) ? 'admin.izin.bukti' : 'karyawan.izin.bukti', $leave) }}" target="_blank" rel="noopener"
                                        class="btn-cta-secondary !min-h-[34px] !py-1 !px-3.5 text-xs">
                                         <span>Bukti</span>
                                     </a>
                                 @else
-                                    <a href="{{ route('karyawan.izin') }}"
+                                    <a href="{{ route(($isAdminArea ?? false) ? 'admin.izin' : 'karyawan.izin') }}"
                                        class="btn-cta-secondary !min-h-[34px] !py-1 !px-3.5 text-xs">
                                         <span>Detail</span>
                                     </a>

@@ -210,7 +210,7 @@
             </div>
 
             <div class="pt-3 border-t border-sage-border">
-                <a href="{{ route('karyawan.dashboard') }}" class="btn-cta-secondary w-full">
+                <a href="{{ $dashboardUrl ?? route('karyawan.dashboard') }}" class="btn-cta-secondary w-full">
                     <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                     <span>Kembali</span>
                 </a>
@@ -256,7 +256,7 @@
                 </div>
             </dl>
 
-            <a href="{{ route('karyawan.dashboard') }}" class="btn-cta-orange w-full">
+            <a href="{{ $dashboardUrl ?? route('karyawan.dashboard') }}" class="btn-cta-orange w-full">
                 <span>Selesai</span>
             </a>
         </div>
@@ -289,7 +289,7 @@
                 <button type="button" onclick="closeRejectModal()" class="btn-cta-orange w-full text-xs">
                     <span>Coba Ulangi</span>
                 </button>
-                <a href="{{ route('karyawan.dashboard') }}" class="btn-cta-secondary w-full text-xs">
+                <a href="{{ $dashboardUrl ?? route('karyawan.dashboard') }}" class="btn-cta-secondary w-full text-xs">
                     <span>Beranda</span>
                 </a>
             </div>
@@ -346,7 +346,7 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
-    const VERIFY_URL = @json(route('karyawan.scan.verify', [], false));
+    const VERIFY_URL = @json(route('karyawan.scan.verify'));
     const CSRF_TOKEN = @json(csrf_token());
     const MAX_ACCURACY = {{ (float) $maxAccuracy }};
     const TARGET_GPS_ACCURACY = Math.min(20, MAX_ACCURACY);

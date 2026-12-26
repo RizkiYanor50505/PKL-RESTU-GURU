@@ -128,7 +128,7 @@
                 <div class="space-y-2">
                     <label for="loginEmail" class="block text-sm font-semibold text-ink">Email</label>
                     <input type="email" name="email" id="loginEmail" required autocomplete="username"
-                           value="{{ old('email', 'ahmad.fauzi@perusahaan.co.id') }}" placeholder="nama@perusahaan.co.id"
+                           value="{{ old('email') }}" placeholder="nama@restuguru.co.id"
                            class="h-14 w-full rounded-2xl lg:h-[clamp(2.75rem,6.5vh,3.5rem)] border border-[#6E8285] bg-surface px-5 text-base text-ink placeholder:text-muted/75 transition-all duration-500 ease-spring focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
                 </div>
 
@@ -137,7 +137,8 @@
                         <label for="loginPassword" class="block text-sm font-semibold text-ink">Kata sandi</label>
                         <button type="button" id="togglePwd" class="rounded px-1 text-sm font-semibold text-teal underline-offset-4 hover:text-teal-deep hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Tampilkan</button>
                     </div>
-                    <input type="password" name="password" id="loginPassword" required autocomplete="current-password" value="password123"
+                    <input type="password" name="password" id="loginPassword" required autocomplete="current-password"
+                           placeholder="Masukkan kata sandi"
                            class="h-14 w-full rounded-2xl lg:h-[clamp(2.75rem,6.5vh,3.5rem)] border border-[#6E8285] bg-surface px-5 text-base text-ink transition-all duration-500 ease-spring focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
                 </div>
             </div>
@@ -148,33 +149,6 @@
                     <svg viewBox="0 0 16 16" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg>
                 </span>
             </button>
-
-            <div data-module-demo="absensi" class="space-y-3">
-                <p class="text-sm text-muted">Akun demo Absensi, langsung masuk sebagai:</p>
-                <div class="grid grid-cols-3 gap-2.5">
-                    <button type="button" data-demo-role="karyawan" data-demo-email="ahmad.fauzi@perusahaan.co.id"
-                            class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/20 bg-cloud text-xs sm:text-sm font-bold text-ink transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Karyawan</button>
-                    <button type="button" data-demo-role="manajer" data-demo-email="manajemen.banjarmasin@perusahaan.co.id"
-                            class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/20 bg-cloud text-xs sm:text-sm font-bold text-ink transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Manajemen</button>
-                    <button type="button" data-demo-role="super_admin" data-demo-email="superadmin@perusahaan.co.id"
-                            class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/35 bg-teal-soft text-xs sm:text-sm font-bold text-teal-deep transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Super Admin</button>
-                </div>
-                <div class="space-y-1.5">
-                    <label for="branchDemoSelect" class="block text-xs font-semibold text-muted">Atau pilih akun cabang:</label>
-                    <select id="branchDemoSelect" class="h-11 w-full rounded-2xl border border-teal/20 bg-cloud px-4 text-xs font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
-                        <option value="">-- Pilih Akun Cabang --</option>
-                        <option value="super_admin|superadmin@perusahaan.co.id">Super Admin (Semua 4 Cabang)</option>
-                        <option value="manajer|manajemen.banjarmasin@perusahaan.co.id">Manajemen Cabang Banjarmasin</option>
-                        <option value="manajer|manajemen.martapura@perusahaan.co.id">Manajemen Cabang Martapura</option>
-                        <option value="manajer|manajemen.banjarbaru@perusahaan.co.id">Manajemen Cabang Banjarbaru</option>
-                        <option value="manajer|manajemen.pelaihari@perusahaan.co.id">Manajemen Cabang Pelaihari</option>
-                        <option value="karyawan|ahmad.fauzi@perusahaan.co.id">Karyawan Banjarmasin · Ahmad Fauzi</option>
-                        <option value="karyawan|nadya.putri@perusahaan.co.id">Karyawan Martapura · Nadya Putri</option>
-                        <option value="karyawan|fajar.nugroho@perusahaan.co.id">Karyawan Banjarbaru · Fajar Nugroho</option>
-                        <option value="karyawan|nadia.lestari@perusahaan.co.id">Karyawan Pelaihari · Nadia Lestari</option>
-                    </select>
-                </div>
-            </div>
 
             <div data-module-demo="chatbotwa" class="hidden space-y-3">
                 <p class="text-sm text-muted">Akun demo Chatbot WA, langsung masuk sebagai:</p>
@@ -232,21 +206,22 @@
         button.addEventListener('click', () => {
             document.getElementById('roleInput').value = button.dataset.demoRole;
             document.getElementById('loginEmail').value = button.dataset.demoEmail;
+            if (!pwd.value) pwd.value = 'password';
             form.requestSubmit();
         });
     });
 
-    [document.getElementById('branchDemoSelect'), document.getElementById('techBranchDemoSelect')].forEach((selectEl) => {
-        if (!selectEl) return;
-        selectEl.addEventListener('change', () => {
-            if (!selectEl.value) return;
-            const [role, email] = selectEl.value.split('|');
+    const techBranchDemoSelect = document.getElementById('techBranchDemoSelect');
+    if (techBranchDemoSelect) {
+        techBranchDemoSelect.addEventListener('change', () => {
+            if (!techBranchDemoSelect.value) return;
+            const [role, email] = techBranchDemoSelect.value.split('|');
             document.getElementById('roleInput').value = role;
             document.getElementById('loginEmail').value = email;
+            if (!pwd.value) pwd.value = 'password';
             form.requestSubmit();
         });
-    });
-
+    }
     const moduleDemoSections = document.querySelectorAll('[data-module-demo]');
     function syncDemoSectionByModule() {
         const selectedModule = document.querySelector('input[name="module"]:checked')?.value || 'absensi';

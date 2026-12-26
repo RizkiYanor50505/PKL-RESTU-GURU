@@ -103,7 +103,7 @@ class LeaveController extends Controller
         ]);
 
         $manager = $this->currentManager($request);
-        $employee = User::query()->whereKey($validated['user_id'])->where('role', 'karyawan')->firstOrFail();
+        $employee = User::query()->whereKey($validated['user_id'])->whereIn('role', ['karyawan', 'manajer', 'super_admin'])->firstOrFail();
 
         if ($manager !== null && ! $manager->isSuperAdmin() && $employee->lokasi_id !== $manager->lokasi_id) {
             abort(403, 'Anda hanya dapat menginput cuti untuk karyawan cabang Anda sendiri.');
