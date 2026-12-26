@@ -192,7 +192,7 @@ class PemeliharaanAlatSeeder extends Seeder
         ]);
 
         // 6. Data 58 Akun Asli dari DAFTAR AKUN & KATA SANDI RGP PORTAL.xlsx
-        //    (4 Super Admin, 4 Manajer/Supervisor cabang, 49 Karyawan, 1 Akun Uji Coba)
+        //    (4 Super Admin, 4 Manajer/Supervisor cabang, 4 Teknisi cabang, 49 Karyawan, 1 Akun Uji Coba)
         $branchMap = [
             'BJB' => $bjb->id,
             'MTP' => $mtp->id,
@@ -201,6 +201,12 @@ class PemeliharaanAlatSeeder extends Seeder
         ];
 
         $accounts = [
+            // Akun Khusus Teknisi Setiap Cabang (4 akun: 1 Teknisi per cabang, terkunci di cabangnya masing-masing)
+            ['nik' => 'TEK-BJB-01', 'name' => 'Teknisi Banjarbaru', 'email' => 'teknisi.banjarbaru@restuguru.co.id', 'role' => 'teknisi', 'code' => 'BJB', 'division' => 'Teknisi Cabang Banjarbaru'],
+            ['nik' => 'TEK-BJM-01', 'name' => 'Teknisi Banjarmasin', 'email' => 'teknisi.banjarmasin@restuguru.co.id', 'role' => 'teknisi', 'code' => 'BJM', 'division' => 'Teknisi Cabang Banjarmasin'],
+            ['nik' => 'TEK-MTP-01', 'name' => 'Teknisi Martapura', 'email' => 'teknisi.martapura@restuguru.co.id', 'role' => 'teknisi', 'code' => 'MTP', 'division' => 'Teknisi Cabang Martapura'],
+            ['nik' => 'TEK-LAG-01', 'name' => 'Teknisi Liang Anggang', 'email' => 'teknisi.lianganggang@restuguru.co.id', 'role' => 'teknisi', 'code' => 'LAG', 'division' => 'Teknisi Cabang Liang Anggang'],
+
             // Cabang Banjarbaru (20 akun: 1 Manajer + 19 Karyawan)
             ['nik' => 'K0032RG11', 'name' => 'Eddy Syarwani', 'email' => 'eddy.syarwani@restuguru.co.id', 'role' => 'manajer', 'code' => 'BJB', 'division' => 'Supervisor'],
             ['nik' => 'K0041RG17', 'name' => 'Abdul Aziz', 'email' => 'abdul.aziz@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Op Outdoor'],

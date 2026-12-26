@@ -687,11 +687,10 @@ a:hover { color: var(--teal-deep); }
 }
 .notif-item {
     display: flex;
-    align-items: flex-start;
-    gap: .75rem;
-    padding: .75rem 1rem;
+    align-items: stretch;
+    gap: .35rem;
+    padding: 0;
     border-bottom: 1px solid var(--sage-border);
-    text-decoration: none;
     color: var(--ink);
     transition: background-color .14s ease;
 }
@@ -699,6 +698,78 @@ a:hover { color: var(--teal-deep); }
 .notif-item:hover { background: #FAFDFC; color: var(--ink); }
 .notif-item.unread { background: var(--sage-soft); }
 .notif-item.unread:hover { background: #DCECE7; }
+.notif-item-link {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: .75rem 0 .75rem 1rem;
+    text-decoration: none;
+    color: var(--ink);
+}
+.notif-item-link:hover { color: var(--ink); }
+.notif-item-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: .45rem;
+    padding: .75rem .7rem .75rem .15rem;
+    flex-shrink: 0;
+}
+.notif-delete-btn {
+    border: 0;
+    background: transparent;
+    color: #7B9490;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .8rem;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color .14s ease, color .14s ease;
+}
+.notif-delete-btn:hover {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+.notif-dropdown-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .6rem 1rem;
+    background: var(--table-head-bg);
+    border-top: 1px solid var(--sage-border);
+}
+.notif-retention-note {
+    font-size: .7rem;
+    color: #5E7975;
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+}
+.notif-clear-all-btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-size: .74rem;
+    font-weight: 600;
+    color: #DC2626;
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.notif-clear-all-btn:hover {
+    color: #991B1B;
+    text-decoration: underline;
+}
 .notif-icon {
     width: 34px;
     height: 34px;

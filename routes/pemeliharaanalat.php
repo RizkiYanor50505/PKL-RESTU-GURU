@@ -36,6 +36,8 @@ Route::get('/reports/{report}', [ReportController::class, 'show'])->name('report
 // Notifikasi Dalam Web (Lonceng)
 Route::get('/notifications/{notificationId}/read', [NotificationController::class, 'read'])->name('notifications.read');
 Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+Route::delete('/notifications/{notificationId}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
+Route::delete('/notifications', [NotificationController::class, 'destroyAll'])->name('notifications.destroy-all');
 
 // Penanganan Laporan, Lihat Data Cabang/Aset, dan Riwayat Pemeliharaan (Teknisi, Manajer, Super Admin)
 Route::middleware('role:manajer,super_admin,teknisi')->group(function (): void {

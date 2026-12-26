@@ -129,7 +129,7 @@ class ReportController extends Controller
                                 });
                         });
                 })
-                ->orderByRaw("CASE WHEN role = 'super_admin' THEN 0 ELSE 1 END")
+                ->orderByRaw("CASE WHEN role = 'teknisi' THEN 0 WHEN role = 'super_admin' THEN 1 ELSE 2 END")
                 ->orderBy('name')
                 ->get(),
             'statuses' => ReportStatus::cases(),
