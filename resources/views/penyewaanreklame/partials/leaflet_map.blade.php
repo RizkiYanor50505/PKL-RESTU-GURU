@@ -42,9 +42,9 @@
             @endif
         </div>
 
-        <div class="relative flex-1 bg-sage-recessed" style="min-height: 240px;">
+        <div class="relative z-0 isolate flex-1 bg-sage-recessed" style="min-height: 240px;">
             @if ($titik->latitude && $titik->longitude)
-                <div id="{{ $mapId }}" class="h-full w-full" style="min-height: 240px;"></div>
+                <div id="{{ $mapId }}" class="relative z-0 h-full w-full" style="min-height: 240px;"></div>
             @elseif ($mapsUrl)
                 <div class="flex h-full flex-col items-center justify-center p-6 text-center">
                     <span class="stat-icon-box stat-icon-box-orange">

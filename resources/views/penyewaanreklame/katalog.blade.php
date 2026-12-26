@@ -156,7 +156,7 @@
                 </span>
                 <span class="text-muted">Klik pin untuk melihat detail &amp; arah lokasi</span>
             </div>
-            <div id="sipr-katalog-map" class="h-72 w-full sm:h-80"></div>
+            <div id="sipr-katalog-map" class="relative z-0 isolate h-72 w-full sm:h-80"></div>
         </div>
     @endif
 
