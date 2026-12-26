@@ -181,7 +181,7 @@
                             <th scope="row" class="font-normal font-bold text-ink">
                                 {{ $dateLabel }}
                             </th>
-                            <td data-label="Masuk &amp; Pulang" class="font-mono text-xs text-ink tabular-nums">
+                            <td data-label="Masuk &amp; Pulang" class="font-mono text-xs text-ink tabular-nums whitespace-nowrap">
                                 {{ $isLeaveRow ? 'Seharian' : $masukLabel.' · '.($record->pulang_at !== null ? $pulangLabel : '--:--') }}
                             </td>
                             <td data-label="Status">

@@ -1,6 +1,6 @@
 @extends('absensi.layouts.app')
 
-@section('title', 'Pengajuan Izin & Cuti')
+@section('title', 'Pengajuan Izin')
 
 @section('content')
 <div class="space-y-6">
@@ -81,7 +81,7 @@
         <!-- Left (7 cols): Unified Soft Sage Leave Request Form -->
         <section id="sectionForm" class="lg:col-span-7 sage-card p-6 sm:p-8 space-y-6">
             <div class="pb-4 border-b border-sage-border">
-                <h1 class="text-2xl font-extrabold text-teal tracking-tight">Ajukan Izin &amp; Cuti</h1>
+                <h1 class="text-2xl font-extrabold text-teal tracking-tight">Ajukan Izin</h1>
             </div>
 
             <form id="leaveForm" onsubmit="submitLeaveForm(event)" class="space-y-6">
@@ -89,7 +89,7 @@
                 <!-- Kategori Izin -->
                 <fieldset>
                     <legend class="block text-xs font-bold text-ink mb-3">Kategori</legend>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <label class="leave-type-card sage-subcard p-4 flex items-start justify-between gap-3 cursor-pointer ring-2 ring-teal bg-[#F8FBFA] transition-all duration-200" onclick="selectType(this, 'Sakit')">
                             <input type="radio" name="jenis" value="Sakit" checked class="sr-only">
                             <div>
@@ -109,17 +109,6 @@
                             </div>
                             <span class="w-8 h-8 rounded-lg bg-sage border border-sage-border text-teal flex items-center justify-center shrink-0">
                                 <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
-                            </span>
-                        </label>
-
-                        <label class="leave-type-card sage-subcard p-4 flex items-start justify-between gap-3 cursor-pointer hover:border-teal transition-all duration-200" onclick="selectType(this, 'Cuti Tahunan')">
-                            <input type="radio" name="jenis" value="Cuti Tahunan" class="sr-only">
-                            <div>
-                                <span class="block text-sm font-bold text-ink">Cuti Tahunan</span>
-                                <span class="block text-xs text-muted mt-1">Memotong kuota (Sisa {{ $remainingAnnualLeave }} hari)</span>
-                            </div>
-                            <span class="w-8 h-8 rounded-lg bg-sage border border-sage-border text-teal flex items-center justify-center shrink-0">
-                                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                             </span>
                         </label>
 

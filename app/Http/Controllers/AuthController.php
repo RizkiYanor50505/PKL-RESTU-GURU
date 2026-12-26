@@ -100,6 +100,7 @@ class AuthController extends Controller
                 'lokasi_id' => $dbUser->lokasi_id,
                 'branch_name' => $isSuperAdmin ? 'Semua Cabang (Pusat)' : ($dbUser->lokasi?->nama_lokasi ?? 'Cabang Belum Ditentukan'),
                 'role_label' => $roleLabel,
+                'profile_photo' => $dbUser->profile_photo,
             ]);
         } else {
             $isTechnician = $explicitRole === 'teknisi' || str_contains($email, 'teknisi');
@@ -164,6 +165,7 @@ class AuthController extends Controller
                 'lokasi_id' => $fallbackUser?->lokasi_id,
                 'branch_name' => $isSuperAdmin ? 'Semua Cabang (Pusat)' : ($fallbackUser?->lokasi?->nama_lokasi ?? 'Cabang Banjarmasin'),
                 'role_label' => $roleLabel,
+                'profile_photo' => $fallbackUser?->profile_photo,
             ]);
         }
 

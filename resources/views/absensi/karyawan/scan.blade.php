@@ -346,9 +346,10 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
-    const VERIFY_URL = @json($verifyUrl ?? route('karyawan.scan.verify', [], false));
+    const VERIFY_URL = @json(route('karyawan.scan.verify'));
     const CSRF_TOKEN = @json(csrf_token());
     const MAX_ACCURACY = {{ (float) $maxAccuracy }};
+    const TARGET_GPS_ACCURACY = Math.min(20, MAX_ACCURACY);
 
     const el = (id) => document.getElementById(id);
     const formatMeters = (value) => Number(value).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' m';
@@ -358,6 +359,7 @@
     let isVerifying = false;
     let flashOn = false;
     let gpsWatchId = null;
+    let gpsSamples = [];
     let latestPosition = null;
     let latestPositionAt = 0;
     let availableCameras = [];
@@ -436,11 +438,36 @@
 
     function applyGpsReading(coords) {
         const nowTs = Date.now();
-        // Keep the tightest fix within 20s so indoor jitter never degrades an accurate lock
-        if (!latestPosition || coords.accuracy <= latestPosition.accuracy || (nowTs - latestPositionAt) > 20000) {
-            latestPosition = coords;
-            latestPositionAt = nowTs;
-        }
+        const accuracy = Math.max(1, Number(coords.accuracy) || 9999);
+        gpsSamples.push({
+            latitude: coords.latitude,
+            longitude: coords.longitude,
+            accuracy,
+            ts: nowTs,
+        });
+        gpsSamples = gpsSamples.filter((s) => (nowTs - s.ts) <= 45000).slice(-10);
+
+        const bestSample = gpsSamples.reduce((best, s) => (s.accuracy < best.accuracy ? s : best), gpsSamples[0]);
+        const cutoff = Math.max(bestSample.accuracy * 1.6, TARGET_GPS_ACCURACY);
+        const usable = gpsSamples.filter((s) => s.accuracy <= cutoff);
+
+        let sumW = 0;
+        let sumLat = 0;
+        let sumLng = 0;
+        usable.forEach((s) => {
+            const w = 1 / (s.accuracy * s.accuracy);
+            sumW += w;
+            sumLat += s.latitude * w;
+            sumLng += s.longitude * w;
+        });
+
+        latestPosition = {
+            latitude: sumW > 0 ? sumLat / sumW : bestSample.latitude,
+            longitude: sumW > 0 ? sumLng / sumW : bestSample.longitude,
+            accuracy: bestSample.accuracy,
+        };
+        latestPositionAt = nowTs;
+
         const activeAccuracy = latestPosition.accuracy;
         el('gpsStatusTxt').textContent = 'GPS: ±' + formatMeters(activeAccuracy);
         setLayer('Gps', '±' + formatMeters(activeAccuracy), activeAccuracy <= MAX_ACCURACY ? 'Presisi' : 'Lemah', activeAccuracy <= MAX_ACCURACY);
@@ -673,7 +700,7 @@
     }
 
     function ensureGpsPosition() {
-        if (latestPosition && latestPosition.accuracy <= MAX_ACCURACY) {
+        if (latestPosition && latestPosition.accuracy <= TARGET_GPS_ACCURACY && (Date.now() - latestPositionAt) <= 45000) {
             return Promise.resolve(latestPosition);
         }
         return new Promise((resolve, reject) => {
@@ -688,11 +715,11 @@
             const startedAt = Date.now();
             const timer = setInterval(() => {
                 if (settled) return;
-                if (latestPosition && latestPosition.accuracy <= MAX_ACCURACY) {
+                if (latestPosition && latestPosition.accuracy <= TARGET_GPS_ACCURACY) {
                     settled = true;
                     clearInterval(timer);
                     resolve(latestPosition);
-                } else if (Date.now() - startedAt >= 4000) {
+                } else if (Date.now() - startedAt >= 7000) {
                     settled = true;
                     clearInterval(timer);
                     if (latestPosition) {
@@ -708,7 +735,7 @@
                         );
                     }
                 }
-            }, 250);
+            }, 200);
         });
     }
 

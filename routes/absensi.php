@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Absensi\AttendanceController;
 use App\Http\Controllers\Absensi\LeaveController;
+use App\Http\Controllers\Absensi\ProfileController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +43,12 @@ Route::prefix('karyawan')->name('karyawan.')->middleware('role:karyawan')->group
     Route::get('/izin/{izin}/bukti', [LeaveController::class, 'proof'])->name('izin.bukti');
 
     Route::get('/riwayat', [AttendanceController::class, 'history'])->name('riwayat');
+
+    Route::get('/profil', [ProfileController::class, 'show'])->name('profil');
+    Route::get('/profil/foto', [ProfileController::class, 'showPhoto'])->name('profil.photo.show');
+    Route::post('/profil/foto', [ProfileController::class, 'updatePhoto'])->name('profil.photo');
+    Route::delete('/profil/foto', [ProfileController::class, 'deletePhoto'])->name('profil.photo.delete');
+    Route::post('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
 });
 
 Route::prefix('admin')->name('admin.')->middleware('role:super_admin,manajer')->group(function () {
@@ -61,4 +68,10 @@ Route::prefix('admin')->name('admin.')->middleware('role:super_admin,manajer')->
     Route::post('/cuti', [LeaveController::class, 'storeByManagement'])->name('cuti.store');
     Route::post('/izin/{izin}/keputusan', [LeaveController::class, 'decide'])->name('izin.decide');
     Route::get('/izin/{izin}/bukti', [LeaveController::class, 'proof'])->name('izin.bukti');
+
+    Route::get('/profil', [ProfileController::class, 'show'])->name('profil');
+    Route::get('/profil/foto', [ProfileController::class, 'showPhoto'])->name('profil.photo.show');
+    Route::post('/profil/foto', [ProfileController::class, 'updatePhoto'])->name('profil.photo');
+    Route::delete('/profil/foto', [ProfileController::class, 'deletePhoto'])->name('profil.photo.delete');
+    Route::post('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
 });
