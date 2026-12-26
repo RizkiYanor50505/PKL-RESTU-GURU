@@ -15,11 +15,14 @@ class AssetController extends Controller
 {
     public function index(Request $request): View
     {
+        $scopedBranchId = $request->user()?->scopedBranchId();
+        $selectedBranchId = $scopedBranchId ?? ($request->filled('branch_id') ? (int) $request->query('branch_id') : null);
+
         $assets = Asset::query()
             ->with(['branch'])
             ->withCount('reports')
             ->search($request->query('q'))
-            ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->query('branch_id')))
+            ->when($selectedBranchId, fn ($q) => $q->where('branch_id', $selectedBranchId))
             ->when($request->filled('location'), fn ($q) => $q->where('location', $request->query('location')))
             ->when(
                 in_array($request->query('status'), AssetStatus::values(), true),
@@ -31,8 +34,17 @@ class AssetController extends Controller
 
         return view('pemeliharaanalat.assets.index', [
             'assets' => $assets,
-            'branches' => Branch::orderBy('name')->get(['id', 'name', 'code', 'city']),
-            'locations' => Asset::query()->distinct()->orderBy('location')->pluck('location'),
+            'branches' => Branch::query()
+                ->when($scopedBranchId, fn ($q) => $q->where('id', $scopedBranchId))
+                ->orderBy('name')
+                ->get(['id', 'name', 'code', 'city']),
+            'selectedBranchId' => $selectedBranchId,
+            'isBranchLocked' => $scopedBranchId !== null,
+            'locations' => Asset::query()
+                ->when($selectedBranchId, fn ($q) => $q->where('branch_id', $selectedBranchId))
+                ->distinct()
+                ->orderBy('location')
+                ->pluck('location'),
             'statuses' => AssetStatus::options(),
         ]);
     }
@@ -53,8 +65,11 @@ class AssetController extends Controller
             ->with('success', "Aset {$asset->name} berhasil ditambahkan di {$asset->branch->name}.");
     }
 
-    public function show(Asset $asset): View
+    public function show(Request $request, Asset $asset): View
     {
+        $scopedBranchId = $request->user()?->scopedBranchId();
+        abort_if($scopedBranchId !== null && $asset->branch_id !== $scopedBranchId, 403, 'Anda hanya dapat mengakses aset cabang Anda.');
+
         $asset->load('branch');
 
         $reports = $asset->reports()

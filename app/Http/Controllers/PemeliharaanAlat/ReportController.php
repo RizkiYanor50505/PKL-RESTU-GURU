@@ -28,10 +28,11 @@ class ReportController extends Controller
         });
 
         $user = $request->user();
+        $scopedBranchId = $user?->scopedBranchId();
         $status = $request->query('status');
         $status = in_array($status, ReportStatus::values(), true) ? $status : null;
         $mine = $request->boolean('mine');
-        $branchId = $request->filled('branch_id') ? (int) $request->query('branch_id') : null;
+        $branchId = $scopedBranchId ?? ($request->filled('branch_id') ? (int) $request->query('branch_id') : null);
 
         $baseQuery = Report::query()
             ->when($mine, fn ($q) => $q->where('user_id', $user->id))
@@ -65,16 +66,29 @@ class ReportController extends Controller
             'counts' => $counts,
             'currentStatus' => $status,
             'mine' => $mine,
-            'branches' => Branch::orderBy('name')->get(['id', 'name', 'code', 'city']),
+            'branches' => Branch::query()
+                ->when($scopedBranchId, fn ($q) => $q->where('id', $scopedBranchId))
+                ->orderBy('name')
+                ->get(['id', 'name', 'code', 'city']),
             'selectedBranchId' => $branchId,
+            'isBranchLocked' => $scopedBranchId !== null,
         ]);
     }
 
     public function create(Request $request): View
     {
+        $scopedBranchId = $request->user()?->scopedBranchId();
+
         return view('pemeliharaanalat.reports.create', [
-            'assets' => Asset::with('branch')->orderBy('location')->orderBy('name')->get(),
-            'branches' => Branch::with(['assets' => fn ($q) => $q->orderBy('name')])->orderBy('name')->get(),
+            'assets' => Asset::with('branch')
+                ->when($scopedBranchId, fn ($q) => $q->where('branch_id', $scopedBranchId))
+                ->orderBy('location')
+                ->orderBy('name')
+                ->get(),
+            'branches' => Branch::with(['assets' => fn ($q) => $q->orderBy('name')])
+                ->when($scopedBranchId, fn ($q) => $q->where('id', $scopedBranchId))
+                ->orderBy('name')
+                ->get(),
             'selectedAsset' => $request->integer('asset_id') ?: null,
         ]);
     }
@@ -87,20 +101,31 @@ class ReportController extends Controller
             ->with('success', "Laporan {$report->report_number} berhasil dikirim. Tim teknisi akan segera menindaklanjuti.");
     }
 
-    public function show(Report $report): View
+    public function show(Request $request, Report $report): View
     {
+        $scopedBranchId = $request->user()?->scopedBranchId();
+        abort_if($scopedBranchId !== null && $report->branch_id !== $scopedBranchId, 403, 'Anda hanya dapat mengakses laporan cabang Anda.');
+
         $report->load(['branch', 'asset.branch', 'reporter', 'technician']);
 
         return view('pemeliharaanalat.reports.show', [
             'report' => $report,
-            'technicians' => User::query()->orderBy('name')->get(),
+            'technicians' => User::query()
+                ->where(function ($q) use ($report): void {
+                    $q->whereNull('branch_id')->orWhere('branch_id', $report->branch_id);
+                })
+                ->orderBy('name')
+                ->get(),
             'statuses' => ReportStatus::cases(),
         ]);
     }
 
     public function update(UpdateReportRequest $request, Report $report): RedirectResponse
     {
-        $this->reports->updateHandling($report, $request->validated());
+        $scopedBranchId = $request->user()?->scopedBranchId();
+        abort_if($scopedBranchId !== null && $report->branch_id !== $scopedBranchId, 403, 'Anda hanya dapat memperbarui laporan cabang Anda.');
+
+        $this->reports->updateHandling($report, $request->validated(), $request->user());
 
         return redirect()->route('pemeliharaanalat.reports.show', $report)
             ->with('success', "Penanganan laporan {$report->report_number} berhasil diperbarui.");
@@ -117,8 +142,10 @@ class ReportController extends Controller
     }
 
     /** Lembar SPK / Laporan Servis format A4 siap cetak. */
-    public function print(Report $report): View
+    public function print(Request $request, Report $report): View
     {
+        $scopedBranchId = $request->user()?->scopedBranchId();
+        abort_if($scopedBranchId !== null && $report->branch_id !== $scopedBranchId, 403, 'Anda hanya dapat mencetak laporan cabang Anda.');
         $report->load(['branch', 'asset.branch', 'reporter', 'technician']);
 
         return view('pemeliharaanalat.reports.print', compact('report'));

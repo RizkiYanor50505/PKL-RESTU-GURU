@@ -15,6 +15,9 @@
     <section class="card-panel">
         <div class="panel-head">
             <form method="GET" class="row g-2 w-100 align-items-center" id="form-asset-filter">
+                @if(request('branch_id'))<input type="hidden" name="branch_id" value="{{ request('branch_id') }}">@endif
+                @if(request('location'))<input type="hidden" name="location" value="{{ request('location') }}">@endif
+                @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
                 <div class="col-lg-3 col-md-6">
                     <div class="input-group input-group-pill">
                         <span class="input-group-text"><i class="bi bi-search"></i></span>
@@ -24,34 +27,41 @@
 
                 {{-- Filter Cabang --}}
                 <div class="col-lg-3 col-md-6">
-                    @php $curBranch = $branches->firstWhere('id', request('branch_id')); @endphp
-                    <div class="dropdown">
-                        <button class="btn btn-filter-dropdown dropdown-toggle w-100 justify-content-between text-truncate" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <span class="d-inline-flex align-items-center gap-2 text-truncate">
-                                <i class="bi bi-buildings text-teal"></i>
-                                <span class="text-truncate">{{ $curBranch ? $curBranch->name : 'Semua Cabang' }}</span>
-                            </span>
-                        </button>
-                        <ul class="dropdown-menu shadow w-100" style="min-width: 220px; max-height: 280px; overflow-y: auto;">
-                            <li>
-                                <a class="dropdown-item d-flex align-items-center justify-content-between {{ !request('branch_id') ? 'active' : '' }}"
-                                   href="{{ route('pemeliharaanalat.assets.index', array_filter(['q' => request('q'), 'location' => request('location'), 'status' => request('status')])) }}">
-                                    <span>Semua Cabang</span>
-                                    @if(!request('branch_id'))<i class="bi bi-check2"></i>@endif
-                                </a>
-                            </li>
-                            <li><hr class="dropdown-divider my-1"></li>
-                            @foreach($branches as $branch)
+                    @php $curBranch = $branches->firstWhere('id', $selectedBranchId ?? request('branch_id')); @endphp
+                    @if(!empty($isBranchLocked) && $curBranch)
+                        <div class="btn btn-filter-dropdown w-100 justify-content-start text-truncate" style="cursor: default;">
+                            <i class="bi bi-buildings text-teal"></i>
+                            <span class="text-truncate">{{ $curBranch->name }}</span>
+                        </div>
+                    @else
+                        <div class="dropdown">
+                            <button class="btn btn-filter-dropdown dropdown-toggle w-100 justify-content-between text-truncate" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="d-inline-flex align-items-center gap-2 text-truncate">
+                                    <i class="bi bi-buildings text-teal"></i>
+                                    <span class="text-truncate">{{ $curBranch ? $curBranch->name : 'Semua Cabang' }}</span>
+                                </span>
+                            </button>
+                            <ul class="dropdown-menu shadow w-100" style="min-width: 220px; max-height: 280px; overflow-y: auto;">
                                 <li>
-                                    <a class="dropdown-item d-flex align-items-center justify-content-between {{ (string) request('branch_id') === (string) $branch->id ? 'active' : '' }}"
-                                       href="{{ route('pemeliharaanalat.assets.index', array_filter(['q' => request('q'), 'branch_id' => $branch->id, 'location' => request('location'), 'status' => request('status')])) }}">
-                                        <span>{{ $branch->name }}</span>
-                                        @if((string) request('branch_id') === (string) $branch->id)<i class="bi bi-check2"></i>@endif
+                                    <a class="dropdown-item d-flex align-items-center justify-content-between {{ !request('branch_id') ? 'active' : '' }}"
+                                       href="{{ route('pemeliharaanalat.assets.index', array_filter(['q' => request('q'), 'location' => request('location'), 'status' => request('status')])) }}">
+                                        <span>Semua Cabang</span>
+                                        @if(!request('branch_id'))<i class="bi bi-check2"></i>@endif
                                     </a>
                                 </li>
-                            @endforeach
-                        </ul>
-                    </div>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                @foreach($branches as $branch)
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center justify-content-between {{ (string) request('branch_id') === (string) $branch->id ? 'active' : '' }}"
+                                           href="{{ route('pemeliharaanalat.assets.index', array_filter(['q' => request('q'), 'branch_id' => $branch->id, 'location' => request('location'), 'status' => request('status')])) }}">
+                                            <span>{{ $branch->name }}</span>
+                                            @if((string) request('branch_id') === (string) $branch->id)<i class="bi bi-check2"></i>@endif
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                 </div>
 
                 {{-- Filter Lokasi --}}

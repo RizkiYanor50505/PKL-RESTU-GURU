@@ -2,9 +2,12 @@
 
 @php
     $resolved = $enum;
-    if (is_string($resolved)) {
+    $isSuperAdminBadge = is_string($resolved) && in_array(strtolower($resolved), ['super_admin', 'superadmin'], true);
+
+    if (is_string($resolved) && ! $isSuperAdminBadge) {
         $legacyRoleMap = [
             'manajer' => \App\Enums\Role::Admin,
+            'manajemen' => \App\Enums\Role::Admin,
             'karyawan' => \App\Enums\Role::Pegawai,
             'admin' => \App\Enums\Role::Admin,
             'teknisi' => \App\Enums\Role::Teknisi,
@@ -29,7 +32,11 @@
     }
 @endphp
 
-@if($resolved && is_object($resolved) && method_exists($resolved, 'tone'))
+@if($isSuperAdminBadge)
+    <span {{ $attributes->class(['bdg', 'bdg-primary']) }}>
+        <i class="bi bi-shield-lock-fill"></i>Super Admin
+    </span>
+@elseif($resolved && is_object($resolved) && method_exists($resolved, 'tone'))
     <span {{ $attributes->class(['bdg', 'bdg-'.$resolved->tone()]) }}>
         <i class="bi {{ $resolved->icon() }}"></i>{{ $resolved->label() }}
     </span>

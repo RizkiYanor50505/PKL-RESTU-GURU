@@ -5,41 +5,48 @@
 @section('content')
     <div class="page-head">
         <div>
-            <h1>Halo, {{ explode(' ', (string) (auth()->user()?->name ?? session('auth_user.name', 'Pengguna')))[0] }} 👋</h1>
+            <h1>Halo, {{ explode(' ', (string) (session('auth_user.name') ?: auth()->user()?->name ?: 'Pengguna'))[0] }} 👋</h1>
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            {{-- Filter Pilih Cabang (Dropdown Elegan Sesuai Tema) --}}
-            <div class="dropdown">
-                <button class="btn btn-filter-dropdown dropdown-toggle" type="button" id="branchDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            @if($isBranchLocked && $selectedBranch)
+                <span class="btn btn-filter-dropdown" style="cursor: default;">
                     <i class="bi bi-buildings text-teal"></i>
-                    <span>{{ $selectedBranch ? ($selectedBranch->name . ' (' . $selectedBranch->city . ')') : 'Semua Cabang (Konsolidasi)' }}</span>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="branchDropdown" style="min-width: 270px;">
-                    <li class="dropdown-header text-uppercase small fw-bold px-3 py-1" style="color: var(--teal); letter-spacing: .05em;">Pilih Cabang</li>
-                    <li>
-                        <a class="dropdown-item d-flex align-items-center justify-content-between {{ !$selectedBranchId ? 'active' : '' }}"
-                           href="{{ route('pemeliharaanalat.dashboard') }}">
-                            <span>Semua Cabang (Konsolidasi)</span>
-                            @if(!$selectedBranchId)<i class="bi bi-check2"></i>@endif
-                        </a>
-                    </li>
-                    <li><hr class="dropdown-divider my-1" style="border-color: var(--sage-border);"></li>
-                    @foreach($branches as $b)
+                    <span>{{ $selectedBranch->name }} ({{ $selectedBranch->city }})</span>
+                </span>
+            @else
+                {{-- Filter Pilih Cabang (Dropdown Elegan Sesuai Tema) --}}
+                <div class="dropdown">
+                    <button class="btn btn-filter-dropdown dropdown-toggle" type="button" id="branchDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-buildings text-teal"></i>
+                        <span>{{ $selectedBranch ? ($selectedBranch->name . ' (' . $selectedBranch->city . ')') : 'Semua Cabang (Konsolidasi)' }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="branchDropdown" style="min-width: 270px;">
+                        <li class="dropdown-header text-uppercase small fw-bold px-3 py-1" style="color: var(--teal); letter-spacing: .05em;">Pilih Cabang</li>
                         <li>
-                            <a class="dropdown-item d-flex align-items-center justify-content-between {{ $selectedBranchId === $b->id ? 'active' : '' }}"
-                               href="{{ route('pemeliharaanalat.dashboard', ['branch_id' => $b->id]) }}">
-                                <span>{{ $b->name }} <span class="small opacity-75">({{ $b->city }})</span></span>
-                                @if($selectedBranchId === $b->id)<i class="bi bi-check2"></i>@endif
+                            <a class="dropdown-item d-flex align-items-center justify-content-between {{ !$selectedBranchId ? 'active' : '' }}"
+                               href="{{ route('pemeliharaanalat.dashboard') }}">
+                                <span>Semua Cabang (Konsolidasi)</span>
+                                @if(!$selectedBranchId)<i class="bi bi-check2"></i>@endif
                             </a>
                         </li>
-                    @endforeach
-                </ul>
-            </div>
+                        <li><hr class="dropdown-divider my-1" style="border-color: var(--sage-border);"></li>
+                        @foreach($branches as $b)
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center justify-content-between {{ $selectedBranchId === $b->id ? 'active' : '' }}"
+                                   href="{{ route('pemeliharaanalat.dashboard', ['branch_id' => $b->id]) }}">
+                                    <span>{{ $b->name }} <span class="small opacity-75">({{ $b->city }})</span></span>
+                                    @if($selectedBranchId === $b->id)<i class="bi bi-check2"></i>@endif
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
 
-            @if($selectedBranchId)
-                <a href="{{ route('pemeliharaanalat.dashboard') }}" class="btn btn-sm btn-outline-secondary" title="Kembali ke Semua Cabang">
-                    <i class="bi bi-x-lg"></i>
-                </a>
+                @if($selectedBranchId)
+                    <a href="{{ route('pemeliharaanalat.dashboard') }}" class="btn btn-sm btn-outline-secondary" title="Kembali ke Semua Cabang">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                @endif
             @endif
 
             <a href="{{ route('pemeliharaanalat.reports.create') }}" class="btn btn-primary" id="btn-new-report">
@@ -49,7 +56,7 @@
     </div>
 
     {{-- Kartu metrik --}}
-    <div class="row g-3 row-cols-2 row-cols-lg-3 row-cols-xxl-5 mb-4">
+    <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-xl-5 mb-4">
         <div class="col">
             <div class="metric tone-primary">
                 <div class="icon"><i class="bi bi-hdd-rack"></i></div>

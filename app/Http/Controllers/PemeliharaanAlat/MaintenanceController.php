@@ -16,8 +16,15 @@ class MaintenanceController extends Controller
 {
     public function index(Request $request): View
     {
+        $scopedBranchId = $request->user()?->scopedBranchId();
         $filters = $this->validatedFilters($request);
-        $branches = Branch::orderBy('name')->get();
+        if ($scopedBranchId !== null) {
+            $filters['branch_id'] = $scopedBranchId;
+        }
+        $branches = Branch::query()
+            ->when($scopedBranchId, fn ($q) => $q->where('id', $scopedBranchId))
+            ->orderBy('name')
+            ->get();
 
         $query = $this->query($filters);
 
@@ -53,8 +60,12 @@ class MaintenanceController extends Controller
 
         return view('pemeliharaanalat.maintenance.index', [
             'records' => $records,
-            'assets' => Asset::with('branch')->orderBy('name')->get(['id', 'code', 'name', 'branch_id']),
+            'assets' => Asset::with('branch')
+                ->when($scopedBranchId, fn ($q) => $q->where('branch_id', $scopedBranchId))
+                ->orderBy('name')
+                ->get(['id', 'code', 'name', 'branch_id']),
             'branches' => $branches,
+            'isBranchLocked' => $scopedBranchId !== null,
             'branchSummaries' => $branchSummaries,
             'filters' => $filters,
             'totalCost' => $totalCost,
@@ -65,7 +76,11 @@ class MaintenanceController extends Controller
     /** Ekspor CSV (dibuka langsung di Excel) sesuai filter yang aktif. */
     public function export(Request $request): StreamedResponse
     {
+        $scopedBranchId = $request->user()?->scopedBranchId();
         $filters = $this->validatedFilters($request);
+        if ($scopedBranchId !== null) {
+            $filters['branch_id'] = $scopedBranchId;
+        }
 
         $records = $this->query($filters)
             ->with(['branch', 'asset.branch', 'technician'])

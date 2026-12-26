@@ -197,10 +197,20 @@
                 <div class="grid grid-cols-3 gap-2.5">
                     <button type="button" data-demo-role="pegawai" data-demo-email="ahmad.fauzi@perusahaan.co.id"
                             class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/20 bg-cloud text-xs sm:text-sm font-bold text-ink transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Pegawai</button>
-                    <button type="button" data-demo-role="teknisi" data-demo-email="teknisi.alat@perusahaan.co.id"
+                    <button type="button" data-demo-role="teknisi" data-demo-email="teknisi.martapura@perusahaan.co.id"
                             class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/20 bg-cloud text-xs sm:text-sm font-bold text-ink transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Teknisi</button>
                     <button type="button" data-demo-role="admin" data-demo-email="superadmin@perusahaan.co.id"
                             class="h-12 rounded-2xl lg:h-[clamp(2.25rem,5.5vh,3rem)] border border-teal/35 bg-teal-soft text-xs sm:text-sm font-bold text-teal-deep transition-all duration-500 ease-spring hover:bg-surface active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">Admin</button>
+                </div>
+                <div class="space-y-1.5">
+                    <label for="techBranchDemoSelect" class="block text-xs font-semibold text-muted">Atau pilih teknisi per cabang:</label>
+                    <select id="techBranchDemoSelect" class="h-11 w-full rounded-2xl border border-teal/20 bg-cloud px-4 text-xs font-semibold text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal">
+                        <option value="">-- Pilih Teknisi Cabang --</option>
+                        <option value="teknisi|teknisi.banjarbaru@perusahaan.co.id">Teknisi Cabang Banjarbaru</option>
+                        <option value="teknisi|teknisi.banjarmasin@perusahaan.co.id">Teknisi Cabang Banjarmasin</option>
+                        <option value="teknisi|teknisi.martapura@perusahaan.co.id">Teknisi Cabang Martapura</option>
+                        <option value="teknisi|teknisi.lianganggang@perusahaan.co.id">Teknisi Cabang Liang Anggang</option>
+                    </select>
                 </div>
             </div>
         </div>
@@ -226,16 +236,16 @@
         });
     });
 
-    const branchDemoSelect = document.getElementById('branchDemoSelect');
-    if (branchDemoSelect) {
-        branchDemoSelect.addEventListener('change', () => {
-            if (!branchDemoSelect.value) return;
-            const [role, email] = branchDemoSelect.value.split('|');
+    [document.getElementById('branchDemoSelect'), document.getElementById('techBranchDemoSelect')].forEach((selectEl) => {
+        if (!selectEl) return;
+        selectEl.addEventListener('change', () => {
+            if (!selectEl.value) return;
+            const [role, email] = selectEl.value.split('|');
             document.getElementById('roleInput').value = role;
             document.getElementById('loginEmail').value = email;
             form.requestSubmit();
         });
-    }
+    });
 
     const moduleDemoSections = document.querySelectorAll('[data-module-demo]');
     function syncDemoSectionByModule() {

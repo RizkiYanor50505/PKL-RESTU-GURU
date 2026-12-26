@@ -1,14 +1,26 @@
 @php
     $sessionUser = session('auth_user', []);
     $sessionRole = session('auth_role', 'karyawan');
-    $userName = auth()->user()?->name ?? $sessionUser['name'] ?? 'Staf Operasional';
+    $userName = $sessionUser['name'] ?? auth()->user()?->name ?? 'Staf Operasional';
     $userFirstName = explode(' ', trim($userName))[0] ?? 'User';
-    $userEmail = auth()->user()?->email ?? $sessionUser['email'] ?? 'staf@restuguru.id';
-    $userJabatan = auth()->user()?->jabatan ?? $sessionUser['division'] ?? (in_array($sessionRole, ['super_admin', 'manajer'], true) ? 'Manajer Operasional' : 'Operator');
+    $userEmail = $sessionUser['email'] ?? auth()->user()?->email ?? 'staf@restuguru.id';
+    $userJabatan = $sessionUser['division'] ?? auth()->user()?->jabatan ?? (in_array($sessionRole, ['super_admin', 'manajer'], true) ? 'Manajer Operasional' : 'Operator');
     $isManager = in_array($sessionRole, ['super_admin', 'manajer'], true) || (auth()->user()?->isAdmin() ?? false);
-    $canHandleReports = in_array($sessionRole, ['super_admin', 'manajer'], true) || (auth()->user()?->canHandleReports() ?? false);
+    $canHandleReports = in_array($sessionRole, ['super_admin', 'manajer', 'teknisi'], true) || (auth()->user()?->canHandleReports() ?? false);
     $isAdmin = in_array($sessionRole, ['super_admin', 'manajer'], true) || (auth()->user()?->isAdmin() ?? false);
-    $waitingCount = \App\Models\Report::where('status', \App\Enums\ReportStatus::Menunggu->value)->count();
+    $roleChipLabel = match (true) {
+        $sessionRole === 'super_admin' || (auth()->user()?->isSuperAdmin() ?? false) => 'Super Admin',
+        $isManager => 'Manajer',
+        $sessionRole === 'teknisi' || (auth()->user()?->isTechnician() ?? false) => 'Teknisi',
+        default => 'Karyawan',
+    };
+    $authUser = auth()->user();
+    $scopedBranchId = $authUser?->scopedBranchId();
+    $waitingCount = \App\Models\Report::where('status', \App\Enums\ReportStatus::Menunggu->value)
+        ->when($scopedBranchId, fn ($q) => $q->where('branch_id', $scopedBranchId))
+        ->count();
+    $unreadNotificationsCount = $authUser ? $authUser->unreadNotifications()->count() : 0;
+    $recentNotifications = $authUser ? $authUser->notifications()->latest()->limit(10)->get() : collect();
 @endphp
 
 <header class="capsule-header">
@@ -82,13 +94,70 @@
             @endif
         </nav>
 
-        {{-- Kapsul 3 (Kanan): Info Pengguna & Tombol Keluar Oranye --}}
+        {{-- Kapsul 3 (Kanan): Lonceng Notifikasi, Info Pengguna & Tombol Keluar Oranye --}}
         <div class="nav-capsule user-capsule">
+            {{-- Lonceng Notifikasi Dalam Web --}}
+            <div class="dropdown">
+                <button class="capsule-notif-btn" type="button" id="capsuleNotifDropdown" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifikasi" title="Notifikasi">
+                    <i class="bi bi-bell-fill"></i>
+                    @if($unreadNotificationsCount > 0)
+                        <span class="capsule-notif-badge" id="notif-unread-count">{{ $unreadNotificationsCount > 9 ? '9+' : $unreadNotificationsCount }}</span>
+                    @endif
+                </button>
+                <div class="dropdown-menu dropdown-menu-end shadow notif-dropdown" aria-labelledby="capsuleNotifDropdown">
+                    <div class="notif-dropdown-header">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-bold text-dark" style="font-size: .88rem;">Notifikasi</span>
+                            @if($unreadNotificationsCount > 0)
+                                <span class="badge rounded-pill" style="background: var(--orange); font-size: .7rem;">{{ $unreadNotificationsCount }} baru</span>
+                            @endif
+                        </div>
+                        @if($unreadNotificationsCount > 0)
+                            <form action="{{ route('pemeliharaanalat.notifications.read-all') }}" method="POST" class="m-0">
+                                @csrf
+                                <button type="submit" class="btn btn-link p-0 text-decoration-none fw-semibold" style="font-size: .76rem; color: var(--teal);">
+                                    Tandai semua dibaca
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+
+                    <div class="notif-list">
+                        @forelse($recentNotifications as $notif)
+                            @php
+                                $data = $notif->data;
+                                $isUnread = $notif->read_at === null;
+                                $tone = $data['tone'] ?? 'info';
+                            @endphp
+                            <a href="{{ route('pemeliharaanalat.notifications.read', $notif->id) }}"
+                               class="notif-item {{ $isUnread ? 'unread' : '' }}">
+                                <span class="notif-icon tone-{{ $tone }}">
+                                    <i class="bi {{ $data['icon'] ?? 'bi-bell-fill' }}"></i>
+                                </span>
+                                <span class="notif-body">
+                                    <span class="notif-title">{{ $data['title'] ?? 'Pembaruan Laporan' }}</span>
+                                    <span class="notif-msg">{{ $data['message'] ?? '' }}</span>
+                                    <span class="notif-time">{{ $notif->created_at->diffForHumans() }}</span>
+                                </span>
+                                @if($isUnread)
+                                    <span class="notif-unread-dot" aria-label="Belum dibaca"></span>
+                                @endif
+                            </a>
+                        @empty
+                            <div class="notif-empty">
+                                <i class="bi bi-bell-slash"></i>
+                                <span>Belum ada notifikasi.</span>
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+
             <div class="dropdown">
                 <button class="capsule-user-btn" type="button" id="capsuleUserDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="{{ $userName }} ({{ $userEmail }})">
                     <span class="user-status-dot"></span>
                     <span class="user-name-text">{{ $userFirstName }}</span>
-                    <span class="user-role-chip d-none d-sm-inline-flex">{{ $isManager ? 'Manajer' : 'Karyawan' }}</span>
+                    <span class="user-role-chip d-none d-sm-inline-flex">{{ $roleChipLabel }}</span>
                     <i class="bi bi-chevron-down ms-1" style="font-size: .7rem; opacity: .8;"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="capsuleUserDropdown" style="min-width: 230px;">

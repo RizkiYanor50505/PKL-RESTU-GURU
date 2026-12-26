@@ -16,8 +16,13 @@ class DashboardController extends Controller
     public function __invoke(Request $request): View
     {
         $user = $request->user();
-        $selectedBranchId = $request->filled('branch_id') ? (int) $request->query('branch_id') : null;
-        $branches = Branch::orderBy('name')->get();
+        $scopedBranchId = $user?->scopedBranchId();
+        $isBranchLocked = $scopedBranchId !== null;
+        $selectedBranchId = $scopedBranchId ?? ($request->filled('branch_id') ? (int) $request->query('branch_id') : null);
+        $branches = Branch::query()
+            ->when($scopedBranchId, fn ($q) => $q->where('id', $scopedBranchId))
+            ->orderBy('name')
+            ->get();
         $selectedBranch = $selectedBranchId ? $branches->firstWhere('id', $selectedBranchId) : null;
 
         // Query dasar aset dengan filter cabang jika dipilih
@@ -107,6 +112,7 @@ class DashboardController extends Controller
             'branches',
             'selectedBranch',
             'selectedBranchId',
+            'isBranchLocked',
             'branchBreakdowns',
             'grandTotalMonthlyCost',
             'grandTotalMonthlyServices'

@@ -25,7 +25,15 @@ class UserController extends Controller
             ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->query('branch_id')))
             ->when(
                 in_array($request->query('role'), Role::values(), true),
-                fn ($q) => $q->where('role', $request->query('role'))
+                function ($q) use ($request): void {
+                    $roleFilter = match ($request->query('role')) {
+                        Role::Admin->value => [Role::Admin->value, User::ROLE_MANAGER, User::ROLE_SUPER_ADMIN, 'manajemen'],
+                        Role::Pegawai->value => [Role::Pegawai->value, User::ROLE_EMPLOYEE],
+                        default => [$request->query('role')],
+                    };
+
+                    $q->whereIn('role', $roleFilter);
+                }
             )
             ->orderBy('name')
             ->paginate(10)

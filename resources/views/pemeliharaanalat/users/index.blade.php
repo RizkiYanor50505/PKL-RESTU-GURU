@@ -12,8 +12,10 @@
 
     <section class="card-panel">
         <div class="panel-head">
-            <form method="GET" class="d-flex gap-2 flex-wrap w-100 align-items-center">
-                <div class="input-group input-group-pill" style="max-width:280px">
+            <form method="GET" class="d-flex gap-2 flex-wrap w-100 align-items-center" id="form-user-filter">
+                @if(request('branch_id'))<input type="hidden" name="branch_id" value="{{ request('branch_id') }}">@endif
+                @if(request('role'))<input type="hidden" name="role" value="{{ request('role') }}">@endif
+                <div class="input-group input-group-pill user-search-group">
                     <span class="input-group-text"><i class="bi bi-search"></i></span>
                     <input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari nama atau email...">
                 </div>

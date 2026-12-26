@@ -30,8 +30,8 @@
                         <div class="text-uppercase small opacity-75 fw-bold" style="letter-spacing: .05em">Grand Total Biaya Pemeliharaan (Gabungan Seluruh Cabang)</div>
                         <div class="h2 mb-0 fw-bold" style="color: #14bcad; text-shadow: 0 2px 6px rgba(0,0,0,.3);">{{ rupiah($totalCost) }}</div>
                     </div>
-                    <div class="text-end">
-                        <span class="bdg bdg-gold fs-6 px-3 py-2 fw-semibold">
+                    <div class="text-md-end">
+                        <span class="bdg bdg-gold bdg-wrap fs-6 px-3 py-2 fw-semibold">
                             <i class="bi bi-check-circle-fill me-1" style="color: var(--gold-dark);"></i> Total {{ $totalServices }} kali perbaikan dari {{ $branches->count() }} cabang
                         </span>
                     </div>
@@ -43,37 +43,46 @@
     <section class="card-panel">
         <div class="panel-head">
             <form method="GET" class="row g-2 w-100 align-items-end" id="form-maintenance-filter">
+                @if($filters['branch_id'])<input type="hidden" name="branch_id" value="{{ $filters['branch_id'] }}">@endif
+                @if($filters['asset_id'])<input type="hidden" name="asset_id" value="{{ $filters['asset_id'] }}">@endif
                 {{-- Filter Cabang --}}
                 <div class="col-lg-3 col-md-6">
                     <label class="form-label">Cabang</label>
                     @php $selBranch = $branches->firstWhere('id', (int) $filters['branch_id']); @endphp
-                    <div class="dropdown">
-                        <button class="btn btn-filter-dropdown dropdown-toggle w-100 justify-content-between text-truncate" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <span class="d-inline-flex align-items-center gap-2 text-truncate">
-                                <i class="bi bi-buildings text-teal"></i>
-                                <span class="text-truncate">{{ $selBranch ? $selBranch->name : 'Semua Cabang (Gabungan)' }}</span>
-                            </span>
-                        </button>
-                        <ul class="dropdown-menu shadow w-100" style="min-width: 240px; max-height: 280px; overflow-y: auto;">
-                            <li>
-                                <a class="dropdown-item d-flex align-items-center justify-content-between {{ !$filters['branch_id'] ? 'active' : '' }}"
-                                   href="{{ route('pemeliharaanalat.maintenance.index', array_filter(['date_from' => $filters['date_from'], 'date_to' => $filters['date_to'], 'asset_id' => $filters['asset_id']])) }}">
-                                    <span>Semua Cabang (Gabungan)</span>
-                                    @if(!$filters['branch_id'])<i class="bi bi-check2"></i>@endif
-                                </a>
-                            </li>
-                            <li><hr class="dropdown-divider my-1"></li>
-                            @foreach($branches as $b)
+                    @if(!empty($isBranchLocked) && $selBranch)
+                        <div class="btn btn-filter-dropdown w-100 justify-content-start text-truncate" style="cursor: default;">
+                            <i class="bi bi-buildings text-teal"></i>
+                            <span class="text-truncate">{{ $selBranch->name }}</span>
+                        </div>
+                    @else
+                        <div class="dropdown">
+                            <button class="btn btn-filter-dropdown dropdown-toggle w-100 justify-content-between text-truncate" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="d-inline-flex align-items-center gap-2 text-truncate">
+                                    <i class="bi bi-buildings text-teal"></i>
+                                    <span class="text-truncate">{{ $selBranch ? $selBranch->name : 'Semua Cabang (Gabungan)' }}</span>
+                                </span>
+                            </button>
+                            <ul class="dropdown-menu shadow w-100" style="min-width: 240px; max-height: 280px; overflow-y: auto;">
                                 <li>
-                                    <a class="dropdown-item d-flex align-items-center justify-content-between {{ (int) $filters['branch_id'] === $b->id ? 'active' : '' }}"
-                                       href="{{ route('pemeliharaanalat.maintenance.index', array_filter(['branch_id' => $b->id, 'date_from' => $filters['date_from'], 'date_to' => $filters['date_to'], 'asset_id' => $filters['asset_id']])) }}">
-                                        <span>{{ $b->name }} <span class="small opacity-75">({{ $b->city }})</span></span>
-                                        @if((int) $filters['branch_id'] === $b->id)<i class="bi bi-check2"></i>@endif
+                                    <a class="dropdown-item d-flex align-items-center justify-content-between {{ !$filters['branch_id'] ? 'active' : '' }}"
+                                       href="{{ route('pemeliharaanalat.maintenance.index', array_filter(['date_from' => $filters['date_from'], 'date_to' => $filters['date_to'], 'asset_id' => $filters['asset_id']])) }}">
+                                        <span>Semua Cabang (Gabungan)</span>
+                                        @if(!$filters['branch_id'])<i class="bi bi-check2"></i>@endif
                                     </a>
                                 </li>
-                            @endforeach
-                        </ul>
-                    </div>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                @foreach($branches as $b)
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center justify-content-between {{ (int) $filters['branch_id'] === $b->id ? 'active' : '' }}"
+                                           href="{{ route('pemeliharaanalat.maintenance.index', array_filter(['branch_id' => $b->id, 'date_from' => $filters['date_from'], 'date_to' => $filters['date_to'], 'asset_id' => $filters['asset_id']])) }}">
+                                            <span>{{ $b->name }} <span class="small opacity-75">({{ $b->city }})</span></span>
+                                            @if((int) $filters['branch_id'] === $b->id)<i class="bi bi-check2"></i>@endif
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                 </div>
 
                 {{-- Tanggal Dari --}}

@@ -165,10 +165,35 @@ class User extends Authenticatable
     }
 
     /**
+     * ID cabang terkunci untuk akun non-admin pusat (mis. Teknisi per cabang).
+     * Mengembalikan null jika user berhak melihat seluruh cabang.
+     */
+    public function scopedBranchId(): ?int
+    {
+        if ($this->isSuperAdmin()) {
+            return null;
+        }
+
+        if ($this->isAdmin() && $this->branch_id === null) {
+            return null;
+        }
+
+        return $this->branch_id ? (int) $this->branch_id : null;
+    }
+
+    /**
      * @return BelongsTo<Branch, $this>
      */
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
+    }
+
+    /**
+     * @return HasMany<Report, $this>
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class);
     }
 }

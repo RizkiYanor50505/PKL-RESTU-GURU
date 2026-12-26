@@ -6,8 +6,11 @@ use App\Enums\ReportStatus;
 use App\Models\Asset;
 use App\Models\Report;
 use App\Models\User;
+use App\Notifications\ReportActivityNotification;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -21,7 +24,7 @@ class ReportService
      */
     public function create(array $data, ?User $reporter = null): Report
     {
-        return DB::transaction(function () use ($data, $reporter) {
+        $report = DB::transaction(function () use ($data, $reporter) {
             $asset = Asset::findOrFail($data['asset_id']);
 
             $photoPath = null;
@@ -45,6 +48,10 @@ class ReportService
 
             return $report;
         });
+
+        $this->notifyOnCreated($report, $reporter);
+
+        return $report;
     }
 
     /**
@@ -52,9 +59,12 @@ class ReportService
      *
      * @param  array<string, mixed>  $data
      */
-    public function updateHandling(Report $report, array $data): Report
+    public function updateHandling(Report $report, array $data, ?User $actor = null): Report
     {
-        return DB::transaction(function () use ($report, $data) {
+        $previousStatus = $report->status;
+        $previousTechnicianId = $report->technician_id;
+
+        $report = DB::transaction(function () use ($report, $data) {
             $status = ReportStatus::from($data['status']);
 
             $report->fill([
@@ -72,6 +82,10 @@ class ReportService
 
             return $report;
         });
+
+        $this->notifyOnUpdated($report, $previousStatus, $previousTechnicianId, $actor);
+
+        return $report;
     }
 
     public function delete(Report $report): void
@@ -148,5 +162,103 @@ class ReportService
                 'resolved_at' => null,
             ]),
         };
+    }
+
+    /**
+     * Kirim notifikasi lonceng (database) dan email saat laporan baru dibuat.
+     */
+    private function notifyOnCreated(Report $report, ?User $reporter): void
+    {
+        $recipients = User::query()
+            ->where('is_active', true)
+            ->where(function ($query): void {
+                $query->whereIn('role', [User::ROLE_SUPER_ADMIN, User::ROLE_MANAGER, 'manajemen', 'admin', 'teknisi'])
+                    ->orWhere('division', 'like', '%teknisi%');
+            })
+            ->where(function ($query) use ($report): void {
+                $query->whereNull('branch_id')
+                    ->orWhere('branch_id', $report->branch_id);
+            })
+            ->get()
+            ->when($reporter, fn (Collection $users) => $users->reject(fn (User $u) => $u->is($reporter)))
+            ->unique('id');
+
+        $this->dispatchNotification($recipients, $report, 'created');
+    }
+
+    /**
+     * Kirim notifikasi lonceng (database) dan email saat penanganan/status laporan berubah.
+     */
+    private function notifyOnUpdated(Report $report, ReportStatus $previousStatus, ?int $previousTechnicianId, ?User $actor): void
+    {
+        $statusChanged = $report->status !== $previousStatus;
+        $technicianChanged = $report->technician_id !== null && $report->technician_id !== $previousTechnicianId;
+
+        if (! $statusChanged && ! $technicianChanged) {
+            return;
+        }
+
+        $report->loadMissing(['reporter', 'technician']);
+
+        $event = $statusChanged ? $report->status->value : 'assigned';
+        $recipients = collect();
+
+        if ($report->reporter && $report->reporter->is_active) {
+            $recipients->push($report->reporter);
+        }
+
+        if ($technicianChanged && $report->technician && $report->technician->is_active) {
+            $recipients->push($report->technician);
+        }
+
+        if (in_array($report->status, [ReportStatus::Selesai, ReportStatus::Dibatalkan], true)) {
+            $admins = User::query()
+                ->where('is_active', true)
+                ->whereIn('role', [User::ROLE_SUPER_ADMIN, User::ROLE_MANAGER, 'manajemen', 'admin'])
+                ->where(function ($query) use ($report): void {
+                    $query->whereNull('branch_id')
+                        ->orWhere('branch_id', $report->branch_id);
+                })
+                ->get();
+
+            $recipients = $recipients->merge($admins);
+        }
+
+        $recipients = $recipients
+            ->when($actor, fn (Collection $users) => $users->reject(fn (User $u) => $u->is($actor)))
+            ->unique('id');
+
+        $this->dispatchNotification($recipients, $report, $event);
+    }
+
+    /**
+     * Simpan notifikasi database dulu (selalu berhasil untuk lonceng), lalu kirim email secara aman.
+     *
+     * @param  Collection<int, User>  $recipients
+     */
+    private function dispatchNotification(Collection $recipients, Report $report, string $event): void
+    {
+        foreach ($recipients as $recipient) {
+            try {
+                $recipient->notify(new ReportActivityNotification($report, $event, ['database']));
+            } catch (\Throwable $e) {
+                Log::warning('Gagal menyimpan notifikasi database laporan.', [
+                    'report_id' => $report->id,
+                    'user_id' => $recipient->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+
+            try {
+                $recipient->notify(new ReportActivityNotification($report, $event, ['mail']));
+            } catch (\Throwable $e) {
+                Log::warning('Gagal mengirim notifikasi email laporan (periksa konfigurasi SMTP di .env).', [
+                    'report_id' => $report->id,
+                    'user_id' => $recipient->id,
+                    'email' => $recipient->email,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
     }
 }

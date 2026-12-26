@@ -40,8 +40,8 @@
     <section class="card-panel">
         <div class="panel-head">
             <h2><i class="bi bi-buildings text-primary me-2"></i>Rincian Biaya &amp; Aset Per Cabang</h2>
-            <form method="GET" class="d-flex gap-2">
-                <div class="input-group input-group-sm" style="width:260px">
+            <form method="GET" class="d-flex gap-2 branch-search-form">
+                <div class="input-group input-group-sm branch-search-group">
                     <input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari cabang atau kota...">
                     <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i></button>
                 </div>

@@ -7,13 +7,17 @@ use App\Http\Requests\BranchRequest;
 use App\Models\Branch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class BranchController extends Controller
 {
     public function index(Request $request): View
     {
+        $scopedBranchId = $request->user()?->scopedBranchId();
+
         $branches = Branch::query()
+            ->when($scopedBranchId, fn ($q) => $q->where('id', $scopedBranchId))
             ->search($request->query('q'))
             ->withCount('assets')
             ->orderBy('name')
@@ -66,8 +70,11 @@ class BranchController extends Controller
             ->with('success', "Cabang {$branch->name} berhasil ditambahkan.");
     }
 
-    public function show(Branch $branch): View
+    public function show(Request $request, Branch $branch): View
     {
+        $scopedBranchId = $request->user()?->scopedBranchId();
+        abort_if($scopedBranchId !== null && $branch->id !== $scopedBranchId, 403, 'Anda hanya dapat mengakses data cabang Anda.');
+
         $assets = $branch->assets()
             ->withCount('reports')
             ->orderBy('name')
@@ -112,7 +119,7 @@ class BranchController extends Controller
     {
         $name = $branch->name;
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($branch) {
+        DB::transaction(function () use ($branch) {
             $branch->users()->update(['branch_id' => null]);
             $branch->reports()->delete();
             $branch->assets()->delete();

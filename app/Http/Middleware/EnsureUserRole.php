@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -49,12 +50,32 @@ class EnsureUserRole
             return redirect()->route($targetRoute)->with('access_error', 'Anda tidak memiliki hak akses ke halaman tersebut.');
         }
 
-        if (! auth()->check()) {
-            $email = $request->session()->get('auth_user.email');
-            $user = $email ? \App\Models\User::where('email', $email)->first() : null;
-            if (! $user && $currentRole) {
-                $user = \App\Models\User::where('role', $currentRole)->first() ?? \App\Models\User::first();
+        $sessionUserId = $request->session()->get('auth_user.id');
+        $email = $request->session()->get('auth_user.email');
+        $needsSync = ! auth()->check()
+            || ($email && strtolower((string) auth()->user()?->email) !== strtolower((string) $email));
+
+        if ($needsSync) {
+            $user = null;
+
+            if (is_numeric($sessionUserId)) {
+                $user = User::find((int) $sessionUserId);
             }
+
+            if (! $user && is_string($email) && $email !== '') {
+                $user = User::whereRaw('LOWER(email) = ?', [strtolower($email)])->first();
+            }
+
+            if (! $user && $currentRole) {
+                $roleFallbacks = match ($currentRole) {
+                    'super_admin' => ['super_admin', 'manajer', 'admin'],
+                    'manajer' => ['manajer', 'super_admin', 'admin'],
+                    'teknisi' => ['teknisi'],
+                    default => [$currentRole],
+                };
+                $user = User::whereIn('role', $roleFallbacks)->first() ?? User::first();
+            }
+
             if ($user) {
                 auth()->setUser($user);
                 $request->setUserResolver(fn () => $user);

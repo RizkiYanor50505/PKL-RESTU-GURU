@@ -55,6 +55,7 @@
                                 </li>
                                 <li><hr class="dropdown-divider my-1"></li>
                                 @foreach($branches as $branch)
+                                    @continue($branch->assets->isEmpty())
                                     <li class="dropdown-header text-uppercase small fw-bold px-3 py-1 mt-1 branch-group-header" style="color: var(--teal); background: var(--sage-soft); border-radius: 6px;">
                                         <i class="bi bi-buildings me-1"></i> {{ $branch->name }} ({{ $branch->city }})
                                     </li>
