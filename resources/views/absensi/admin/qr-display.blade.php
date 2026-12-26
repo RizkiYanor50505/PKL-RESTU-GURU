@@ -94,7 +94,7 @@
                     <div class="flex items-center justify-between pt-2 text-[11px] text-muted">
                         <span>Terakhir diperbarui</span>
                         <span id="lastRotatedText" class="font-mono font-bold text-teal tabular-nums">
-                            {{ $lokasi->qr_rotated_at ? $lokasi->qr_rotated_at->timezone(config('attendance.timezone'))->format('H:i:s').' WIB' : 'Baru saja' }}
+                            {{ $lokasi->qr_rotated_at ? $lokasi->qr_rotated_at->timezone(config('attendance.timezone'))->format('H:i:s').' WITA' : 'Baru saja' }}
                         </span>
                     </div>
                 </div>

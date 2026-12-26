@@ -43,7 +43,7 @@ class AttendanceRecapService
      */
     public function monthlyBranchRecap(Lokasi $lokasi, ?string $month = null, ?Collection $preloadedEmployees = null): array
     {
-        $tz = config('attendance.timezone', 'Asia/Jakarta');
+        $tz = config('attendance.timezone', 'Asia/Makassar');
         $parsedMonth = is_string($month) && preg_match('/^\d{4}-\d{2}$/', $month) === 1
             ? Carbon::createFromFormat('Y-m', $month, $tz)->startOfMonth()
             : now($tz)->startOfMonth();
@@ -189,7 +189,7 @@ class AttendanceRecapService
         $xml[] = '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Cabang</Data></Cell><Cell ss:StyleID="MetaValue"><Data ss:Type="String">'.$esc($lokasi->nama_lokasi.' ('.$code.')').'</Data></Cell></Row>';
         $xml[] = '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Periode</Data></Cell><Cell ss:StyleID="MetaValue"><Data ss:Type="String">'.$esc($recap['month_label']).'</Data></Cell></Row>';
         $xml[] = '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Batas Keterlambatan</Data></Cell><Cell ss:StyleID="MetaValue"><Data ss:Type="String">'.$esc($recap['threshold_minutes'].' Menit / Bulan').'</Data></Cell></Row>';
-        $xml[] = '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Diunduh</Data></Cell><Cell ss:StyleID="MetaValue"><Data ss:Type="String">'.$esc(now(config('attendance.timezone'))->format('d-m-Y H:i').' WIB').'</Data></Cell></Row>';
+        $xml[] = '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Diunduh</Data></Cell><Cell ss:StyleID="MetaValue"><Data ss:Type="String">'.$esc(now(config('attendance.timezone'))->format('d-m-Y H:i').' WITA').'</Data></Cell></Row>';
         $xml[] = '<Row/>';
 
         $headers = [

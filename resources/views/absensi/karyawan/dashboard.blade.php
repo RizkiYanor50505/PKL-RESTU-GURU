@@ -23,7 +23,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="inline-flex items-center gap-2 text-xs font-semibold text-teal bg-sage-recessed px-3.5 py-1.5 rounded-full border border-sage-recessedBorder">
                     <span class="w-2 h-2 rounded-full bg-teal" aria-hidden="true"></span>
-                    <span>{{ $lokasi->nama_lokasi }} &middot; {{ config('attendance.shift_start') }}-{{ config('attendance.checkout_opens_at') }} / {{ config('attendance.night_shift_start') }}-{{ config('attendance.night_shift_checkout_opens_at') }} WIB</span>
+                    <span>{{ $lokasi->nama_lokasi }} &middot; {{ config('attendance.shift_start') }}-{{ config('attendance.checkout_opens_at') }} / {{ config('attendance.night_shift_start') }}-{{ config('attendance.night_shift_checkout_opens_at') }} WITA</span>
                 </div>
                 @if ($today === null)
                     <span class="badge-pill badge-orange-solid">
@@ -111,7 +111,7 @@
                                 @elseif ($today !== null && $today->masuk_at !== null)
                                     {{ number_format((float) ($today->masuk_distance ?? 0), 0, ',', '.') }} m
                                 @else
-                                    {{ config('attendance.shift_start') }} WIB
+                                    {{ config('attendance.shift_start') }} WITA
                                 @endif
                             </div>
                         </div>
@@ -119,9 +119,9 @@
                             @if ($today !== null && $today->isLeaveStatus())
                                 {{ strtoupper($today->status) }}
                             @elseif ($today !== null && $today->masuk_at !== null)
-                                {{ $today->masukLocal()->format('H:i:s') }} WIB
+                                {{ $today->masukLocal()->format('H:i:s') }} WITA
                             @else
-                                --:-- WIB
+                                --:-- WITA
                             @endif
                         </div>
                     </div>
@@ -136,9 +136,9 @@
                                     <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-orange shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2h14M5 22h14M7 2v4.5a5 5 0 0 0 5 5 5 5 0 0 0 5-5V2M7 22v-4.5a5 5 0 0 1 5-5 5 5 0 0 1 5 5V22"/></svg>
                                 @endif
                             </div>
-                            <div class="text-[11px] text-muted mt-1">{{ $today?->pulang_at !== null ? number_format($today->pulang_distance, 0, ',', '.').' m' : 'Mulai '.config('attendance.checkout_opens_at').' WIB' }}</div>
+                            <div class="text-[11px] text-muted mt-1">{{ $today?->pulang_at !== null ? number_format($today->pulang_distance, 0, ',', '.').' m' : 'Mulai '.config('attendance.checkout_opens_at').' WITA' }}</div>
                         </div>
-                        <div class="font-mono text-lg font-extrabold text-teal sm:mt-2 tabular-nums">{{ $today?->pulang_at !== null ? $today->pulangLocal()->format('H:i:s').' WIB' : '--:-- WIB' }}</div>
+                        <div class="font-mono text-lg font-extrabold text-teal sm:mt-2 tabular-nums">{{ $today?->pulang_at !== null ? $today->pulangLocal()->format('H:i:s').' WITA' : '--:-- WITA' }}</div>
                     </div>
                 </div>
 

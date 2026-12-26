@@ -9,7 +9,7 @@ return [
     | Atur koordinat kantor lewat .env agar validasi Haversine memakai lokasi nyata.
     */
 
-    'timezone' => env('ATTENDANCE_TIMEZONE', 'Asia/Jakarta'),
+    'timezone' => env('ATTENDANCE_TIMEZONE', 'Asia/Makassar'),
 
     'shift_start' => env('ATTENDANCE_SHIFT_START', '09:00'),
 

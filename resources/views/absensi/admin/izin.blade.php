@@ -32,7 +32,7 @@
                                 <div class="text-sm font-bold text-ink">{{ $leave->user->name }}</div>
                                 <div class="text-xs text-muted mt-0.5">{{ $leave->user->division }} · {{ $leave->jenis }} ({{ $leave->durationDays() }} Hari)</div>
                             </div>
-                            <span class="font-mono text-[11px] text-muted tabular-nums shrink-0">{{ $leave->created_at->timezone(config('attendance.timezone'))->format('d M H:i') }} WIB</span>
+                            <span class="font-mono text-[11px] text-muted tabular-nums shrink-0">{{ $leave->created_at->timezone(config('attendance.timezone'))->format('d M H:i') }} WITA</span>
                         </div>
 
                         <div class="font-mono text-[11px] text-muted tabular-nums">{{ $leave->tgl_mulai->translatedFormat('j M Y') }} - {{ $leave->tgl_selesai->translatedFormat('j M Y') }}</div>

@@ -118,8 +118,8 @@
                                 \App\Models\Presensi::STATUS_EXCUSED => 'Izin',
                                 default => 'Tepat Waktu',
                             };
-                            $masukStr = $log->masuk_at ? $log->masukLocal()->format('H:i').' WIB' : '-';
-                            $pulangStr = $log->pulang_at ? $log->pulangLocal()->format('H:i').' WIB' : '-';
+                            $masukStr = $log->masuk_at ? $log->masukLocal()->format('H:i').' WITA' : '-';
+                            $pulangStr = $log->pulang_at ? $log->pulangLocal()->format('H:i').' WITA' : '-';
                             $distStr = $log->latestDistance() !== null ? number_format($log->latestDistance(), 0, ',', '.').' m' : 'Input Manajemen';
                         @endphp
                         <tr>

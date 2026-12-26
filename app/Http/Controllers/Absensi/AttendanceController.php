@@ -166,7 +166,7 @@ class AttendanceController extends Controller
      */
     public function adminDashboard(Request $request): View
     {
-        $tz = config('attendance.timezone', 'Asia/Jakarta');
+        $tz = config('attendance.timezone', 'Asia/Makassar');
         $now = now($tz);
         $today = $now->toDateString();
 
@@ -238,7 +238,7 @@ class AttendanceController extends Controller
      */
     public function adminRekap(Request $request): View
     {
-        $tz = config('attendance.timezone', 'Asia/Jakarta');
+        $tz = config('attendance.timezone', 'Asia/Makassar');
         $now = now($tz);
 
         $manager = $this->currentUser($request);
@@ -327,7 +327,7 @@ class AttendanceController extends Controller
         }
 
         $user->loadMissing(['lokasi', 'shift']);
-        $tz = config('attendance.timezone', 'Asia/Jakarta');
+        $tz = config('attendance.timezone', 'Asia/Makassar');
         $now = now($tz);
         $selectedMonth = (string) $request->query('month', $now->format('Y-m'));
 
@@ -430,7 +430,7 @@ class AttendanceController extends Controller
                 'radius_meters' => (int) $lokasi->radius_meters,
                 'address' => 'Titik awal cabang',
                 'updated_by' => 'Sistem',
-                'saved_at' => ($lokasi->updated_at ?? now())->timezone(config('attendance.timezone'))->format('d M Y H:i').' WIB',
+                'saved_at' => ($lokasi->updated_at ?? now())->timezone(config('attendance.timezone'))->format('d M Y H:i').' WITA',
             ];
         }
 
@@ -445,7 +445,7 @@ class AttendanceController extends Controller
             'radius_meters' => $newRadius,
             'address' => $address,
             'updated_by' => (string) ($request->session()->get('auth_user.name') ?? 'Manajemen'),
-            'saved_at' => now(config('attendance.timezone'))->format('d M Y H:i').' WIB',
+            'saved_at' => now(config('attendance.timezone'))->format('d M Y H:i').' WITA',
         ];
 
         $latest = $history[0] ?? null;
@@ -546,7 +546,7 @@ class AttendanceController extends Controller
             'success' => true,
             'message' => 'Token QR '.$branch->nama_lokasi.' berhasil diperbarui.',
             'qr_token' => $branch->qr_token,
-            'rotated_at' => $branch->qr_rotated_at?->timezone(config('attendance.timezone'))->format('H:i:s').' WIB',
+            'rotated_at' => $branch->qr_rotated_at?->timezone(config('attendance.timezone'))->format('H:i:s').' WITA',
             'branch_name' => $branch->nama_lokasi,
         ]);
     }
@@ -691,7 +691,7 @@ class AttendanceController extends Controller
         } elseif ($presensi->pulang_at !== null) {
             return $this->reject($result, 7, 'Presensi Hari Ini Lengkap', 'Presensi masuk dan pulang hari ini sudah tercatat.');
         } elseif ($now->lt($now->copy()->setTimeFromTimeString($checkoutOpensAt = $this->checkoutOpensAtFor($presensi)))) {
-            return $this->reject($result, 7, 'Sesi Pulang Belum Dibuka', 'Presensi pulang '.$this->shiftDisplayLabel($presensi).' dibuka pukul '.$checkoutOpensAt.' WIB.');
+            return $this->reject($result, 7, 'Sesi Pulang Belum Dibuka', 'Presensi pulang '.$this->shiftDisplayLabel($presensi).' dibuka pukul '.$checkoutOpensAt.' WITA.');
         } else {
             $presensi->update([
                 'pulang_at' => $now->copy()->utc(),

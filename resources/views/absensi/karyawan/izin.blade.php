@@ -230,7 +230,7 @@
                                 @else
                                     <span class="truncate">Tanpa lampiran</span>
                                 @endif
-                                <span class="tabular-nums shrink-0 whitespace-nowrap">{{ $item->created_at->timezone(config('attendance.timezone'))->format('j M · H:i') }} WIB</span>
+                                <span class="tabular-nums shrink-0 whitespace-nowrap">{{ $item->created_at->timezone(config('attendance.timezone'))->format('j M · H:i') }} WITA</span>
                             </div>
                         @else
                             <div class="text-xs font-semibold {{ $badge[2] }}">

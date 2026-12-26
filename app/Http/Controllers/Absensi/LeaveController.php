@@ -65,7 +65,7 @@ class LeaveController extends Controller
 
         $reason = $validated['alasan'];
         if ($validated['jenis'] === 'Izin Terlambat' && ! empty($validated['jam_tiba'])) {
-            $reason .= ' (Estimasi tiba '.$validated['jam_tiba'].' WIB)';
+            $reason .= ' (Estimasi tiba '.$validated['jam_tiba'].' WITA)';
         }
 
         $path = $request->hasFile('foto_bukti')

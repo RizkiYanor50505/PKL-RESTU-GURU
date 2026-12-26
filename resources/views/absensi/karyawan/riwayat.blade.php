@@ -165,8 +165,8 @@
                             $isLate = $record->isLate();
                             $dateLabel = $record->attendance_date->locale('id')->translatedFormat('l, j F Y');
                             $dateShort = $record->attendance_date->locale('id')->translatedFormat('l, j M Y');
-                            $masukLabel = $record->masukLocal() !== null ? $record->masukLocal()->format('H:i').' WIB' : ucfirst($record->status);
-                            $pulangLabel = $record->pulang_at !== null ? $record->pulangLocal()->format('H:i').' WIB' : ($isLeaveRow ? '-' : 'Belum tercatat');
+                            $masukLabel = $record->masukLocal() !== null ? $record->masukLocal()->format('H:i').' WITA' : ucfirst($record->status);
+                            $pulangLabel = $record->pulang_at !== null ? $record->pulangLocal()->format('H:i').' WITA' : ($isLeaveRow ? '-' : 'Belum tercatat');
                             $statusLabel = $isLeaveRow
                                 ? ucfirst($record->status).' Resmi'
                                 : ($isLate ? 'Terlambat '.$record->late_minutes.' Menit' : 'Hadir Tepat Waktu');

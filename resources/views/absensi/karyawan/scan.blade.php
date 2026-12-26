@@ -202,7 +202,7 @@
                     <div class="sage-subcard p-4 flex items-start justify-between gap-2.5 sm:col-span-2">
                         <div class="min-w-0">
                             <div class="text-xs font-bold text-ink">7. Waktu Server</div>
-                            <div class="font-mono text-xs text-muted mt-1">Asia/Jakarta</div>
+                            <div class="font-mono text-xs text-muted mt-1">{{ config('attendance.timezone') }}</div>
                         </div>
                         <span class="badge-pill badge-teal-solid shrink-0">Sinkron</span>
                     </div>
@@ -629,7 +629,7 @@
     function showSuccess(token, data) {
         setLayer('Qr', token, 'Aktif', true);
         setLayer('Dist', formatMeters(data.distance) + ' (≤ ' + formatMeters(data.radius) + ')', 'Valid', true);
-        el('successTime').textContent = data.server_time + ' WIB';
+        el('successTime').textContent = data.server_time + ' WITA';
         el('successShift').textContent = data.shift_name || '-';
         el('modalSuccessTitle').textContent = data.type_label;
         el('successDistance').textContent = formatMeters(data.distance) + ' (≤ ' + formatMeters(data.radius) + ')';

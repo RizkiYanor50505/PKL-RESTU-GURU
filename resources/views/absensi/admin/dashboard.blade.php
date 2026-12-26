@@ -49,7 +49,7 @@
                 <span class="text-2xl sm:text-3xl font-extrabold font-mono text-teal tabular-nums">{{ $onTimeTodayCount }}</span>
                 <span class="text-xs font-semibold text-muted">orang</span>
             </div>
-            <div class="text-[11px] font-semibold text-muted">Batas {{ config('attendance.late_tolerance') }} WIB</div>
+            <div class="text-[11px] font-semibold text-muted">Batas {{ config('attendance.late_tolerance') }} WITA</div>
         </div>
 
         <div class="sage-card p-5 flex flex-col justify-between gap-2">
@@ -157,7 +157,7 @@
                                 \App\Models\Presensi::STATUS_EXCUSED => 'Izin',
                                 default => 'Tepat Waktu',
                             };
-                            $timeStr = $log->masuk_at ? $log->masukLocal()->format('H:i').' WIB' : 'Seharian';
+                            $timeStr = $log->masuk_at ? $log->masukLocal()->format('H:i').' WITA' : 'Seharian';
                         @endphp
                         <tr class="admin-log-row"
                             data-status="{{ $filterKey }}"
