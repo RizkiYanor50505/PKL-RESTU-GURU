@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -17,11 +18,13 @@ class AuthController extends Controller
         $role = $request->session()->get('auth_role');
         $targetModule = $request->query('module');
 
+        $hasAbsensiTables = Schema::hasTable('lokasis');
+
         if ($role) {
             if ($targetModule === 'chatbotwa') {
                 return redirect()->route('chatbotwa.dashboard');
             }
-            if ($targetModule === 'pemeliharaanalat') {
+            if ($targetModule === 'pemeliharaanalat' || ! $hasAbsensiTables) {
                 return redirect()->route('pemeliharaanalat.dashboard');
             }
             if ($targetModule === 'penyewaanreklame') {
@@ -37,9 +40,10 @@ class AuthController extends Controller
                 : redirect()->route('karyawan.dashboard');
         }
 
+        $defaultModule = $hasAbsensiTables ? 'absensi' : 'pemeliharaanalat';
         $validModule = in_array($targetModule, ['absensi', 'chatbotwa', 'pemeliharaanalat', 'penyewaanreklame'], true)
             ? $targetModule
-            : 'absensi';
+            : $defaultModule;
 
         return view('login', [
             'selectedModule' => $validModule,
@@ -62,10 +66,13 @@ class AuthController extends Controller
         $explicitRole = $validated['role'] ?? null;
         $targetModule = $validated['module'] ?? 'absensi';
 
-        $dbUser = User::query()
-            ->with('lokasi')
-            ->whereRaw('LOWER(email) = ?', [$email])
-            ->first();
+        $hasAbsensiTables = Schema::hasTable('lokasis');
+
+        $dbUserQuery = User::query()->whereRaw('LOWER(email) = ?', [$email]);
+        if ($hasAbsensiTables) {
+            $dbUserQuery->with('lokasi');
+        }
+        $dbUser = $dbUserQuery->first();
 
         if ($dbUser !== null) {
             if (! $dbUser->is_active) {
@@ -102,7 +109,7 @@ class AuthController extends Controller
                 'nik' => $dbUser->nik ?: 'USR-'.$dbUser->id,
                 'division' => $division,
                 'lokasi_id' => $dbUser->lokasi_id,
-                'branch_name' => $isSuperAdmin ? 'Semua Cabang (Pusat)' : ($dbUser->lokasi?->nama_lokasi ?? 'Cabang Belum Ditentukan'),
+                'branch_name' => $isSuperAdmin ? 'Semua Cabang (Pusat)' : (($hasAbsensiTables ? $dbUser->lokasi?->nama_lokasi : $dbUser->branch?->name) ?? 'Cabang Belum Ditentukan'),
                 'role_label' => $roleLabel,
                 'profile_photo' => $dbUser->profile_photo,
             ]);
@@ -119,7 +126,10 @@ class AuthController extends Controller
                 || str_contains($email, 'hrd')
             );
 
-            $fallbackQuery = User::query()->with('lokasi')->orderBy('id');
+            $fallbackQuery = User::query()->orderBy('id');
+            if ($hasAbsensiTables) {
+                $fallbackQuery->with('lokasi');
+            }
             if ($isSuperAdmin) {
                 $fallbackQuery->where('role', 'super_admin');
             } elseif ($isTechnician) {
@@ -167,7 +177,7 @@ class AuthController extends Controller
                 'nik' => $fallbackUser?->nik ?? $defaultNik,
                 'division' => $fallbackUser?->division ?? $defaultDivision,
                 'lokasi_id' => $fallbackUser?->lokasi_id,
-                'branch_name' => $isSuperAdmin ? 'Semua Cabang (Pusat)' : ($fallbackUser?->lokasi?->nama_lokasi ?? 'Cabang Banjarmasin'),
+                'branch_name' => $isSuperAdmin ? 'Semua Cabang (Pusat)' : (($hasAbsensiTables ? $fallbackUser?->lokasi?->nama_lokasi : $fallbackUser?->branch?->name) ?? 'Cabang Banjarmasin'),
                 'role_label' => $roleLabel,
                 'profile_photo' => $fallbackUser?->profile_photo,
             ]);
@@ -177,7 +187,7 @@ class AuthController extends Controller
             return redirect()->route('chatbotwa.dashboard');
         }
 
-        if ($targetModule === 'pemeliharaanalat') {
+        if ($targetModule === 'pemeliharaanalat' || ! $hasAbsensiTables) {
             return redirect()->route('pemeliharaanalat.dashboard');
         }
 

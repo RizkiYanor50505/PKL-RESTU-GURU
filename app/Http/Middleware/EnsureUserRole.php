@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserRole
@@ -47,11 +48,13 @@ class EnsureUserRole
                 ], 403);
             }
 
-            $targetRoute = match ($currentRole) {
-                'super_admin', 'manajer' => 'admin.dashboard',
-                'teknisi' => 'pemeliharaanalat.dashboard',
-                default => 'karyawan.dashboard',
-            };
+            $targetRoute = ! Schema::hasTable('lokasis')
+                ? 'pemeliharaanalat.dashboard'
+                : match ($currentRole) {
+                    'super_admin', 'manajer' => 'admin.dashboard',
+                    'teknisi' => 'pemeliharaanalat.dashboard',
+                    default => 'karyawan.dashboard',
+                };
 
             return redirect()->route($targetRoute)->with('access_error', 'Anda tidak memiliki hak akses ke halaman tersebut.');
         }

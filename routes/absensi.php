@@ -6,6 +6,7 @@ use App\Http\Controllers\Absensi\ProfileController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,6 +18,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function (Request $request) {
     $role = $request->session()->get('auth_role');
+
+    if ($role && ! Schema::hasTable('lokasis')) {
+        return redirect()->route('pemeliharaanalat.dashboard');
+    }
 
     if (in_array($role, ['super_admin', 'manajer', 'manajemen'], true)) {
         return redirect()->route('admin.dashboard');
