@@ -250,7 +250,7 @@
     @include('penyewaanreklame.partials.due_alert', ['dueAlerts' => $dueAlerts])
 
     {{-- Header 3 Kapsul Mengambang Sesuai DESIGN.md --}}
-    <header class="sticky top-0 z-30 pt-3 pb-2">
+    <header class="sticky top-0 z-[1050] pt-3 pb-2">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
             {{-- Kapsul 1: Brand --}}
             <a href="{{ $isLoggedIn ? route('penyewaanreklame.dashboard') : route('penyewaanreklame.katalog') }}"
@@ -334,7 +334,7 @@
 
     {{-- Bottom Dock Mobile Mengambang (< lg) Sesuai DESIGN.md --}}
     @if ($isLoggedIn)
-        <nav class="fixed inset-x-3 bottom-3 z-40 lg:hidden">
+        <nav class="fixed inset-x-3 bottom-3 z-[1060] lg:hidden">
             <div class="nav-pill mx-auto flex max-w-md items-center justify-around gap-1 px-2 py-1.5">
                 @foreach ($navItems as $item)
                     <a href="{{ route($item['route']) }}"
