@@ -71,6 +71,29 @@ class AuthController extends Controller
         $explicitRole = $validated['role'] ?? null;
         $targetModule = $validated['module'] ?? 'absensi';
 
+        if ($targetModule === 'chatbotwa') {
+            $botEmail = strtolower(trim((string) config('services.chatbotwa.email', '')));
+            $botPassword = (string) config('services.chatbotwa.password', '');
+
+            if ($botEmail !== '' && $botPassword !== '' && hash_equals($botEmail, $email) && hash_equals($botPassword, $validated['password'])) {
+                $request->session()->put('auth_role', 'supervisor');
+                $request->session()->put('auth_user', [
+                    'id' => 0,
+                    'name' => (string) config('services.chatbotwa.name', 'Admin Chatbot WA'),
+                    'email' => $botEmail,
+                    'nik' => 'BOT-WA',
+                    'division' => 'Chatbot WA',
+                    'lokasi_id' => null,
+                    'branch_name' => 'Pusat',
+                    'role_label' => 'Admin Chatbot WA',
+                    'profile_photo' => null,
+                ]);
+                $request->session()->regenerate();
+
+                return redirect()->route('chatbotwa.dashboard');
+            }
+        }
+
         $hasAbsensiTables = Schema::hasTable('lokasis');
 
         $dbUserQuery = User::query()->whereRaw('LOWER(email) = ?', [$email]);
