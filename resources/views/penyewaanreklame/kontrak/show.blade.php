@@ -352,12 +352,12 @@
 
             @if ($kontrak->status_kontrak === 'aktif')
                 <div class="sage-card p-5">
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <h2 class="text-sm font-bold uppercase tracking-wide text-teal">
                             Konfirmasi Perpanjangan &amp; Penurunan Materi
                         </h2>
                         @if ($sisaHari !== null)
-                            <span class="rounded-full px-3 py-0.5 font-mono text-xs font-semibold text-white tabular-nums {{ $sisaHari <= 14 ? 'bg-orange' : 'bg-teal' }}">
+                            <span class="shrink-0 whitespace-nowrap rounded-full px-3 py-1 font-mono text-xs font-semibold text-white tabular-nums {{ $sisaHari <= 14 ? 'bg-orange' : 'bg-teal' }}">
                                 {{ $sisaHari <= 0 ? 'Kontrak telah berakhir' : "Sisa {$sisaHari} hari" }}
                             </span>
                         @endif
