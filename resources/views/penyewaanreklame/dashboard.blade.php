@@ -8,6 +8,7 @@
     @php
         $okupansiPct = $summary['total'] > 0 ? round(($summary['tersewa'] / $summary['total']) * 100) : 0;
         $tersediaPct = $summary['total'] > 0 ? round(($summary['tersedia'] / $summary['total']) * 100) : 0;
+        $canManageReklame = \App\Support\PenyewaanReklame\ReklameAccess::canManage(request());
     @endphp
 
     <div class="space-y-6">
@@ -100,11 +101,11 @@
                                 </div>
 
                                 <div class="mt-3 flex gap-2">
-                                    <a href="{{ route('penyewaanreklame.titik-reklame.show', $item) }}"
+                                    <a href="{{ $canManageReklame ? route('penyewaanreklame.titik-reklame.show', $item) : route('penyewaanreklame.katalog.show', $item) }}"
                                        class="btn-secondary flex-1 text-center text-xs">
                                         Detail Titik
                                     </a>
-                                    @if ($kontrak)
+                                    @if ($kontrak && $canManageReklame)
                                         <a href="{{ route('penyewaanreklame.kontrak.show', $kontrak) }}"
                                            class="btn-teal flex-1 text-center text-xs">
                                             Kelola Kontrak
@@ -173,17 +174,23 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5 border-t border-sage-border pt-4">
-                    <a href="{{ route('penyewaanreklame.kontrak.create') }}"
-                       class="btn-cta gap-2 px-5 text-xs">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                        </svg>
-                        <span>Buat Surat Penawaran</span>
-                    </a>
-                    <a href="{{ route('penyewaanreklame.titik-reklame.create') }}"
-                       class="btn-secondary gap-1.5 px-4 text-xs">
-                        <span>Tambah Titik</span>
-                    </a>
+                    @if ($canManageReklame)
+                        <a href="{{ route('penyewaanreklame.kontrak.create') }}"
+                           class="btn-cta gap-2 px-5 text-xs">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            <span>Buat Surat Penawaran</span>
+                        </a>
+                        <a href="{{ route('penyewaanreklame.titik-reklame.create') }}"
+                           class="btn-secondary gap-1.5 px-4 text-xs">
+                            <span>Tambah Titik</span>
+                        </a>
+                    @else
+                        <span class="inline-flex items-center gap-1.5 rounded-full border border-sage-border bg-sage-recessed px-3.5 py-2 text-xs font-semibold text-muted">
+                            Mode Lihat Saja &mdash; Dashboard &amp; Laporan
+                        </span>
+                    @endif
                     <a href="{{ route('penyewaanreklame.laporan.index') }}"
                        class="btn-teal gap-1.5 px-4 text-xs">
                         <span>Laporan &amp; Ekspor</span>
@@ -302,10 +309,12 @@
                                     @endif
                                 </div>
                             </div>
-                            <a href="{{ route('penyewaanreklame.kontrak.show', $kontrak) }}"
-                               class="shrink-0 rounded-full border border-teal bg-sage-soft px-3 py-1 font-semibold text-teal transition hover:bg-sage">
-                                Kelola
-                            </a>
+                            @if ($canManageReklame)
+                                <a href="{{ route('penyewaanreklame.kontrak.show', $kontrak) }}"
+                                   class="shrink-0 rounded-full border border-teal bg-sage-soft px-3 py-1 font-semibold text-teal transition hover:bg-sage">
+                                    Kelola
+                                </a>
+                            @endif
                         </div>
                     @empty
                         <p class="py-6 text-xs text-muted">Belum ada kontrak sewa yang berakhir dalam 14 hari ke depan.</p>
@@ -334,10 +343,12 @@
                                     Habis {{ optional($kontrak->tgl_berakhir)->format('d M Y') }} &mdash; siap dicopot
                                 </div>
                             </div>
-                            <a href="{{ route('penyewaanreklame.kontrak.show', $kontrak) }}"
-                               class="shrink-0 rounded-full bg-orange px-3 py-1 font-semibold text-white transition hover:bg-orange-hover">
-                                Copot
-                            </a>
+                            @if ($canManageReklame)
+                                <a href="{{ route('penyewaanreklame.kontrak.show', $kontrak) }}"
+                                   class="shrink-0 rounded-full bg-orange px-3 py-1 font-semibold text-white transition hover:bg-orange-hover">
+                                    Copot
+                                </a>
+                            @endif
                         </div>
                     @empty
                         <p class="py-6 text-xs text-muted">Belum ada materi iklan yang menunggu pencopotan lapangan.</p>
@@ -367,7 +378,7 @@
                                     &ndash; {{ optional($rev->tgl_tayang_berakhir)->format('d M Y') ?? 'Berjalan' }}
                                 </div>
                             </div>
-                            @if ($rev->kontrakSewa)
+                            @if ($rev->kontrakSewa && $canManageReklame)
                                 <a href="{{ route('penyewaanreklame.kontrak.show', $rev->kontrakSewa) }}"
                                    class="shrink-0 rounded-full border border-teal bg-sage-soft px-3 py-1 font-semibold text-teal transition hover:bg-sage">
                                     Detail

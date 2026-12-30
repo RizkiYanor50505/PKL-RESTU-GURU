@@ -25,12 +25,19 @@
         </div>
 
         <div class="mt-3 max-h-44 space-y-2 overflow-y-auto pr-1">
+            @php
+                $canManageAlert = \App\Support\PenyewaanReklame\ReklameAccess::canManage(request());
+            @endphp
             @foreach ($dueAlerts->take(4) as $alertKontrak)
                 @php
                     $sisaAlert = (int) now()->startOfDay()->diffInDays($alertKontrak->tgl_berakhir, false);
                 @endphp
-                <a href="{{ route('penyewaanreklame.kontrak.show', $alertKontrak) }}"
-                   class="block rounded-xl border border-white/10 bg-teal/35 p-2.5 text-xs transition hover:bg-teal/55">
+                @if ($canManageAlert)
+                    <a href="{{ route('penyewaanreklame.kontrak.show', $alertKontrak) }}"
+                       class="block rounded-xl border border-white/10 bg-teal/35 p-2.5 text-xs transition hover:bg-teal/55">
+                @else
+                    <div class="block rounded-xl border border-white/10 bg-teal/35 p-2.5 text-xs">
+                @endif
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-mono font-bold text-white tabular-nums">{{ $alertKontrak->titikReklame->kode_titik ?? '-' }}</span>
                         <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums {{ $sisaAlert <= 0 ? 'bg-orange text-white' : 'bg-teal-active text-white' }}">
@@ -38,7 +45,11 @@
                         </span>
                     </div>
                     <div class="mt-0.5 truncate text-[#EAF0EE]">{{ $alertKontrak->klien->nama_klien ?? '-' }}</div>
-                </a>
+                @if ($canManageAlert)
+                    </a>
+                @else
+                    </div>
+                @endif
             @endforeach
         </div>
 

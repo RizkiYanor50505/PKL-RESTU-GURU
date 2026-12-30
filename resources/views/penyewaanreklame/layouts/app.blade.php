@@ -201,38 +201,49 @@
     @php
         $isLoggedIn = is_string(session('auth_role')) && session('auth_role') !== '';
         $isPublicView = request()->routeIs('penyewaanreklame.katalog*');
+        $canManageReklame = $isLoggedIn && \App\Support\PenyewaanReklame\ReklameAccess::canManage(request());
+        $isReadOnlyReklame = $isLoggedIn && \App\Support\PenyewaanReklame\ReklameAccess::isReadOnly(request());
         $navItems = [
             [
                 'label' => 'Beranda',
                 'route' => 'penyewaanreklame.dashboard',
                 'active' => request()->routeIs('penyewaanreklame.dashboard'),
+                'manage_only' => false,
                 'icon' => '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
             ],
             [
                 'label' => 'Titik Reklame',
                 'route' => 'penyewaanreklame.titik-reklame.index',
                 'active' => request()->routeIs('penyewaanreklame.titik-reklame.*'),
+                'manage_only' => true,
                 'icon' => '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>',
             ],
             [
                 'label' => 'Klien',
                 'route' => 'penyewaanreklame.klien.index',
                 'active' => request()->routeIs('penyewaanreklame.klien.*'),
+                'manage_only' => true,
                 'icon' => '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M23 21v-2a4 4 0 00-3-3.87"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 3.13a4 4 0 010 7.75"/></svg>',
             ],
             [
                 'label' => 'Kontrak',
                 'route' => 'penyewaanreklame.kontrak.index',
                 'active' => request()->routeIs('penyewaanreklame.kontrak.*'),
+                'manage_only' => true,
                 'icon' => '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>',
             ],
             [
                 'label' => 'Laporan',
                 'route' => 'penyewaanreklame.laporan.index',
                 'active' => request()->routeIs('penyewaanreklame.laporan.*'),
+                'manage_only' => false,
                 'icon' => '<svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M7 15v-4m5 4V7m5 8v-6"/></svg>',
             ],
         ];
+        $navItems = array_values(array_filter(
+            $navItems,
+            fn (array $item): bool => ! $item['manage_only'] || $canManageReklame
+        ));
 
         $dueAlerts = collect();
         if ($isLoggedIn && ! $isPublicView && \Illuminate\Support\Facades\Schema::hasTable('adv_kontrak_sewa')) {
@@ -302,7 +313,9 @@
 
                     <div class="hidden text-right leading-tight md:block">
                         <div class="text-xs font-semibold text-[#F8FAFC]">{{ session('auth_user.name', 'Admin') }}</div>
-                        <div class="font-mono text-[10px] uppercase text-[#CCFBF1]">{{ session('auth_role') }}</div>
+                        <div class="font-mono text-[10px] uppercase text-[#CCFBF1]">
+                            {{ session('auth_role') }}@if ($isReadOnlyReklame) &middot; LIHAT SAJA @endif
+                        </div>
                     </div>
 
                     <form method="POST" action="{{ route('logout') }}">
