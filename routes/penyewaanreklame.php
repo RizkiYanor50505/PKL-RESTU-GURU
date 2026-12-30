@@ -5,6 +5,7 @@ use App\Http\Controllers\PenyewaanReklame\KlienController;
 use App\Http\Controllers\PenyewaanReklame\KontrakSewaController;
 use App\Http\Controllers\PenyewaanReklame\LaporanController;
 use App\Http\Controllers\PenyewaanReklame\PembayaranController;
+use App\Http\Controllers\PenyewaanReklame\ReklameAuthController;
 use App\Http\Controllers\PenyewaanReklame\RevisualController;
 use App\Http\Controllers\PenyewaanReklame\TitikReklameController;
 use App\Http\Middleware\EnsureReklamePermission;
@@ -18,6 +19,19 @@ use Illuminate\Support\Facades\Route;
 | Prefix URL /penyewaanreklame, nama route penyewaanreklame.*, middleware role:karyawan,manajer.
 | Semua rute modul ini ditulis di file ini saja.
 */
+
+// Login khusus modul Penyewaan Reklame (mendukung verifikasi DB & role Supervisor/Admin/Manajer/Owner)
+Route::get('/login', [ReklameAuthController::class, 'showLogin'])
+    ->name('login')
+    ->withoutMiddleware([EnsureUserRole::class]);
+
+Route::post('/login', [ReklameAuthController::class, 'login'])
+    ->name('login.submit')
+    ->withoutMiddleware([EnsureUserRole::class]);
+
+Route::post('/logout', [ReklameAuthController::class, 'logout'])
+    ->name('logout')
+    ->withoutMiddleware([EnsureUserRole::class]);
 
 // Rute Public View (Tanpa Login - dibagikan ke calon klien)
 Route::get('/katalog', [TitikReklameController::class, 'katalog'])

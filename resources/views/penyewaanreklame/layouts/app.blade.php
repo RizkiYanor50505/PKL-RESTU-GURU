@@ -316,11 +316,11 @@
                     <div class="hidden text-right leading-tight md:block">
                         <div class="text-xs font-semibold text-[#F8FAFC]">{{ session('auth_user.name', 'Admin') }}</div>
                         <div class="font-mono text-[10px] uppercase text-[#CCFBF1]">
-                            {{ session('auth_role') }}@if ($isReadOnlyReklame) &middot; LIHAT SAJA @endif
+                            {{ str_replace('_', ' ', \App\Support\PenyewaanReklame\ReklameAccess::resolveRole(request()) ?? session('auth_role')) }}@if ($isReadOnlyReklame) &middot; LIHAT SAJA @endif
                         </div>
                     </div>
 
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ session('reklame_login') ? route('penyewaanreklame.logout') : route('logout') }}">
                         @csrf
                         <button type="submit"
                                 class="inline-flex h-8 items-center gap-1.5 rounded-full bg-orange px-3.5 text-xs font-bold text-white transition hover:bg-orange-hover">
