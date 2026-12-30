@@ -12,7 +12,11 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="{{ asset('css/rgp.css') }}?v={{ file_exists(public_path('css/rgp.css')) ? filemtime(public_path('css/rgp.css')) : time() }}" rel="stylesheet">
+    @php
+        $rgpCssPath = base_path('public/css/rgp.css');
+        $rgpCssVer = is_file($rgpCssPath) ? filemtime($rgpCssPath) : time();
+    @endphp
+    <link href="{{ route('pemeliharaanalat.style', ['v' => $rgpCssVer]) }}" rel="stylesheet">
     @stack('styles')
 </head>
 <body>

@@ -366,6 +366,13 @@ class PemeliharaanAlatRevisionTest extends TestCase
             ->assertSee('pagination-bar')
             ->assertSee('rgp-pagination')
             ->assertSee('Menampilkan 1–10 dari 85 aset');
+
+        $this->actingAsPortalUser($manager)
+            ->get(route('pemeliharaanalat.style'))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/css; charset=UTF-8')
+            ->assertSee('.asset-picker-menu', false)
+            ->assertSee('.report-search-group', false);
     }
 
     public function test_full_report_lifecycle_print_and_maintenance_export_work_without_errors(): void

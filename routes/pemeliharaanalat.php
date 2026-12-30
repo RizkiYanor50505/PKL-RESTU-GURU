@@ -14,6 +14,17 @@ Route::pattern('asset', '[0-9]+');
 Route::pattern('branch', '[0-9]+');
 Route::pattern('report', '[0-9]+');
 
+// Sajikan CSS langsung dari repo Laravel agar selalu sinkron setelah git pull
+// meskipun folder public_html hosting terpisah dari folder public/ repo.
+Route::get('/rgp.css', function () {
+    $path = base_path('public/css/rgp.css');
+    abort_unless(is_file($path), 404);
+
+    return response((string) file_get_contents($path), 200, [
+        'Content-Type' => 'text/css; charset=UTF-8',
+    ]);
+})->name('style');
+
 /*
 |--------------------------------------------------------------------------
 | Modul Pelaporan & Pemeliharaan Alat
