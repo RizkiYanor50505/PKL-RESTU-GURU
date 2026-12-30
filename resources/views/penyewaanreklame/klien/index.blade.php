@@ -109,7 +109,8 @@
                     <form method="POST" action="{{ route('penyewaanreklame.klien.destroy', $klien) }}"
                           class="flex-1"
                           data-confirm="Yakin ingin menghapus klien {{ $klien->nama_klien }}?"
-                          onsubmit="return confirm(this.dataset.confirm)">
+                          data-confirm-title="Hapus Data Klien?"
+                          data-confirm-ok="Ya, Hapus">
                         @csrf
                         @method('DELETE')
                         <button type="submit"
@@ -196,7 +197,8 @@
                                     </a>
                                     <form method="POST" action="{{ route('penyewaanreklame.klien.destroy', $klien) }}"
                                           data-confirm="Yakin ingin menghapus klien {{ $klien->nama_klien }}?"
-                                          onsubmit="return confirm(this.dataset.confirm)">
+                                          data-confirm-title="Hapus Data Klien?"
+                                          data-confirm-ok="Ya, Hapus">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"

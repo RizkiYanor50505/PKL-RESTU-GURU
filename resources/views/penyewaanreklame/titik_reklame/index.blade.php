@@ -265,7 +265,8 @@
                             <form method="POST" action="{{ route('penyewaanreklame.titik-reklame.force-delete', $titik->id) }}"
                                   class="flex-1"
                                   data-confirm="Hapus PERMANEN titik {{ $titik->kode_titik }}? Data dan foto tidak bisa dipulihkan lagi."
-                                  onsubmit="return confirm(this.dataset.confirm)">
+                                  data-confirm-title="Hapus Permanen Titik?"
+                                  data-confirm-ok="Ya, Hapus Permanen">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn-cta w-full text-xs" style="min-height: 38px;">
@@ -440,7 +441,8 @@
                                         @if (! $hasHistory)
                                             <form method="POST" action="{{ route('penyewaanreklame.titik-reklame.force-delete', $titik->id) }}"
                                                   data-confirm="Hapus PERMANEN titik {{ $titik->kode_titik }}? Data dan foto tidak bisa dipulihkan lagi."
-                                                  onsubmit="return confirm(this.dataset.confirm)">
+                                                  data-confirm-title="Hapus Permanen Titik?"
+                                                  data-confirm-ok="Ya, Hapus Permanen">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit"
@@ -505,7 +507,10 @@
             <i class="ph ph-pencil-simple text-sm text-teal"></i>
             Edit Titik
         </a>
-        <form id="siprKebabDeleteForm" method="POST" action="#">
+        <form id="siprKebabDeleteForm" method="POST" action="#"
+              data-confirm="Arsipkan titik ini?"
+              data-confirm-title="Arsipkan Titik Reklame?"
+              data-confirm-ok="Ya, Arsipkan">
             @csrf
             @method('DELETE')
             <button type="submit" role="menuitem"
@@ -631,12 +636,7 @@
                 activeTrigger = trigger;
             }
 
-            deleteForm?.addEventListener('submit', (e) => {
-                const msg = deleteForm.dataset.confirm || 'Arsipkan titik ini?';
-                if (!confirm(msg)) {
-                    e.preventDefault();
-                    return;
-                }
+            deleteForm?.addEventListener('submit', () => {
                 closeMenu();
             });
 

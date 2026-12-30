@@ -51,7 +51,9 @@
 
         @if (in_array($kontrak->status_kontrak, ['penawaran', 'acc', 'aktif'], true))
             <form method="POST" action="{{ route('penyewaanreklame.kontrak.batal', $kontrak) }}"
-                  onsubmit="return confirm('Batalkan penawaran/kontrak ini?')">
+                  data-confirm="Batalkan penawaran/kontrak ini?"
+                  data-confirm-title="Batalkan Transaksi?"
+                  data-confirm-ok="Ya, Batalkan">
                 @csrf
                 @method('PATCH')
                 <button type="submit" class="btn-cta px-4 text-xs" style="min-height: 38px;">
@@ -386,7 +388,10 @@
                         @endif
 
                         <form method="POST" action="{{ route('penyewaanreklame.kontrak.turunkan-materi', $kontrak) }}"
-                              onsubmit="return confirm('Konfirmasi materi sudah dicopot dan kembalikan status papan ke Tersedia?')">
+                              data-confirm="Konfirmasi materi sudah dicopot dan kembalikan status papan ke Tersedia?"
+                              data-confirm-title="Selesaikan Kontrak &amp; Turunkan Materi?"
+                              data-confirm-ok="Ya, Konfirmasi"
+                              data-confirm-tone="teal">
                             @csrf
                             @method('PATCH')
                             <button type="submit" class="btn-cta px-4 text-xs">
@@ -487,7 +492,9 @@
                                         </div>
                                     </div>
                                     <form method="POST" action="{{ route('penyewaanreklame.revisual.destroy', $rev) }}"
-                                          onsubmit="return confirm('Hapus catatan revisual ini?')">
+                                          data-confirm="Hapus catatan revisual ini?"
+                                          data-confirm-title="Hapus Catatan Revisual?"
+                                          data-confirm-ok="Ya, Hapus">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="font-semibold text-orange-text hover:underline">Hapus</button>
@@ -575,7 +582,9 @@
                         </div>
 
                         <form method="POST" action="{{ route('penyewaanreklame.pembayaran.destroy', $bayar) }}"
-                              onsubmit="return confirm('Hapus catatan pembayaran ini?')">
+                              data-confirm="Hapus catatan pembayaran ini?"
+                              data-confirm-title="Hapus Catatan Pembayaran?"
+                              data-confirm-ok="Ya, Hapus">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="font-semibold text-orange-text hover:underline">Hapus</button>

@@ -374,6 +374,7 @@
         </div>
     </footer>
 
+    @include('penyewaanreklame.partials.confirm_modal')
     @stack('scripts')
 </body>
 </html>
