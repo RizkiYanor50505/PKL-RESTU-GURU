@@ -7,6 +7,7 @@ use App\Http\Controllers\PenyewaanReklame\Concerns\ResolvesSessionUser;
 use App\Models\Klien;
 use App\Models\KontrakSewa;
 use App\Models\TitikReklame;
+use App\Support\PenyewaanReklame\ImageCompressor;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -680,7 +681,7 @@ class TitikReklameController extends Controller
                 Storage::disk('public')->delete($currentFoto);
             }
 
-            return $request->file('foto_papan')->store('penyewaanreklame/titik', 'public');
+            return ImageCompressor::storeOptimized($request->file('foto_papan'), 'penyewaanreklame/titik', 'public');
         }
 
         return $currentFoto;

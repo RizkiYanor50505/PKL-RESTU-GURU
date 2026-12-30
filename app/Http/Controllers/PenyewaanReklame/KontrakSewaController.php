@@ -7,6 +7,7 @@ use App\Http\Controllers\PenyewaanReklame\Concerns\ResolvesSessionUser;
 use App\Models\Klien;
 use App\Models\KontrakSewa;
 use App\Models\TitikReklame;
+use App\Support\PenyewaanReklame\ImageCompressor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -377,6 +378,6 @@ class KontrakSewaController extends Controller
             Storage::disk('public')->delete($existingPath);
         }
 
-        return $request->file($field)->store($directory, 'public');
+        return ImageCompressor::storeOptimized($request->file($field), $directory, 'public');
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\PenyewaanReklame\Concerns\ResolvesSessionUser;
 use App\Models\KontrakSewa;
 use App\Models\Revisual;
+use App\Support\PenyewaanReklame\ImageCompressor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,7 @@ class RevisualController extends Controller
         ]);
 
         $fotoPath = $request->hasFile('foto_terpasang')
-            ? $request->file('foto_terpasang')->store('penyewaanreklame/revisual', 'public')
+            ? ImageCompressor::storeOptimized($request->file('foto_terpasang'), 'penyewaanreklame/revisual', 'public')
             : null;
 
         DB::transaction(function () use ($kontrak, $validated, $fotoPath): void {

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\PenyewaanReklame\Concerns\ResolvesSessionUser;
 use App\Models\KontrakSewa;
 use App\Models\Pembayaran;
+use App\Support\PenyewaanReklame\ImageCompressor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -28,7 +29,7 @@ class PembayaranController extends Controller
 
         $buktiPath = null;
         if ($request->hasFile('bukti_pembayaran')) {
-            $buktiPath = $request->file('bukti_pembayaran')->store('penyewaanreklame/pembayaran', 'public');
+            $buktiPath = ImageCompressor::storeOptimized($request->file('bukti_pembayaran'), 'penyewaanreklame/pembayaran', 'public');
         }
 
         $kontrak->pembayarans()->create([
