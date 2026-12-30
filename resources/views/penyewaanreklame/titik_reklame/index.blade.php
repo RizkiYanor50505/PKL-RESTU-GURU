@@ -1,6 +1,6 @@
 @extends('penyewaanreklame.layouts.app')
 
-@section('title', $showArchive ? 'Arsip Titik Reklame Terhapus' : 'Daftar Titik Reklame')
+@section('title', $showArchive ? 'Arsip Titik Reklame' : 'Daftar Titik Reklame')
 
 @section('content')
     @include('penyewaanreklame.partials.flash')
@@ -13,13 +13,13 @@
                 @if ($showArchive)
                     <a href="{{ route('penyewaanreklame.titik-reklame.index') }}" class="hover:text-teal">Master Titik Reklame</a>
                     <span>/</span>
-                    <span class="font-semibold text-ink">Arsip Terhapus</span>
+                    <span class="font-semibold text-ink">Arsip</span>
                 @else
                     <span class="font-semibold text-ink">Master Titik Reklame</span>
                 @endif
             </div>
             <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-ink">
-                {{ $showArchive ? 'Arsip Titik Reklame Terhapus' : 'Daftar Titik Reklame' }}
+                {{ $showArchive ? 'Arsip Titik Reklame' : 'Daftar Titik Reklame' }}
             </h1>
             <p class="mt-1 text-sm text-muted">
                 @if ($showArchive)
@@ -32,7 +32,7 @@
 
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('penyewaanreklame.titik-reklame.backup') }}" class="btn-secondary gap-1.5 px-4 text-xs"
-               title="Unduh cadangan seluruh titik reklame (aktif + terhapus) dalam format CSV">
+               title="Unduh cadangan seluruh titik reklame (aktif + arsip) dalam format CSV">
                 <i class="ph ph-download-simple text-base"></i>
                 Unduh Backup CSV
             </a>
@@ -108,7 +108,7 @@
             <a href="{{ route('penyewaanreklame.titik-reklame.index', ['arsip' => 1]) }}"
                class="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition {{ $showArchive ? 'bg-orange text-white shadow-sm' : 'text-muted hover:text-orange-text' }}">
                 <i class="ph ph-archive-box text-sm"></i>
-                <span>Arsip Terhapus</span>
+                <span>Arsip</span>
                 <span class="rounded-full px-2 py-0.5 font-mono text-[10px] tabular-nums {{ $showArchive ? 'bg-white/20 text-white' : 'bg-sage-recessed text-ink' }}">
                     {{ $summary['terhapus'] }}
                 </span>
@@ -119,7 +119,7 @@
             <a href="{{ route('penyewaanreklame.titik-reklame.backup', ['scope' => 'terhapus']) }}"
                class="inline-flex items-center gap-1.5 rounded-full border border-sage-border bg-sage px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:border-teal hover:text-teal">
                 <i class="ph ph-file-csv text-base text-teal"></i>
-                Unduh CSV Arsip Terhapus
+                Unduh CSV Arsip
             </a>
         @endif
     </div>
@@ -128,8 +128,8 @@
         <div class="mt-4 flex items-start gap-2.5 rounded-2xl border border-sage-border bg-sage-soft px-4 py-3 text-xs text-ink">
             <i class="ph ph-info mt-0.5 shrink-0 text-base text-teal"></i>
             <p>
-                Titik yang dihapus masuk ke sini terlebih dahulu (<strong>soft delete</strong>) sehingga foto &amp; riwayat kontrak masa lalunya tetap utuh.
-                Klik <strong>Pulihkan</strong> untuk mengembalikan ke daftar aktif, atau unduh cadangan lewat tombol <strong>Unduh Backup CSV</strong>.
+                Titik yang diarsipkan tersimpan aman di sini beserta foto &amp; riwayat kontraknya.
+                Klik <strong>Pulihkan</strong> untuk mengembalikan ke daftar aktif, atau <strong>Hapus Permanen</strong> (khusus yang tanpa riwayat kontrak) bila memang ingin dihapus selamanya.
             </p>
         </div>
     @endif
@@ -264,7 +264,7 @@
                         @if (! $hasHistory)
                             <form method="POST" action="{{ route('penyewaanreklame.titik-reklame.force-delete', $titik->id) }}"
                                   class="flex-1"
-                                  data-confirm="Hapus PERMANEN titik {{ $titik->kode_titik }}? Data dan foto tidak bisa dipulihkan lagi."
+                                  data-confirm="Yakin ingin menghapus permanen titik {{ $titik->kode_titik }}? Data dan foto akan dihapus selamanya dan tidak dapat dipulihkan."
                                   data-confirm-title="Hapus Permanen Titik?"
                                   data-confirm-ok="Ya, Hapus Permanen">
                                 @csrf
@@ -287,7 +287,7 @@
                                 data-kebab-trigger
                                 data-edit-url="{{ route('penyewaanreklame.titik-reklame.edit', $titik) }}"
                                 data-delete-url="{{ route('penyewaanreklame.titik-reklame.destroy', $titik) }}"
-                                data-delete-confirm="Arsipkan titik {{ $titik->kode_titik }}? Titik masih bisa dipulihkan dari tab Arsip Terhapus."
+                                data-delete-confirm="Pindahkan titik {{ $titik->kode_titik }} ke tab Arsip? Data dan foto tetap aman dan masih bisa dipulihkan kembali."
                                 aria-haspopup="menu"
                                 aria-expanded="false"
                                 aria-label="Menu aksi {{ $titik->kode_titik }}">
@@ -298,7 +298,7 @@
             </div>
         @empty
             <div class="sage-card p-8 text-center text-xs text-muted">
-                {{ $showArchive ? 'Arsip terhapus masih kosong.' : 'Belum ada data titik reklame yang sesuai filter.' }}
+                {{ $showArchive ? 'Belum ada titik reklame di Arsip.' : 'Belum ada data titik reklame yang sesuai filter.' }}
             </div>
         @endforelse
     </div>
@@ -440,7 +440,7 @@
                                         </form>
                                         @if (! $hasHistory)
                                             <form method="POST" action="{{ route('penyewaanreklame.titik-reklame.force-delete', $titik->id) }}"
-                                                  data-confirm="Hapus PERMANEN titik {{ $titik->kode_titik }}? Data dan foto tidak bisa dipulihkan lagi."
+                                                  data-confirm="Yakin ingin menghapus permanen titik {{ $titik->kode_titik }}? Data dan foto akan dihapus selamanya dan tidak dapat dipulihkan."
                                                   data-confirm-title="Hapus Permanen Titik?"
                                                   data-confirm-ok="Ya, Hapus Permanen">
                                                 @csrf
@@ -475,7 +475,7 @@
                                                 data-kebab-trigger
                                                 data-edit-url="{{ route('penyewaanreklame.titik-reklame.edit', $titik) }}"
                                                 data-delete-url="{{ route('penyewaanreklame.titik-reklame.destroy', $titik) }}"
-                                                data-delete-confirm="Arsipkan titik {{ $titik->kode_titik }}? Titik masih bisa dipulihkan dari tab Arsip Terhapus."
+                                                data-delete-confirm="Pindahkan titik {{ $titik->kode_titik }} ke tab Arsip? Data dan foto tetap aman dan masih bisa dipulihkan kembali."
                                                 title="Menu aksi lain"
                                                 aria-haspopup="menu"
                                                 aria-expanded="false"
@@ -489,7 +489,7 @@
                     @empty
                         <tr>
                             <td colspan="6" class="px-4 py-12 text-center text-sm text-muted">
-                                {{ $showArchive ? 'Arsip terhapus masih kosong.' : 'Belum ada data titik reklame yang sesuai filter.' }}
+                                {{ $showArchive ? 'Belum ada titik reklame di Arsip.' : 'Belum ada data titik reklame yang sesuai filter.' }}
                             </td>
                         </tr>
                     @endforelse
@@ -516,7 +516,7 @@
             <button type="submit" role="menuitem"
                     class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-orange-text transition hover:bg-orange/15">
                 <i class="ph ph-archive-box text-sm text-orange"></i>
-                Hapus / Arsipkan
+                Arsipkan
             </button>
         </form>
     </div>

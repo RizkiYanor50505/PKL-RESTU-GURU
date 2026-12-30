@@ -115,7 +115,7 @@ class TitikReklameController extends Controller
 
         return redirect()
             ->route('penyewaanreklame.titik-reklame.index')
-            ->with('success', "Titik reklame {$kode} dipindahkan ke Arsip Terhapus. Data masih dapat dipulihkan atau diunduh sebagai cadangan CSV.");
+            ->with('success', "Titik reklame {$kode} dipindahkan ke tab Arsip. Data & foto masih aman dan dapat dipulihkan kapan saja.");
     }
 
     public function restore(int $id): RedirectResponse
@@ -137,7 +137,7 @@ class TitikReklameController extends Controller
         if ($titik->kontrakSewas()->exists()) {
             return redirect()
                 ->route('penyewaanreklame.titik-reklame.index', ['arsip' => 1])
-                ->with('error', "Titik {$kode} tidak dapat dihapus permanen karena masih memiliki riwayat kontrak sewa. Biarkan di Arsip Terhapus sebagai cadangan.");
+                ->with('error', "Titik {$kode} tidak dapat dihapus permanen karena masih memiliki riwayat kontrak sewa. Biarkan di tab Arsip sebagai cadangan.");
         }
 
         if ($titik->foto_papan && Storage::disk('public')->exists($titik->foto_papan)) {
@@ -195,7 +195,7 @@ class TitikReklameController extends Controller
             foreach ($rows as $titik) {
                 fputcsv($out, [
                     $titik->kode_titik,
-                    $titik->trashed() ? 'Arsip Terhapus' : 'Aktif',
+                    $titik->trashed() ? 'Diarsipkan' : 'Aktif',
                     $titik->kategori_space,
                     $titik->wilayah,
                     $titik->alamat_lokasi,
