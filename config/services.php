@@ -42,4 +42,10 @@ return [
         'webhook_secret' => env('GOWA_WEBHOOK_SECRET', ''),
     ],
 
+    'chatbotwa' => [
+        'name' => env('CHATBOTWA_ADMIN_NAME', 'Admin Chatbot WA'),
+        'email' => env('CHATBOTWA_ADMIN_EMAIL', ''),
+        'password' => env('CHATBOTWA_ADMIN_PASSWORD', ''),
+    ],
+
 ];
