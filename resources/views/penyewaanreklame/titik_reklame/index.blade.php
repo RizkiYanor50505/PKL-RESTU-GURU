@@ -195,6 +195,14 @@
                 $kontrakAktif = $titik->kontrakAktif;
                 $revTerbaru = $kontrakAktif?->revisualTerbaru;
                 $hasHistory = (int) ($titik->kontrak_sewas_count ?? 0) > 0;
+                $penawaranItems = $showArchive ? [] : $titik->penawarans->map(fn ($p): array => [
+                    'id' => $p->id,
+                    'no' => $p->no_penawaran,
+                    'klien' => $p->klien->nama_klien ?? '-',
+                    'status' => strtoupper((string) $p->status_kontrak),
+                    'durasi' => (int) ($p->durasi_bulan ?? 0),
+                    'url' => route('penyewaanreklame.kontrak.show', $p),
+                ])->values()->all();
             @endphp
             <div class="sage-card p-4 text-xs">
                 <div class="flex items-start gap-3">
@@ -280,6 +288,17 @@
                             </span>
                         @endif
                     @else
+                        <button type="button"
+                                class="btn-teal relative flex-1 gap-1.5 text-xs"
+                                style="min-height: 38px;"
+                                data-minat-trigger
+                                data-minat-url="{{ route('penyewaanreklame.titik-reklame.klien-minat', $titik) }}"
+                                data-minat-kode="{{ $titik->kode_titik }}"
+                                data-minat-meta="{{ $titik->wilayah }} · Status: {{ $titik->status_titik }}"
+                                data-minat-list="{{ json_encode($penawaranItems) }}">
+                            <i class="ph ph-user-plus text-sm"></i>
+                            <span>Minat{{ count($penawaranItems) > 0 ? ' (' . count($penawaranItems) . ')' : '' }}</span>
+                        </button>
                         <a href="{{ route('penyewaanreklame.titik-reklame.show', $titik) }}"
                            class="btn-secondary flex-1 text-xs" style="min-height: 38px;">Detail</a>
                         <button type="button"
@@ -335,6 +354,14 @@
                             $tayangMulai = $revTerbaru?->tgl_tayang_mulai ?? $kontrakAktif?->tgl_tayang_mulai ?? $kontrakAktif?->tgl_mulai;
                             $tayangBerakhir = $revTerbaru?->tgl_tayang_berakhir ?? $kontrakAktif?->tgl_tayang_berakhir ?? $kontrakAktif?->tgl_berakhir;
                             $hasHistory = (int) ($titik->kontrak_sewas_count ?? 0) > 0;
+                            $penawaranItems = $showArchive ? [] : $titik->penawarans->map(fn ($p): array => [
+                                'id' => $p->id,
+                                'no' => $p->no_penawaran,
+                                'klien' => $p->klien->nama_klien ?? '-',
+                                'status' => strtoupper((string) $p->status_kontrak),
+                                'durasi' => (int) ($p->durasi_bulan ?? 0),
+                                'url' => route('penyewaanreklame.kontrak.show', $p),
+                            ])->values()->all();
                         @endphp
                         <tr class="sage-tr">
                             <td class="whitespace-nowrap px-4 py-4 align-top">
@@ -460,6 +487,22 @@
                                     </div>
                                 @else
                                     <div class="inline-flex items-center gap-1.5">
+                                        <button type="button"
+                                                title="Klien yang ingin menyewa titik ini"
+                                                aria-label="Klien yang ingin menyewa {{ $titik->kode_titik }}"
+                                                data-minat-trigger
+                                                data-minat-url="{{ route('penyewaanreklame.titik-reklame.klien-minat', $titik) }}"
+                                                data-minat-kode="{{ $titik->kode_titik }}"
+                                                data-minat-meta="{{ $titik->wilayah }} · Status: {{ $titik->status_titik }}"
+                                                data-minat-list="{{ json_encode($penawaranItems) }}"
+                                                class="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-teal bg-sage-soft text-teal transition hover:bg-teal hover:text-white">
+                                            <i class="ph ph-user-plus text-sm"></i>
+                                            @if (count($penawaranItems) > 0)
+                                                <span class="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-orange px-1 font-mono text-[9px] font-bold text-white shadow-sm tabular-nums">
+                                                    {{ count($penawaranItems) }}
+                                                </span>
+                                            @endif
+                                        </button>
                                         @if ($mapsUrl)
                                             <a href="{{ $mapsUrl }}" target="_blank" rel="noopener" title="Buka Google Maps"
                                                class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-teal bg-sage-soft text-teal transition hover:bg-sage">
@@ -519,6 +562,92 @@
                 Arsipkan
             </button>
         </form>
+    </div>
+
+    {{-- Modal Klien yang Ingin Menyewa (sebelah kiri Google Maps, tanpa ubah Edit Titik Reklame) --}}
+    <div id="siprKlienMinatModal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="siprMinatTitle"
+         class="fixed inset-0 z-[1220] hidden items-center justify-center bg-ink/60 p-4 backdrop-blur-sm">
+        <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-sage-cardBorder bg-sage p-6 shadow-2xl">
+            <div class="flex items-start justify-between gap-3 border-b border-sage-border pb-3.5">
+                <div class="min-w-0">
+                    <div class="text-[11px] font-bold uppercase tracking-wide text-teal">Klien yang Ingin Menyewa</div>
+                    <h2 id="siprMinatTitle" class="mt-0.5 font-mono text-lg font-extrabold text-ink tabular-nums">-</h2>
+                    <p id="siprMinatMeta" class="text-xs text-muted">-</p>
+                </div>
+                <button type="button" id="siprMinatClose"
+                        aria-label="Tutup form klien minat"
+                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange text-white transition hover:bg-orange-hover">
+                    <i class="ph ph-x text-base"></i>
+                </button>
+            </div>
+
+            <div id="siprMinatExistingWrap" class="mt-4 hidden">
+                <div class="text-xs font-bold uppercase tracking-wide text-muted">Daftar Calon Penyewa Saat Ini</div>
+                <div id="siprMinatExistingList" class="mt-2 space-y-2"></div>
+            </div>
+
+            <form id="siprMinatForm" method="POST" action="#" class="mt-4 space-y-3.5">
+                @csrf
+                <div>
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="siprMinatKlien" class="text-xs font-semibold uppercase tracking-wide text-muted">
+                            Nama Klien <span class="text-orange">*</span>
+                        </label>
+                        <a href="{{ route('penyewaanreklame.klien.create') }}"
+                           class="inline-flex items-center gap-1 text-[11px] font-bold text-teal hover:underline">
+                            <i class="ph ph-plus text-xs"></i>
+                            Tambah Klien Baru
+                        </a>
+                    </div>
+                    <select id="siprMinatKlien" name="klien_id" required class="sipr-input mt-1 w-full">
+                        <option value="">-- Pilih Nama Klien --</option>
+                        @foreach ($daftarKlien as $klienOpt)
+                            <option value="{{ $klienOpt->id }}">
+                                {{ $klienOpt->nama_klien }} ({{ ucfirst($klienOpt->kategori_klien) }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <div>
+                        <label for="siprMinatDurasi" class="block text-xs font-semibold uppercase tracking-wide text-muted">
+                            Rencana Durasi (Bulan) <span class="text-orange">*</span>
+                        </label>
+                        <input id="siprMinatDurasi" name="durasi_bulan" type="number" min="1" max="36" value="3" required
+                               class="sipr-input mt-1 w-full font-mono tabular-nums">
+                    </div>
+                    <div>
+                        <label for="siprMinatHarga" class="block text-xs font-semibold uppercase tracking-wide text-muted">
+                            Estimasi Penawaran (Rp)
+                        </label>
+                        <input id="siprMinatHarga" name="harga_penawaran" type="number" min="0" step="1000" placeholder="0"
+                               class="sipr-input mt-1 w-full font-mono tabular-nums">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="siprMinatCatatan" class="block text-xs font-semibold uppercase tracking-wide text-muted">
+                        Catatan / Rencana Materi
+                    </label>
+                    <textarea id="siprMinatCatatan" name="catatan" rows="2" placeholder="Opsional: rencana tanggal tayang, materi, atau catatan negosiasi..."
+                              class="sipr-input mt-1 w-full"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" id="siprMinatCancel" class="btn-secondary px-5 text-xs" style="min-height: 40px;">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn-cta gap-1.5 px-5 text-xs" style="min-height: 40px;">
+                        <i class="ph ph-check text-sm"></i>
+                        Simpan Klien Minat
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 
     {{-- Modal Lightbox Preview Foto Titik Reklame --}}
@@ -660,10 +789,89 @@
             });
             window.addEventListener('scroll', closeMenu, true);
             window.addEventListener('resize', closeMenu);
+            // Modal Klien yang Ingin Menyewa
+            const minatModal = document.getElementById('siprKlienMinatModal');
+            const minatTitle = document.getElementById('siprMinatTitle');
+            const minatMeta = document.getElementById('siprMinatMeta');
+            const minatForm = document.getElementById('siprMinatForm');
+            const minatWrap = document.getElementById('siprMinatExistingWrap');
+            const minatList = document.getElementById('siprMinatExistingList');
+            const minatClose = document.getElementById('siprMinatClose');
+            const minatCancel = document.getElementById('siprMinatCancel');
+
+            function closeMinat() {
+                if (!minatModal || minatModal.classList.contains('hidden')) return;
+                minatModal.classList.add('hidden');
+                minatModal.classList.remove('flex');
+                document.body.classList.remove('overflow-hidden');
+            }
+
+            function openMinat(btn) {
+                minatTitle.textContent = btn.dataset.minatKode || '-';
+                minatMeta.textContent = btn.dataset.minatMeta || '';
+                minatForm.action = btn.dataset.minatUrl || '#';
+                minatForm.reset();
+
+                let items = [];
+                try {
+                    items = JSON.parse(btn.dataset.minatList || '[]');
+                } catch (_) {
+                    items = [];
+                }
+
+                minatList.innerHTML = '';
+                if (Array.isArray(items) && items.length > 0) {
+                    items.forEach((item) => {
+                        const row = document.createElement('a');
+                        row.href = item.url || '#';
+                        row.className = 'flex items-center justify-between gap-2 rounded-xl border border-sage-border bg-sage-recessed px-3 py-2 text-xs transition hover:border-teal hover:bg-sage-soft';
+
+                        const left = document.createElement('div');
+                        left.className = 'min-w-0';
+                        const name = document.createElement('div');
+                        name.className = 'truncate font-bold text-ink';
+                        name.textContent = item.klien || '-';
+                        const sub = document.createElement('div');
+                        sub.className = 'font-mono text-[11px] text-muted tabular-nums';
+                        sub.textContent = `${item.no || '-'} · ${item.durasi || 0} bln`;
+                        left.appendChild(name);
+                        left.appendChild(sub);
+
+                        const badge = document.createElement('span');
+                        badge.className = 'shrink-0 rounded-full bg-teal px-2.5 py-0.5 text-[10px] font-bold text-white';
+                        badge.textContent = item.status || 'PENAWARAN';
+
+                        row.appendChild(left);
+                        row.appendChild(badge);
+                        minatList.appendChild(row);
+                    });
+                    minatWrap.classList.remove('hidden');
+                } else {
+                    minatWrap.classList.add('hidden');
+                }
+
+                minatModal.classList.remove('hidden');
+                minatModal.classList.add('flex');
+                document.body.classList.add('overflow-hidden');
+            }
+
+            document.querySelectorAll('[data-minat-trigger]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    closeMenu();
+                    openMinat(btn);
+                });
+            });
+            minatClose?.addEventListener('click', closeMinat);
+            minatCancel?.addEventListener('click', closeMinat);
+            minatModal?.addEventListener('click', (e) => {
+                if (e.target === minatModal) closeMinat();
+            });
+
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     closeLightbox();
                     closeMenu();
+                    closeMinat();
                 }
             });
         })();

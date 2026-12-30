@@ -25,7 +25,9 @@ class TitikReklameController extends Controller
     {
         $showArchive = $request->boolean('arsip');
 
-        $query = $this->filteredQuery($request, $showArchive)->withCount('kontrakSewas');
+        $query = $this->filteredQuery($request, $showArchive)
+            ->withCount('kontrakSewas')
+            ->with(['penawarans.klien']);
         $titikReklames = $showArchive
             ? $query->orderByDesc('deleted_at')->get()
             : $query->orderBy('kode_titik')->get();
@@ -39,11 +41,15 @@ class TitikReklameController extends Controller
         ];
 
         $daftarWilayah = $this->distinctWilayah($showArchive);
+        $daftarKlien = $showArchive
+            ? collect()
+            : Klien::orderBy('nama_klien')->get(['id', 'nama_klien', 'kategori_klien']);
 
         return view('penyewaanreklame.titik_reklame.index', compact(
             'titikReklames',
             'summary',
             'daftarWilayah',
+            'daftarKlien',
             'showArchive'
         ));
     }
@@ -149,6 +155,45 @@ class TitikReklameController extends Controller
         return redirect()
             ->route('penyewaanreklame.titik-reklame.index', ['arsip' => 1])
             ->with('success', "Titik reklame {$kode} telah dihapus permanen.");
+    }
+
+    public function simpanMinat(Request $request, TitikReklame $titikReklame): RedirectResponse
+    {
+        $validated = $request->validate([
+            'klien_id' => ['required', 'exists:adv_klien,id'],
+            'durasi_bulan' => ['required', 'integer', 'min:1', 'max:36'],
+            'harga_penawaran' => ['nullable', 'numeric', 'min:0'],
+            'catatan' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $klien = Klien::findOrFail($validated['klien_id']);
+        $harga = isset($validated['harga_penawaran']) && $validated['harga_penawaran'] !== ''
+            ? (float) $validated['harga_penawaran']
+            : 0.0;
+
+        $countToday = KontrakSewa::where('titik_reklame_id', $titikReklame->id)
+            ->whereDate('tgl_penawaran', now()->toDateString())
+            ->count() + 1;
+        $noPenawaran = sprintf('MNT-%s-%s-%02d', $titikReklame->kode_titik, now()->format('Ymd'), $countToday);
+
+        KontrakSewa::create([
+            'titik_reklame_id' => $titikReklame->id,
+            'klien_id' => $klien->id,
+            'user_id' => $this->resolveSessionUserId(),
+            'no_penawaran' => $noPenawaran,
+            'tgl_penawaran' => now()->toDateString(),
+            'durasi_bulan' => (int) $validated['durasi_bulan'],
+            'harga_penawaran' => $harga,
+            'nilai_kontrak' => $harga,
+            'status_kontrak' => 'penawaran',
+            'status_perpanjangan' => 'belum_konfirmasi',
+            'status_materi' => 'belum_pasang',
+            'catatan' => $validated['catatan'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('penyewaanreklame.titik-reklame.index')
+            ->with('success', "Minat sewa dari {$klien->nama_klien} untuk titik {$titikReklame->kode_titik} berhasil dicatat ({$noPenawaran}). Status titik tidak berubah sampai pemasangan.");
     }
 
     public function backupCsv(Request $request): StreamedResponse

@@ -28,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->command('reklame:sync-status')->dailyAt('06:00');
+        $schedule->command('reklame:send-due-email')->dailyAt('07:00');
         $schedule->command('reklame:prune-files --days=90')->daily();
     })
     ->withExceptions(function (Exceptions $exceptions): void {

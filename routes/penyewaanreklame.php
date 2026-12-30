@@ -47,6 +47,7 @@ Route::middleware([EnsureReklamePermission::class.':manage'])->group(function ()
     Route::get('/titik-reklame-backup', [TitikReklameController::class, 'backupCsv'])->name('titik-reklame.backup');
     Route::patch('/titik-reklame/{id}/restore', [TitikReklameController::class, 'restore'])->whereNumber('id')->name('titik-reklame.restore');
     Route::delete('/titik-reklame/{id}/force-delete', [TitikReklameController::class, 'forceDelete'])->whereNumber('id')->name('titik-reklame.force-delete');
+    Route::post('/titik-reklame/{titikReklame}/klien-minat', [TitikReklameController::class, 'simpanMinat'])->name('titik-reklame.klien-minat');
     Route::resource('titik-reklame', TitikReklameController::class);
 
     Route::resource('klien', KlienController::class);

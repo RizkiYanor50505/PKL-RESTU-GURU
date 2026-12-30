@@ -61,4 +61,17 @@ class TitikReklame extends Model
             ->where('status_kontrak', 'aktif')
             ->latestOfMany('tgl_mulai');
     }
+
+    /**
+     * Daftar penawaran / calon klien yang berminat menyewa titik ini.
+     *
+     * @return HasMany<KontrakSewa, $this>
+     */
+    public function penawarans(): HasMany
+    {
+        return $this->hasMany(KontrakSewa::class, 'titik_reklame_id')
+            ->whereIn('status_kontrak', ['penawaran', 'acc'])
+            ->latest('tgl_penawaran')
+            ->latest('id');
+    }
 }
