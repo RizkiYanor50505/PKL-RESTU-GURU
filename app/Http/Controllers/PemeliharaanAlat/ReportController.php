@@ -28,7 +28,7 @@ class ReportController extends Controller
         });
 
         $user = $request->user();
-        $scopedBranchId = $user?->scopedBranchId();
+        $scopedBranchId = $user?->pemeliharaanScopedBranchId();
         $status = $request->query('status');
         $status = in_array($status, ReportStatus::values(), true) ? $status : null;
         $mine = $request->boolean('mine');
@@ -77,7 +77,7 @@ class ReportController extends Controller
 
     public function create(Request $request): View
     {
-        $scopedBranchId = $request->user()?->scopedBranchId();
+        $scopedBranchId = $request->user()?->pemeliharaanScopedBranchId();
 
         return view('pemeliharaanalat.reports.create', [
             'assets' => Asset::with('branch')
@@ -95,7 +95,7 @@ class ReportController extends Controller
 
     public function store(StoreReportRequest $request): RedirectResponse
     {
-        $scopedBranchId = $request->user()?->scopedBranchId();
+        $scopedBranchId = $request->user()?->pemeliharaanScopedBranchId();
         $validated = $request->validated();
 
         if ($scopedBranchId !== null) {
@@ -106,39 +106,33 @@ class ReportController extends Controller
         $report = $this->reports->create($validated, $request->user());
 
         return redirect()->route('pemeliharaanalat.reports.show', $report)
-            ->with('success', "Laporan {$report->report_number} berhasil dikirim. Super Admin akan segera menindaklanjuti.");
+            ->with('success', "Laporan {$report->report_number} berhasil dikirim. Manajer akan segera menindaklanjuti.");
     }
 
     public function show(Request $request, Report $report): View
     {
-        $scopedBranchId = $request->user()?->scopedBranchId();
+        $scopedBranchId = $request->user()?->pemeliharaanScopedBranchId();
         abort_if($scopedBranchId !== null && $report->branch_id !== $scopedBranchId, 403, 'Anda hanya dapat mengakses laporan cabang Anda.');
 
         $report->load(['branch', 'asset.branch', 'reporter', 'technician']);
 
+        $managers = User::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get()
+            ->filter(fn (User $candidate): bool => $candidate->isPemeliharaanManager())
+            ->values();
+
         return view('pemeliharaanalat.reports.show', [
             'report' => $report,
-            'technicians' => User::query()
-                ->where('is_active', true)
-                ->where(function ($q) use ($report): void {
-                    $q->where('role', User::ROLE_SUPER_ADMIN)
-                        ->orWhere(function ($q2) use ($report): void {
-                            $q2->whereIn('role', [User::ROLE_MANAGER, 'manajemen', 'admin', 'teknisi'])
-                                ->where(function ($q3) use ($report): void {
-                                    $q3->whereNull('branch_id')->orWhere('branch_id', $report->branch_id);
-                                });
-                        });
-                })
-                ->orderByRaw("CASE WHEN role = 'teknisi' THEN 0 WHEN role = 'super_admin' THEN 1 ELSE 2 END")
-                ->orderBy('name')
-                ->get(),
+            'technicians' => $managers,
             'statuses' => ReportStatus::cases(),
         ]);
     }
 
     public function update(UpdateReportRequest $request, Report $report): RedirectResponse
     {
-        $scopedBranchId = $request->user()?->scopedBranchId();
+        $scopedBranchId = $request->user()?->pemeliharaanScopedBranchId();
         abort_if($scopedBranchId !== null && $report->branch_id !== $scopedBranchId, 403, 'Anda hanya dapat memperbarui laporan cabang Anda.');
 
         $this->reports->updateHandling($report, $request->validated(), $request->user());
@@ -160,7 +154,7 @@ class ReportController extends Controller
     /** Lembar SPK / Laporan Servis format A4 siap cetak. */
     public function print(Request $request, Report $report): View
     {
-        $scopedBranchId = $request->user()?->scopedBranchId();
+        $scopedBranchId = $request->user()?->pemeliharaanScopedBranchId();
         abort_if($scopedBranchId !== null && $report->branch_id !== $scopedBranchId, 403, 'Anda hanya dapat mencetak laporan cabang Anda.');
         $report->load(['branch', 'asset.branch', 'reporter', 'technician']);
 

@@ -21,7 +21,7 @@
             <a href="{{ route('pemeliharaanalat.assets.create') }}?branch_id={{ $branch->id }}" class="btn btn-primary">
                 <i class="bi bi-plus-lg me-1"></i> Tambah Alat di Cabang Ini
             </a>
-            @if(auth()->user()?->isAdmin() || session('auth_role') === 'manajer')
+            @if(auth()->user()?->isPemeliharaanManager())
                 <a href="{{ route('pemeliharaanalat.branches.edit', $branch) }}" class="btn btn-outline-secondary">
                     <i class="bi bi-pencil me-1"></i> Edit Cabang
                 </a>
@@ -182,7 +182,7 @@
                             <th>Mesin / Alat</th>
                             <th>Uraian Kendala</th>
                             <th>Status</th>
-                            <th>Super Admin</th>
+                            <th>Manajer</th>
                             <th class="text-end">Biaya Servis</th>
                             <th>Tanggal</th>
                         </tr>

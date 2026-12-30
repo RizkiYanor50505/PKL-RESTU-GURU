@@ -10,19 +10,19 @@ class UpdateReportRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->canHandleReports();
+        return (bool) $this->user()?->isPemeliharaanManager();
     }
 
     /**
-     * Teknisi yang memproses/menyelesaikan laporan otomatis tercatat
-     * sebagai penanggung jawab jika kolom teknisi dikosongkan.
+     * Manajer yang memproses/menyelesaikan laporan otomatis tercatat
+     * sebagai penanggung jawab jika kolom penanggung jawab dikosongkan.
      */
     protected function prepareForValidation(): void
     {
         $user = $this->user();
 
         if (
-            $user?->isTechnician()
+            $user?->isPemeliharaanManager()
             && blank($this->input('technician_id'))
             && in_array($this->input('status'), [ReportStatus::Diproses->value, ReportStatus::Selesai->value], true)
         ) {
@@ -55,8 +55,8 @@ class UpdateReportRequest extends FormRequest
     {
         return [
             'status.required' => 'Status penanganan wajib dipilih.',
-            'technician_id.required_if' => 'Teknisi penanggung jawab wajib dipilih saat status laporan diproses atau selesai.',
-            'technician_id.exists' => 'Teknisi yang dipilih tidak valid di sistem.',
+            'technician_id.required_if' => 'Penanggung jawab wajib dipilih saat status laporan diproses atau selesai.',
+            'technician_id.exists' => 'Penanggung jawab yang dipilih tidak valid di sistem.',
             'repair_notes.required_if' => 'Uraian penanganan wajib diisi saat laporan dinyatakan selesai.',
         ];
     }

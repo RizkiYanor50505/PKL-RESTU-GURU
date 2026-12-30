@@ -7,7 +7,7 @@
         <div>
             <h1>Daftar Cabang &amp; Rekap Biaya</h1>
         </div>
-        @if(auth()->user()?->isAdmin() || session('auth_role') === 'manajer')
+        @if(auth()->user()?->isPemeliharaanManager())
             <a href="{{ route('pemeliharaanalat.branches.create') }}" class="btn btn-primary" id="btn-add-branch">
                 <i class="bi bi-plus-lg me-1"></i> Tambah Cabang
             </a>
@@ -117,7 +117,7 @@
                                 <a href="{{ route('pemeliharaanalat.branches.show', $b) }}" class="btn btn-sm btn-detail py-1 px-3" title="Lihat Alat & Servis">
                                     <i class="bi bi-eye"></i> Detail
                                 </a>
-                                @if(auth()->user()?->isAdmin() || session('auth_role') === 'manajer')
+                                @if(auth()->user()?->isPemeliharaanManager())
                                     <a href="{{ route('pemeliharaanalat.branches.edit', $b) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
                                         <i class="bi bi-pencil"></i>
                                     </a>
@@ -199,7 +199,7 @@
                         <a href="{{ route('pemeliharaanalat.branches.show', $b) }}" class="btn btn-sm btn-detail flex-fill">
                             <i class="bi bi-eye"></i> Detail
                         </a>
-                        @if(auth()->user()?->isAdmin() || session('auth_role') === 'manajer')
+                        @if(auth()->user()?->isPemeliharaanManager())
                             <a href="{{ route('pemeliharaanalat.branches.edit', $b) }}" class="btn btn-sm btn-outline-secondary" title="Edit">
                                 <i class="bi bi-pencil"></i>
                             </a>

@@ -18,7 +18,7 @@
             <a href="{{ route('pemeliharaanalat.reports.create', ['asset_id' => $asset->id]) }}" class="btn btn-primary">
                 <i class="bi bi-megaphone me-1"></i> Lapor Kendala
             </a>
-            @if(auth()->user()?->isAdmin())
+            @if(auth()->user()?->isPemeliharaanManager())
                 <a href="{{ route('pemeliharaanalat.assets.edit', $asset) }}" class="btn btn-outline-secondary"><i class="bi bi-pencil me-1"></i> Edit</a>
                 <form action="{{ route('pemeliharaanalat.assets.destroy', $asset) }}" method="POST" onsubmit="return confirm('Hapus aset {{ $asset->name }}?')">
                     @csrf @method('DELETE')

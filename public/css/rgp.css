@@ -363,9 +363,63 @@ a:hover { color: var(--teal-deep); }
     font-weight: 600;
     border-radius: 0.85rem 0 0 0.85rem !important;
 }
-.input-group .form-control {
+.input-group > .form-control:not(:first-child) {
     border-top-left-radius: 0 !important;
     border-bottom-left-radius: 0 !important;
+}
+.input-group > .form-control:not(:last-child) {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+.input-group > .btn:last-child {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+    border-top-right-radius: 0.85rem !important;
+    border-bottom-right-radius: 0.85rem !important;
+}
+.input-group > .btn:hover {
+    transform: none;
+}
+
+/* Search Input Group (Laporan & Cabang): Kapsul Pill Rapi Menyatu */
+.report-search-group > .form-control,
+.branch-search-group > .form-control {
+    border-radius: 9999px 0 0 9999px !important;
+    border-right: 0 !important;
+    padding-left: 1rem !important;
+}
+.report-search-group > .btn,
+.branch-search-group > .btn {
+    border-radius: 0 9999px 9999px 0 !important;
+    padding-left: .95rem !important;
+    padding-right: 1.05rem !important;
+    box-shadow: none !important;
+}
+
+/* Location Combobox (Ketik Manual + Dropdown Pilihan Langsung) */
+.location-combobox .form-control {
+    border-right: 0 !important;
+}
+.btn-location-toggle {
+    background-color: var(--sage-recessed) !important;
+    border: 1px solid var(--sage-input-border) !important;
+    border-left: 1px solid var(--sage-border) !important;
+    color: var(--teal) !important;
+    padding: 0 .9rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: none !important;
+}
+.btn-location-toggle:hover,
+.btn-location-toggle:focus,
+.btn-location-toggle[aria-expanded="true"] {
+    background-color: var(--sage-soft) !important;
+    border-color: var(--teal) !important;
+    color: var(--teal-deep) !important;
+}
+.btn-location-toggle::after {
+    margin-left: 0;
 }
 
 /* Custom Filter Dropdown Pill (Pengganti Select Standar) */
@@ -436,6 +490,84 @@ a:hover { color: var(--teal-deep); }
 .custom-asset-picker-btn::after {
     color: var(--teal);
     margin-left: .5rem;
+}
+.asset-picker-menu {
+    max-height: 360px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0 .5rem .5rem !important;
+}
+.asset-picker-search-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--sage-recessed);
+    padding: .55rem .2rem .6rem;
+    border-bottom: 1px solid var(--sage-border);
+    margin-bottom: .25rem;
+}
+.asset-picker-menu .branch-group-header {
+    white-space: normal;
+    word-break: break-word;
+    color: var(--teal);
+    background: var(--sage-soft);
+    border-radius: 8px;
+    line-height: 1.35;
+}
+.asset-item-wrapper {
+    border-bottom: 1px solid var(--sage-border);
+}
+.asset-item-wrapper:last-child {
+    border-bottom: 0;
+}
+.asset-pick-item {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem;
+    padding: .62rem .75rem !important;
+    white-space: normal !important;
+    border-radius: 8px;
+    margin: 2px 0;
+}
+.asset-pick-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.asset-pick-name {
+    font-weight: 600;
+    font-size: .88rem;
+    line-height: 1.35;
+    word-break: break-word;
+}
+.asset-pick-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .15rem .45rem;
+    font-size: .76rem;
+    opacity: .8;
+    margin-top: .2rem;
+}
+.asset-pick-status {
+    flex-shrink: 0;
+    font-size: .7rem;
+    font-weight: 700;
+    padding: .22rem .6rem;
+    border-radius: 9999px;
+    white-space: nowrap;
+}
+.asset-pick-status.is-normal {
+    background: var(--teal);
+    color: #FFFFFF;
+}
+.asset-pick-status.is-problem {
+    background: var(--orange);
+    color: #FFFFFF;
+}
+.asset-pick-item.active .asset-pick-status {
+    background: rgba(255, 255, 255, .22);
+    color: #FFFFFF;
 }
 
 /* ---------- Layout shell ---------- */
@@ -1282,12 +1414,51 @@ a:hover { color: var(--teal-deep); }
     box-shadow: var(--shadow-md); position: relative; overflow: hidden;
     border: 1px solid rgba(20, 184, 166, .3);
 }
+.cost-banner-top {
+    padding: 1.25rem 1.5rem;
+}
+.cost-banner-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    flex-wrap: wrap;
+}
+.cost-banner-eyebrow {
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: rgba(248, 250, 252, .76);
+}
+.cost-banner-meta {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .4rem;
+    font-size: .84rem;
+    color: rgba(248, 250, 252, .82);
+}
+.cost-banner-cta {
+    padding: .55rem 1.15rem;
+    font-size: .86rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
 .cost-banner .deco {
     position: absolute; right: 1.2rem; bottom: -1.4rem;
     font-size: 7rem; opacity: .12; line-height: 1; pointer-events: none; color: var(--teal-active);
 }
+.cost-banner-top .deco {
+    right: 2.2rem;
+    bottom: -1.8rem;
+    font-size: 6.5rem;
+    opacity: .1;
+}
 .cost-banner .amount {
-    font-size: 2.1rem; font-weight: 800; letter-spacing: -.02em;
+    font-size: 2.1rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1;
     color: #14B8A6;
     text-shadow: 0 2px 8px rgba(0,0,0,.25);
     font-family: 'JetBrains Mono', monospace;
@@ -1509,13 +1680,44 @@ a:hover { color: var(--teal-deep); }
 .demo-box button:hover { color: var(--teal); }
 
 /* ---------- Misc ---------- */
-.pagination { margin: 0; gap: 4px; }
-.page-link { border-radius: 8px !important; margin: 0; border-color: var(--sage-border); color: var(--muted); font-size: .85rem; font-weight: 600; background: var(--sage-recessed); min-width: 34px; text-align: center; }
+.pagination { margin: 0; gap: 4px; flex-wrap: nowrap; justify-content: center; align-items: center; }
+.pagination-bar nav { max-width: 100%; }
+.page-link {
+    border-radius: 9px !important;
+    margin: 0;
+    border-color: var(--sage-border);
+    color: var(--muted);
+    font-size: .84rem;
+    font-weight: 600;
+    background: var(--sage-recessed);
+    min-width: 34px;
+    height: 34px;
+    padding: 0 .55rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    text-align: center;
+}
 .page-link:hover { background: var(--sage-soft); border-color: var(--teal); color: var(--teal); }
 .page-item.active .page-link { background: var(--teal); border-color: var(--teal); color: #FFFFFF; }
 .page-item.disabled .page-link { background: var(--sage); border-color: var(--sage-border); color: var(--muted); opacity: .55; }
-.dropdown-menu { border-radius: 14px; border: 1px solid var(--sage-border); box-shadow: 0 12px 30px -8px rgba(15, 46, 43, 0.18); padding: .5rem; background: var(--sage-recessed); }
-.dropdown-item { border-radius: 8px; font-size: .88rem; padding: .5rem .75rem; color: var(--ink); font-weight: 500; transition: all .15s ease; }
+.page-item.page-ellipsis .page-link {
+    background: transparent;
+    border-color: transparent;
+    min-width: 24px;
+    padding: 0 .2rem;
+    opacity: .75;
+    box-shadow: none;
+}
+.dropdown-menu { border-radius: 14px; border: 1px solid var(--sage-border); box-shadow: 0 12px 30px -8px rgba(15, 46, 43, 0.18); padding: .5rem; background: var(--sage-recessed); overflow-x: hidden; }
+.dropdown-menu:not(.notif-dropdown):not(.asset-picker-menu) > li:has(> .dropdown-item):not(:last-child):not(:has(+ li > .dropdown-divider)) {
+    border-bottom: 1px solid var(--sage-border);
+    padding-bottom: 2px;
+    margin-bottom: 2px;
+}
+.dropdown-divider { border-color: var(--sage-border) !important; opacity: 1; }
+.dropdown-item { border-radius: 8px; font-size: .88rem; padding: .5rem .75rem; color: var(--ink); font-weight: 500; transition: all .15s ease; white-space: normal; word-break: break-word; line-height: 1.35; }
 .dropdown-item:hover, .dropdown-item:focus { background-color: var(--sage-soft); color: var(--teal); }
 .dropdown-item.active, .dropdown-item:active { background-color: var(--teal) !important; color: #FFFFFF !important; font-weight: 700; }
 .dropdown-item.active .opacity-75, .dropdown-item.active .text-muted { color: #CCFBF1 !important; }
@@ -1617,7 +1819,13 @@ a:hover { color: var(--teal-deep); }
     .capsule-btn-logout span { display: none; }
     .capsule-btn-logout { padding: 6px 10px; }
     .page-head > div:last-child { width: 100%; }
-    .page-head .dropdown, .page-head .btn-filter-dropdown { width: 100%; justify-content: space-between; }
+    .page-head .dropdown, .page-head .btn-filter-dropdown { width: 100%; }
+    .page-head .dropdown .dropdown-menu { width: 100% !important; min-width: 100% !important; }
+    .page-head .btn-filter-dropdown.dropdown-toggle { justify-content: space-between; }
+    .page-head .btn-filter-dropdown:not(.dropdown-toggle) { justify-content: center; }
+    #form-filter .dropdown { width: 100%; }
+    #form-filter .dropdown .btn-filter-dropdown { width: 100%; justify-content: space-between; }
+    #form-filter .dropdown .dropdown-menu { width: 100% !important; min-width: 100% !important; }
     .page-head .btn-primary, .page-head .btn-gold { width: 100%; justify-content: center; }
     .user-search-group { max-width: 100% !important; width: 100%; }
     #form-user-filter .dropdown,
@@ -1626,4 +1834,11 @@ a:hover { color: var(--teal-deep); }
     .mobile-stat-grid.cols-3 { gap: 6px; }
     .mobile-stat-box { padding: 7px 8px; }
     .mobile-stat-val { font-size: .82rem; }
+    .pagination-bar { flex-direction: column; align-items: center !important; text-align: center; gap: .6rem !important; }
+    .pagination { gap: 4px; }
+    .page-link { min-width: 32px; height: 32px; padding: 0 .45rem; font-size: .8rem; }
+    .page-item.page-ellipsis .page-link { min-width: 20px; padding: 0 .15rem; }
+    .cost-banner-top { padding: 1.1rem 1.15rem; }
+    .cost-banner-top .amount { font-size: 1.65rem; }
+    .cost-banner-cta { width: 100%; justify-content: center; }
 }

@@ -43,13 +43,6 @@
                 <i class="bi bi-tools"></i> Riwayat Pemeliharaan
             </a>
         @endif
-
-        @if($isAdmin)
-            <div class="nav-section">Administrasi</div>
-            <a href="{{ route('pemeliharaanalat.users.index') }}" id="nav-users" class="side-link {{ request()->routeIs('pemeliharaanalat.users.*') ? 'active' : '' }}">
-                <i class="bi bi-people"></i> Kelola Pengguna
-            </a>
-        @endif
     </nav>
 
     <div class="sidebar-footer">

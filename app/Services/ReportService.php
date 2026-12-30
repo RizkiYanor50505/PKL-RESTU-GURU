@@ -198,25 +198,24 @@ class ReportService
     }
 
     /**
-     * Kirim notifikasi lonceng (database) dan email saat laporan baru dibuat.
+     * Kirim notifikasi lonceng (database) dan email ke Manajer pusat & Supervisor cabang terkait saat laporan baru dibuat.
      */
     private function notifyOnCreated(Report $report, ?User $reporter): void
     {
         $recipients = User::query()
             ->where('is_active', true)
-            ->where(function ($query) use ($report): void {
-                $query->where('role', User::ROLE_SUPER_ADMIN)
-                    ->orWhere(function ($q2) use ($report): void {
-                        $q2->where(function ($roleQuery): void {
-                            $roleQuery->whereIn('role', [User::ROLE_MANAGER, 'manajemen', 'admin', 'teknisi'])
-                                ->orWhere('division', 'like', '%teknisi%');
-                        })->where(function ($branchQuery) use ($report): void {
-                            $branchQuery->whereNull('branch_id')
-                                ->orWhere('branch_id', $report->branch_id);
-                        });
-                    });
-            })
             ->get()
+            ->filter(function (User $candidate) use ($report): bool {
+                if (! $candidate->isPemeliharaanManager()) {
+                    return false;
+                }
+
+                if ($candidate->isPemeliharaanSupervisor()) {
+                    return $candidate->branch_id === null || $candidate->branch_id === $report->branch_id;
+                }
+
+                return true;
+            })
             ->when($reporter, fn (Collection $users) => $users->reject(fn (User $u) => $u->is($reporter)))
             ->unique('id');
 
@@ -249,21 +248,22 @@ class ReportService
         }
 
         if (in_array($report->status, [ReportStatus::Selesai, ReportStatus::Dibatalkan], true)) {
-            $admins = User::query()
+            $managers = User::query()
                 ->where('is_active', true)
-                ->where(function ($query) use ($report): void {
-                    $query->where('role', User::ROLE_SUPER_ADMIN)
-                        ->orWhere(function ($q2) use ($report): void {
-                            $q2->whereIn('role', [User::ROLE_MANAGER, 'manajemen', 'admin'])
-                                ->where(function ($branchQuery) use ($report): void {
-                                    $branchQuery->whereNull('branch_id')
-                                        ->orWhere('branch_id', $report->branch_id);
-                                });
-                        });
-                })
-                ->get();
+                ->get()
+                ->filter(function (User $candidate) use ($report): bool {
+                    if (! $candidate->isPemeliharaanManager()) {
+                        return false;
+                    }
 
-            $recipients = $recipients->merge($admins);
+                    if ($candidate->isPemeliharaanSupervisor()) {
+                        return $candidate->branch_id === null || $candidate->branch_id === $report->branch_id;
+                    }
+
+                    return true;
+                });
+
+            $recipients = $recipients->merge($managers);
         }
 
         $recipients = $recipients

@@ -2,39 +2,48 @@
 
 @php
     $resolved = $enum;
-    $isSuperAdminBadge = is_string($resolved) && in_array(strtolower($resolved), ['super_admin', 'superadmin'], true);
+    $customBadge = null;
 
-    if (is_string($resolved) && ! $isSuperAdminBadge) {
-        $legacyRoleMap = [
-            'manajer' => \App\Enums\Role::Admin,
-            'manajemen' => \App\Enums\Role::Admin,
-            'karyawan' => \App\Enums\Role::Pegawai,
-            'admin' => \App\Enums\Role::Admin,
-            'teknisi' => \App\Enums\Role::Teknisi,
-            'pegawai' => \App\Enums\Role::Pegawai,
-        ];
-
-        $legacyStatusMap = [
-            '1' => \App\Enums\UserStatus::Aktif,
-            '0' => \App\Enums\UserStatus::Nonaktif,
-            'aktif' => \App\Enums\UserStatus::Aktif,
-            'nonaktif' => \App\Enums\UserStatus::Nonaktif,
-        ];
-
+    if (is_string($resolved)) {
         $lower = strtolower($resolved);
-        $resolved = $legacyRoleMap[$lower]
-            ?? $legacyStatusMap[$lower]
-            ?? \App\Enums\Role::tryFrom($resolved)
-            ?? \App\Enums\UserStatus::tryFrom($resolved)
-            ?? \App\Enums\ReportStatus::tryFrom($resolved)
-            ?? \App\Enums\AssetStatus::tryFrom($resolved)
-            ?? null;
+        $customRoleMap = [
+            'super_admin' => ['tone' => 'primary', 'icon' => 'bi-shield-lock-fill', 'label' => 'Super Admin'],
+            'superadmin' => ['tone' => 'primary', 'icon' => 'bi-shield-lock-fill', 'label' => 'Super Admin'],
+            'manajer' => ['tone' => 'gold', 'icon' => 'bi-person-badge-fill', 'label' => 'Manajer'],
+            'manajemen' => ['tone' => 'gold', 'icon' => 'bi-person-badge-fill', 'label' => 'Manajer'],
+            'teknisi' => ['tone' => 'info', 'icon' => 'bi-wrench-adjustable', 'label' => 'Teknisi'],
+            'karyawan' => ['tone' => 'secondary', 'icon' => 'bi-person', 'label' => 'Karyawan'],
+        ];
+
+        if (isset($customRoleMap[$lower])) {
+            $customBadge = $customRoleMap[$lower];
+        } else {
+            $legacyRoleMap = [
+                'admin' => \App\Enums\Role::Admin,
+                'pegawai' => \App\Enums\Role::Pegawai,
+            ];
+
+            $legacyStatusMap = [
+                '1' => \App\Enums\UserStatus::Aktif,
+                '0' => \App\Enums\UserStatus::Nonaktif,
+                'aktif' => \App\Enums\UserStatus::Aktif,
+                'nonaktif' => \App\Enums\UserStatus::Nonaktif,
+            ];
+
+            $resolved = $legacyRoleMap[$lower]
+                ?? $legacyStatusMap[$lower]
+                ?? \App\Enums\Role::tryFrom($resolved)
+                ?? \App\Enums\UserStatus::tryFrom($resolved)
+                ?? \App\Enums\ReportStatus::tryFrom($resolved)
+                ?? \App\Enums\AssetStatus::tryFrom($resolved)
+                ?? null;
+        }
     }
 @endphp
 
-@if($isSuperAdminBadge)
-    <span {{ $attributes->class(['bdg', 'bdg-primary']) }}>
-        <i class="bi bi-shield-lock-fill"></i>Super Admin
+@if($customBadge)
+    <span {{ $attributes->class(['bdg', 'bdg-'.$customBadge['tone']]) }}>
+        <i class="bi {{ $customBadge['icon'] }}"></i>{{ $customBadge['label'] }}
     </span>
 @elseif($resolved && is_object($resolved) && method_exists($resolved, 'tone'))
     <span {{ $attributes->class(['bdg', 'bdg-'.$resolved->tone()]) }}>

@@ -5,25 +5,31 @@
     $userFirstName = explode(' ', trim($userName))[0] ?? 'User';
     $userEmail = $sessionUser['email'] ?? auth()->user()?->email ?? 'staf@restuguru.id';
     $userJabatan = $sessionUser['division'] ?? auth()->user()?->jabatan ?? (in_array($sessionRole, ['super_admin', 'manajer'], true) ? 'Manajer Operasional' : 'Operator');
-    $isManager = in_array($sessionRole, ['super_admin', 'manajer'], true) || (auth()->user()?->isAdmin() ?? false);
-    $canHandleReports = in_array($sessionRole, ['super_admin', 'manajer', 'teknisi'], true) || (auth()->user()?->canHandleReports() ?? false);
-    $isAdmin = in_array($sessionRole, ['super_admin', 'manajer'], true) || (auth()->user()?->isAdmin() ?? false);
-    $roleChipLabel = match (true) {
-        $sessionRole === 'super_admin' || (auth()->user()?->isSuperAdmin() ?? false) => 'Super Admin',
-        $isManager => 'Manajer',
-        $sessionRole === 'teknisi' || (auth()->user()?->isTechnician() ?? false) => 'Teknisi',
-        default => 'Karyawan',
-    };
     $authUser = auth()->user();
-    $scopedBranchId = $authUser?->scopedBranchId();
+    $isPemeliharaanManager = $authUser?->isPemeliharaanManager() ?? false;
+    $canViewMasterMenus = $authUser?->canAccessPemeliharaanAlat() ?? false;
+    $roleChipLabel = $authUser?->pemeliharaanRoleLabel() ?? 'Admin';
+    $scopedBranchId = $authUser?->pemeliharaanScopedBranchId();
     $waitingCount = \App\Models\Report::where('status', \App\Enums\ReportStatus::Menunggu->value)
         ->when($scopedBranchId, fn ($q) => $q->where('branch_id', $scopedBranchId))
         ->count();
+    $unreadNotificationsCount = 0;
+    $recentNotifications = collect();
     if ($authUser) {
-        app(\App\Services\ReportService::class)->pruneOldNotificationsPeriodically(90);
+        try {
+            $reportService = app(\App\Services\ReportService::class);
+            if (method_exists($reportService, 'pruneOldNotificationsPeriodically')) {
+                $reportService->pruneOldNotificationsPeriodically(90);
+            }
+            if (\Illuminate\Support\Facades\Schema::hasTable('notifications')) {
+                $unreadNotificationsCount = $authUser->unreadNotifications()->count();
+                $recentNotifications = $authUser->notifications()->latest()->limit(10)->get();
+            }
+        } catch (\Throwable) {
+            $unreadNotificationsCount = 0;
+            $recentNotifications = collect();
+        }
     }
-    $unreadNotificationsCount = $authUser ? $authUser->unreadNotifications()->count() : 0;
-    $recentNotifications = $authUser ? $authUser->notifications()->latest()->limit(10)->get() : collect();
 @endphp
 
 <header class="capsule-header">
@@ -64,7 +70,7 @@
                 @endif
             </a>
 
-            @if($canHandleReports)
+            @if($canViewMasterMenus)
                 <a href="{{ route('pemeliharaanalat.branches.index') }}"
                    class="capsule-nav-item {{ request()->routeIs('pemeliharaanalat.branches.*') ? 'active' : '' }}"
                    id="nav-branches">
@@ -84,15 +90,6 @@
                    id="nav-maintenance">
                     <i class="bi bi-tools"></i>
                     <span>Riwayat</span>
-                </a>
-            @endif
-
-            @if($isAdmin)
-                <a href="{{ route('pemeliharaanalat.users.index') }}"
-                   class="capsule-nav-item {{ request()->routeIs('pemeliharaanalat.users.*') ? 'active' : '' }}"
-                   id="nav-users">
-                    <i class="bi bi-people"></i>
-                    <span>Pengguna</span>
                 </a>
             @endif
         </nav>
@@ -141,7 +138,7 @@
                                     <span class="notif-body">
                                         <span class="notif-title">{{ $data['title'] ?? 'Pembaruan Laporan' }}</span>
                                         <span class="notif-msg">{{ $data['message'] ?? '' }}</span>
-                                        <span class="notif-time">{{ $notif->created_at->diffForHumans() }}</span>
+                                        <span class="notif-time">{{ $notif->created_at?->diffForHumans() ?? 'Baru saja' }}</span>
                                     </span>
                                 </a>
                                 <div class="notif-item-actions">
@@ -197,7 +194,7 @@
                             <div class="badge bg-light text-dark border mt-1">{{ $userJabatan }}</div>
                         @endif
                         <div class="text-muted small mt-1">
-                            <i class="bi bi-geo-alt"></i> {{ auth()->user()?->isSuperAdmin() ? 'Pusat & Semua Cabang' : (auth()->user()?->branch ? auth()->user()->branch->name : 'Pusat & Semua Cabang') }}
+                            <i class="bi bi-geo-alt"></i> {{ $isPemeliharaanManager ? 'Pusat & Semua Cabang' : ($authUser?->branch ? $authUser->branch->name : 'Pusat & Semua Cabang') }}
                         </div>
                     </li>
                 </ul>
@@ -215,12 +212,11 @@
 
 {{-- Mobile Bottom Dock (< 992px) Mengambang & Rapi Sesuai Layar HP --}}
 @php
-    $hasMoreMenu = $canHandleReports || $isAdmin;
+    $hasMoreMenu = $canViewMasterMenus;
     $isMoreActive = request()->routeIs(
         'pemeliharaanalat.branches.*',
         'pemeliharaanalat.assets.*',
-        'pemeliharaanalat.maintenance.*',
-        'pemeliharaanalat.users.*'
+        'pemeliharaanalat.maintenance.*'
     );
 @endphp
 
@@ -234,7 +230,7 @@
             </button>
         </div>
         <div class="mobile-more-grid">
-            @if($canHandleReports)
+            @if($canViewMasterMenus)
                 <a href="{{ route('pemeliharaanalat.branches.index') }}"
                    class="mobile-more-item {{ request()->routeIs('pemeliharaanalat.branches.*') ? 'active' : '' }}">
                     <span class="mobile-more-icon"><i class="bi bi-buildings"></i></span>
@@ -251,14 +247,6 @@
                    class="mobile-more-item {{ request()->routeIs('pemeliharaanalat.maintenance.*') ? 'active' : '' }}">
                     <span class="mobile-more-icon"><i class="bi bi-tools"></i></span>
                     <span>Riwayat</span>
-                </a>
-            @endif
-
-            @if($isAdmin)
-                <a href="{{ route('pemeliharaanalat.users.index') }}"
-                   class="mobile-more-item {{ request()->routeIs('pemeliharaanalat.users.*') ? 'active' : '' }}">
-                    <span class="mobile-more-icon"><i class="bi bi-people"></i></span>
-                    <span>Pengguna</span>
                 </a>
             @endif
         </div>

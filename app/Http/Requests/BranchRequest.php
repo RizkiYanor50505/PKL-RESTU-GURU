@@ -9,7 +9,7 @@ class BranchRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) ($this->user()?->isAdmin() || session('auth_role') === 'manajer');
+        return (bool) $this->user()?->isPemeliharaanManager();
     }
 
     /**

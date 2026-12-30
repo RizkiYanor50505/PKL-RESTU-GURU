@@ -9,7 +9,11 @@ class AssetRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->isAdmin();
+        if ($this->isMethod('post')) {
+            return (bool) $this->user()?->canAccessPemeliharaanAlat();
+        }
+
+        return (bool) $this->user()?->isPemeliharaanManager();
     }
 
     /**
@@ -17,9 +21,11 @@ class AssetRequest extends FormRequest
      */
     public function rules(): array
     {
+        $isCreate = $this->isMethod('post');
+
         return [
             'branch_id' => ['required', 'integer', 'exists:branches,id'],
-            'code' => ['required', 'string', 'max:30', Rule::unique('assets', 'code')->ignore($this->route('asset'))],
+            'code' => [$isCreate ? 'nullable' : 'required', 'string', 'max:30', Rule::unique('assets', 'code')->ignore($this->route('asset'))],
             'name' => ['required', 'string', 'max:150'],
             'subtitle' => ['nullable', 'string', 'max:200'],
             'location' => ['required', 'string', 'max:150'],

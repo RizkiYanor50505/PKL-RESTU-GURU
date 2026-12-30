@@ -5,7 +5,7 @@
 @section('content')
     @php
         $user = auth()->user();
-        $canHandle = $user?->canHandleReports() ?? (session('auth_role') === 'manajer');
+        $canHandle = (bool) $user?->isPemeliharaanManager();
         $cancelled = $report->status === \App\Enums\ReportStatus::Dibatalkan;
     @endphp
 
@@ -35,7 +35,7 @@
                     <i class="bi bi-printer me-1"></i> Cetak SPK / Laporan Servis
                 </a>
             @endif
-            @if($user?->isAdmin() ?? (session('auth_role') === 'manajer'))
+            @if($canHandle)
                 <form action="{{ route('pemeliharaanalat.reports.destroy', $report) }}" method="POST"
                       onsubmit="return confirm('Hapus laporan {{ $report->report_number }}? Gunakan hanya untuk laporan uji coba atau duplikat.')">
                     @csrf @method('DELETE')
@@ -128,7 +128,7 @@
                                     {{ $report->processed_at->translatedFormat('d M Y, H:i') }}
                                     @if($report->technician) · oleh {{ $report->technician->name }} @endif
                                 @else
-                                    Menunggu penanganan Super Admin
+                                    Menunggu penanganan Manajer
                                 @endif
                             </div>
                         </li>
@@ -158,7 +158,7 @@
                 <form action="{{ route('pemeliharaanalat.reports.update', $report) }}" method="POST" class="card-panel" id="form-handling">
                     @csrf @method('PUT')
                     <div class="panel-head">
-                        <h2><i class="bi bi-wrench-adjustable me-1 text-primary"></i> Penanganan Super Admin</h2>
+                        <h2><i class="bi bi-wrench-adjustable me-1 text-primary"></i> Penanganan Manajer</h2>
                     </div>
                     <div class="panel-body">
                         <div class="row g-3">
@@ -175,12 +175,12 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label for="technician_id" class="form-label">Super Admin Penanggung Jawab</label>
+                                <label for="technician_id" class="form-label">Manajer Penanggung Jawab</label>
                                 <select name="technician_id" id="technician_id" class="form-select @error('technician_id') is-invalid @enderror">
                                     <option value="">— Belum ditugaskan —</option>
                                     @foreach($technicians as $technician)
                                         <option value="{{ $technician->id }}"
-                                            @selected((int) old('technician_id', $report->technician_id ?? ($user?->isTechnician() ? $user->id : null)) === $technician->id)>
+                                            @selected((int) old('technician_id', $report->technician_id ?? ($user?->isPemeliharaanManager() ? $user->id : null)) === $technician->id)>
                                             {{ $technician->name }}
                                         </option>
                                     @endforeach
@@ -235,11 +235,11 @@
                         @if($report->status === \App\Enums\ReportStatus::Menunggu)
                             <div class="empty-state py-4">
                                 <i class="bi bi-hourglass-split"></i>
-                                Laporan Anda sudah diterima dan menunggu Super Admin.
+                                Laporan Anda sudah diterima dan menunggu penanganan Manajer.
                             </div>
                         @else
                             <dl class="detail-list">
-                                <dt>Super Admin</dt><dd>{{ $report->technician?->name ?? '—' }}</dd>
+                                <dt>Manajer</dt><dd>{{ $report->technician?->name ?? '—' }}</dd>
                                 <dt>Uraian</dt><dd style="white-space:pre-line">{{ $report->repair_notes ?? '—' }}</dd>
                                 <dt>Komponen diganti</dt>
                                 <dd>

@@ -7,9 +7,11 @@
         <div>
             <h1>Riwayat Pemeliharaan &amp; Biaya</h1>
         </div>
-        <a href="{{ route('pemeliharaanalat.maintenance.export', request()->query()) }}" class="btn btn-gold" id="btn-export">
-            <i class="bi bi-file-earmark-spreadsheet me-1"></i> Ekspor CSV
-        </a>
+        @if(auth()->user()?->isPemeliharaanManager())
+            <a href="{{ route('pemeliharaanalat.maintenance.export', request()->query()) }}" class="btn btn-gold" id="btn-export">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Ekspor CSV
+            </a>
+        @endif
     </div>
 
     <div class="row g-3 mb-4">
@@ -120,10 +122,10 @@
                             <li><hr class="dropdown-divider my-1"></li>
                             @foreach($assets as $asset)
                                 <li>
-                                    <a class="dropdown-item d-flex align-items-center justify-content-between {{ (int) $filters['asset_id'] === $asset->id ? 'active' : '' }}"
+                                    <a class="dropdown-item d-flex align-items-center justify-content-between gap-2 {{ (int) $filters['asset_id'] === $asset->id ? 'active' : '' }}"
                                        href="{{ route('pemeliharaanalat.maintenance.index', array_filter(['branch_id' => $filters['branch_id'], 'date_from' => $filters['date_from'], 'date_to' => $filters['date_to'], 'asset_id' => $asset->id])) }}">
-                                        <span class="text-truncate me-2">{{ $asset->code }} — {{ $asset->name }}</span>
-                                        @if((int) $filters['asset_id'] === $asset->id)<i class="bi bi-check2"></i>@endif
+                                        <span>{{ $asset->code }} — {{ $asset->name }}</span>
+                                        @if((int) $filters['asset_id'] === $asset->id)<i class="bi bi-check2 flex-shrink-0"></i>@endif
                                     </a>
                                 </li>
                             @endforeach
@@ -151,7 +153,7 @@
                             <th>Cabang</th>
                             <th>Mesin</th>
                             <th>Komponen Diganti</th>
-                            <th>Super Admin</th>
+                            <th>Manajer</th>
                             <th class="text-end">Biaya</th>
                             <th class="text-end">Aksi</th>
                         </tr>
@@ -183,7 +185,9 @@
                                 <td class="text-end fw-semibold text-nowrap mono">{{ $record->repair_cost !== null ? rupiah($record->repair_cost) : '—' }}</td>
                                 <td class="text-end text-nowrap">
                                     <a href="{{ route('pemeliharaanalat.reports.show', $record) }}" class="btn btn-sm btn-outline-primary" title="Detail"><i class="bi bi-eye"></i></a>
-                                    <a href="{{ route('pemeliharaanalat.reports.print', $record) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Cetak SPK"><i class="bi bi-printer"></i></a>
+                                    @if(auth()->user()?->isPemeliharaanManager())
+                                        <a href="{{ route('pemeliharaanalat.reports.print', $record) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Cetak SPK"><i class="bi bi-printer"></i></a>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
@@ -227,9 +231,11 @@
                             <a href="{{ route('pemeliharaanalat.reports.show', $record) }}" class="btn btn-sm btn-detail flex-fill">
                                 <i class="bi bi-eye"></i> Detail
                             </a>
-                            <a href="{{ route('pemeliharaanalat.reports.print', $record) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Cetak SPK">
-                                <i class="bi bi-printer"></i> Cetak
-                            </a>
+                            @if(auth()->user()?->isPemeliharaanManager())
+                                <a href="{{ route('pemeliharaanalat.reports.print', $record) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Cetak SPK">
+                                    <i class="bi bi-printer"></i> Cetak
+                                </a>
+                            @endif
                         </div>
                     </div>
                 @endforeach
@@ -241,9 +247,9 @@
             </div>
 
             @if($records->hasPages())
-                <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-2 pagination-bar">
                     <div class="small text-muted">Menampilkan {{ $records->firstItem() }}–{{ $records->lastItem() }} dari {{ $records->total() }} servis</div>
-                    {{ $records->links('pagination::bootstrap-4') }}
+                    {{ $records->links('pemeliharaanalat.partials.pagination') }}
                 </div>
             @endif
         @endif
