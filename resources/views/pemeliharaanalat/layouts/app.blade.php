@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Sistem Informasi Pengelolaan Aset & Pelaporan Kendala Mesin Percetakan — Restu Guru Promosindo Cabang Banjarbaru.">
+    <meta name="description" content="Sistem Informasi Pengelolaan Aset & Pelaporan Kendala Mesin Percetakan — Restu Guru Promosindo.">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Dashboard') · Restu Guru Promosindo Banjarbaru</title>
+    <title>@yield('title', 'Dashboard') · Restu Guru Promosindo</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

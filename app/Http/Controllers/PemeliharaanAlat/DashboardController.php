@@ -16,7 +16,7 @@ class DashboardController extends Controller
     public function __invoke(Request $request): View
     {
         $user = $request->user();
-        $scopedBranchId = $user?->scopedBranchId();
+        $scopedBranchId = $user?->pemeliharaanScopedBranchId();
         $isBranchLocked = $scopedBranchId !== null;
         $selectedBranchId = $scopedBranchId ?? ($request->filled('branch_id') ? (int) $request->query('branch_id') : null);
         $branches = Branch::query()
@@ -30,6 +30,7 @@ class DashboardController extends Controller
             ->when($selectedBranchId, fn ($q) => $q->where('branch_id', $selectedBranchId));
 
         $assetCounts = (clone $assetQuery)
+            ->toBase()
             ->selectRaw('status, count(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
@@ -64,7 +65,7 @@ class DashboardController extends Controller
         $grandTotalMonthlyCost = 0;
         $grandTotalMonthlyServices = 0;
 
-        $canHandleReports = ($user?->canHandleReports() ?? false) || ($request->session()->get('auth_role') === 'manajer');
+        $canHandleReports = (bool) $user?->isPemeliharaanManager();
 
         if ($canHandleReports) {
             if ($selectedBranchId) {

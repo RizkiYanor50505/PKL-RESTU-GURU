@@ -46,35 +46,34 @@
                                     </span>
                                 </span>
                             </button>
-                            <ul class="dropdown-menu shadow w-100 p-2" aria-labelledby="assetPickerToggle" style="max-height: 360px; overflow-y: auto;">
-                                <li class="px-2 pb-2">
-                                    <div class="input-group input-group-sm">
+                            <ul class="dropdown-menu shadow w-100 asset-picker-menu" aria-labelledby="assetPickerToggle">
+                                <li class="asset-picker-search-wrap">
+                                    <div class="input-group input-group-sm input-group-pill">
                                         <span class="input-group-text"><i class="bi bi-search"></i></span>
                                         <input type="text" class="form-control" id="assetSearchFilter" placeholder="Ketik nama mesin atau kode..." autocomplete="off">
                                     </div>
                                 </li>
-                                <li><hr class="dropdown-divider my-1"></li>
                                 @foreach($branches as $branch)
                                     @continue($branch->assets->isEmpty())
-                                    <li class="dropdown-header text-uppercase small fw-bold px-3 py-1 mt-1 branch-group-header" style="color: var(--teal); background: var(--sage-soft); border-radius: 6px;">
+                                    <li class="dropdown-header text-uppercase small fw-bold px-3 py-2 mt-2 mb-1 branch-group-header" data-branch-group="{{ $branch->id }}">
                                         <i class="bi bi-buildings me-1"></i> {{ $branch->name }} ({{ $branch->city }})
                                     </li>
                                     @foreach($branch->assets as $asset)
-                                        <li class="asset-item-wrapper">
+                                        <li class="asset-item-wrapper" data-branch-id="{{ $branch->id }}">
                                             <a href="javascript:void(0)"
-                                               class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 asset-pick-item {{ $initAssetId == $asset->id ? 'active' : '' }}"
+                                               class="dropdown-item asset-pick-item {{ $initAssetId == $asset->id ? 'active' : '' }}"
                                                data-id="{{ $asset->id }}"
                                                data-label="{{ $asset->name }} ({{ $asset->code }})">
-                                                <div>
-                                                    <div class="fw-semibold">{{ $asset->name }}</div>
-                                                    <div class="small opacity-75 d-flex gap-2 align-items-center">
-                                                        <span><i class="bi bi-upc me-1"></i>{{ $asset->code }}</span>
-                                                        <span>•</span>
+                                                <div class="asset-pick-main">
+                                                    <div class="asset-pick-name">{{ $asset->name }}</div>
+                                                    <div class="asset-pick-meta">
+                                                        <span class="mono"><i class="bi bi-upc me-1"></i>{{ $asset->code }}</span>
+                                                        <span class="opacity-50">•</span>
                                                         <span><i class="bi bi-geo-alt me-1"></i>{{ $asset->location }}</span>
                                                     </div>
                                                 </div>
-                                                <span class="badge {{ $asset->status->value === 'normal' ? 'bg-success' : 'bg-warning text-dark' }} rounded-pill" style="font-size: .7rem;">
-                                                    {{ $asset->status->label() }}
+                                                <span class="asset-pick-status {{ $asset->status->value === 'normal' ? 'is-normal' : 'is-problem' }}">
+                                                    {{ $asset->status->value === 'normal' ? 'Normal' : $asset->status->label() }}
                                                 </span>
                                             </a>
                                         </li>
@@ -126,10 +125,10 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="issue_description" class="form-label">Apa kendalanya? <span class="text-danger">*</span></label>
+                        <label for="issue_description" class="form-label">Penjelasan Kendala <span class="text-danger">*</span></label>
                         <textarea name="issue_description" id="issue_description" rows="5" maxlength="2000"
                                   class="form-control @error('issue_description') is-invalid @enderror"
-                                  placeholder="Ceritakan dengan bahasa sehari-hari. Contoh: Hasil cetak bergaris, mesin berbunyi kasar, tinta cepat habis..."
+                                  placeholder="Tuliskan penjelasan kendala mesin atau alat..."
                                   required>{{ old('issue_description') }}</textarea>
                         @error('issue_description')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
@@ -265,9 +264,22 @@
         // Filter search inside asset dropdown
         assetSearch?.addEventListener('input', function () {
             const q = this.value.toLowerCase().trim();
+            const visiblePerBranch = {};
+
             document.querySelectorAll('.asset-item-wrapper').forEach(wrapper => {
                 const text = wrapper.textContent.toLowerCase();
-                wrapper.style.display = text.includes(q) ? '' : 'none';
+                const isMatch = text.includes(q);
+                wrapper.style.display = isMatch ? '' : 'none';
+
+                const branchId = wrapper.dataset.branchId;
+                if (isMatch && branchId) {
+                    visiblePerBranch[branchId] = (visiblePerBranch[branchId] || 0) + 1;
+                }
+            });
+
+            document.querySelectorAll('.branch-group-header').forEach(header => {
+                const branchId = header.dataset.branchGroup;
+                header.style.display = (visiblePerBranch[branchId] || 0) > 0 ? '' : 'none';
             });
         });
 
@@ -295,18 +307,93 @@
             return Boolean(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
         }
 
-        function applyFile(file) {
+        function compressImageIfNeeded(file) {
+            const MAX_DIMENSION = 1600;
+            const THRESHOLD_BYTES = 800 * 1024; // 800 KB
+            const JPEG_QUALITY = 0.82;
+
+            if (!file || !file.type || !file.type.startsWith('image/')) {
+                return Promise.resolve({ file, originalSize: file ? file.size : 0, compressed: false });
+            }
+
+            return new Promise((resolve) => {
+                const objectUrl = URL.createObjectURL(file);
+                const img = new Image();
+
+                img.onload = function () {
+                    URL.revokeObjectURL(objectUrl);
+
+                    const needsResize = img.width > MAX_DIMENSION || img.height > MAX_DIMENSION;
+                    const needsCompress = file.size > THRESHOLD_BYTES;
+
+                    if (!needsResize && !needsCompress) {
+                        resolve({ file, originalSize: file.size, compressed: false });
+                        return;
+                    }
+
+                    let targetW = img.width;
+                    let targetH = img.height;
+                    if (needsResize) {
+                        const scale = MAX_DIMENSION / Math.max(img.width, img.height);
+                        targetW = Math.round(img.width * scale);
+                        targetH = Math.round(img.height * scale);
+                    }
+
+                    const offscreen = document.createElement('canvas');
+                    offscreen.width = targetW;
+                    offscreen.height = targetH;
+                    const ctx = offscreen.getContext('2d');
+                    if (!ctx) {
+                        resolve({ file, originalSize: file.size, compressed: false });
+                        return;
+                    }
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(0, 0, targetW, targetH);
+                    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+                    offscreen.toBlob(function (blob) {
+                        if (!blob || (blob.size >= file.size && file.size <= 5 * 1024 * 1024)) {
+                            resolve({ file, originalSize: file.size, compressed: false });
+                            return;
+                        }
+
+                        const baseName = file.name.replace(/\.[^/.]+$/, '') || 'foto-kendala';
+                        const compressedFile = new File([blob], baseName + '.jpg', {
+                            type: 'image/jpeg',
+                            lastModified: Date.now(),
+                        });
+
+                        resolve({ file: compressedFile, originalSize: file.size, compressed: true });
+                    }, 'image/jpeg', JPEG_QUALITY);
+                };
+
+                img.onerror = function () {
+                    URL.revokeObjectURL(objectUrl);
+                    resolve({ file, originalSize: file.size, compressed: false });
+                };
+
+                img.src = objectUrl;
+            });
+        }
+
+        function applyFile(file, meta = {}) {
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function (e) {
                 previewImg.src = e.target.result;
                 const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-                photoFilename.textContent = file.name + ' (' + sizeMb + ' MB)';
+                if (meta.compressed && meta.originalSize) {
+                    const origMb = (meta.originalSize / (1024 * 1024)).toFixed(2);
+                    photoFilename.textContent = file.name + ' (' + sizeMb + ' MB · dari ' + origMb + ' MB)';
+                } else {
+                    photoFilename.textContent = file.name + ' (' + sizeMb + ' MB)';
+                }
                 previewWrapper.classList.remove('d-none');
             };
             reader.readAsDataURL(file);
 
-            // Pasang ke photoInput utama lewat DataTransfer jika dari input lain/webcam
+            // Pasang ke photoInput utama lewat DataTransfer jika dari input lain/webcam/hasil kompresi
             if (photoInput.files[0] !== file) {
                 try {
                     const dt = new DataTransfer();
@@ -316,6 +403,12 @@
                     console.log('DataTransfer fallback', e);
                 }
             }
+        }
+
+        async function handleSelectedPhoto(rawFile) {
+            if (!rawFile) return;
+            const result = await compressImageIfNeeded(rawFile);
+            applyFile(result.file, result);
         }
 
         // 1. Trigger Kamera Langsung
@@ -333,7 +426,7 @@
         // Tangkap hasil dari kamera HP
         photoMobileInput.addEventListener('change', function () {
             if (this.files && this.files[0]) {
-                applyFile(this.files[0]);
+                handleSelectedPhoto(this.files[0]);
             }
         });
 
@@ -344,7 +437,7 @@
 
         photoInput.addEventListener('change', function () {
             if (this.files && this.files[0]) {
-                applyFile(this.files[0]);
+                handleSelectedPhoto(this.files[0]);
             }
         });
 

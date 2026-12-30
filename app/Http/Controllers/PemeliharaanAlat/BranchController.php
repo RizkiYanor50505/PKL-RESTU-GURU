@@ -14,7 +14,7 @@ class BranchController extends Controller
 {
     public function index(Request $request): View
     {
-        $scopedBranchId = $request->user()?->scopedBranchId();
+        $scopedBranchId = $request->user()?->pemeliharaanScopedBranchId();
 
         $branches = Branch::query()
             ->when($scopedBranchId, fn ($q) => $q->where('id', $scopedBranchId))
@@ -72,7 +72,7 @@ class BranchController extends Controller
 
     public function show(Request $request, Branch $branch): View
     {
-        $scopedBranchId = $request->user()?->scopedBranchId();
+        $scopedBranchId = $request->user()?->pemeliharaanScopedBranchId();
         abort_if($scopedBranchId !== null && $branch->id !== $scopedBranchId, 403, 'Anda hanya dapat mengakses data cabang Anda.');
 
         $assets = $branch->assets()

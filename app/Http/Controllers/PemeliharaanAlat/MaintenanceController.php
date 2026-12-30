@@ -16,7 +16,7 @@ class MaintenanceController extends Controller
 {
     public function index(Request $request): View
     {
-        $scopedBranchId = $request->user()?->scopedBranchId();
+        $scopedBranchId = $request->user()?->pemeliharaanScopedBranchId();
         $filters = $this->validatedFilters($request);
         if ($scopedBranchId !== null) {
             $filters['branch_id'] = $scopedBranchId;
@@ -76,7 +76,7 @@ class MaintenanceController extends Controller
     /** Ekspor CSV (dibuka langsung di Excel) sesuai filter yang aktif. */
     public function export(Request $request): StreamedResponse
     {
-        $scopedBranchId = $request->user()?->scopedBranchId();
+        $scopedBranchId = $request->user()?->pemeliharaanScopedBranchId();
         $filters = $this->validatedFilters($request);
         if ($scopedBranchId !== null) {
             $filters['branch_id'] = $scopedBranchId;
@@ -94,7 +94,7 @@ class MaintenanceController extends Controller
 
             // BOM agar Excel membaca UTF-8; pemisah titik koma sesuai pengaturan regional Indonesia.
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['No. Laporan', 'Cabang', 'Tanggal Servis', 'Kode Aset', 'Nama Mesin', 'Kendala', 'Tindakan', 'Suku Cadang', 'Teknisi', 'Biaya (Rp)'], ';');
+            fputcsv($out, ['No. Laporan', 'Cabang', 'Tanggal Servis', 'Kode Aset', 'Nama Mesin', 'Kendala', 'Tindakan', 'Suku Cadang', 'Penanggung Jawab', 'Biaya (Rp)'], ';');
 
             foreach ($records as $report) {
                 fputcsv($out, [

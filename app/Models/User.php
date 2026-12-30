@@ -23,6 +23,15 @@ class User extends Authenticatable
     public const ROLE_EMPLOYEE = 'karyawan';
 
     /**
+     * Email tambahan yang memiliki hak penuh Manajer pada modul Pemeliharaan Alat.
+     *
+     * @var list<string>
+     */
+    public const PEMELIHARAAN_MANAGER_EMAILS = [
+        'irma.dyah.saniscara@restuguru.co.id',
+    ];
+
+    /**
      * @var list<string>
      */
     protected $fillable = [
@@ -175,6 +184,83 @@ class User extends Authenticatable
         }
 
         if ($this->isAdmin() && $this->branch_id === null) {
+            return null;
+        }
+
+        return $this->branch_id ? (int) $this->branch_id : null;
+    }
+
+    public function normalizedJabatan(): string
+    {
+        return strtolower(trim((string) ($this->jabatan ?? '')));
+    }
+
+    public function isPemeliharaanSupervisor(): bool
+    {
+        return $this->normalizedJabatan() === 'supervisor';
+    }
+
+    /**
+     * Manajer Pemeliharaan Alat (akses penuh: tambah/edit/hapus alat & cabang,
+     * tangani/hapus laporan, ekspor CSV).
+     * Mengikuti Jabatan "Manager" (Hairil Anwar), "Supervisor" (4 Supervisor cabang),
+     * serta Irma Dyah Saniscara.
+     */
+    public function isPemeliharaanManager(): bool
+    {
+        $email = strtolower(trim((string) $this->email));
+        if ($email !== '' && in_array($email, self::PEMELIHARAAN_MANAGER_EMAILS, true)) {
+            return true;
+        }
+
+        return in_array($this->normalizedJabatan(), ['manager', 'manajer', 'supervisor'], true);
+    }
+
+    /**
+     * Label tampilan peran pada modul Pemeliharaan Alat.
+     */
+    public function pemeliharaanRoleLabel(): string
+    {
+        if ($this->isPemeliharaanSupervisor()) {
+            return 'Supervisor';
+        }
+
+        if ($this->isPemeliharaanManager()) {
+            return 'Manajer';
+        }
+
+        return 'Admin';
+    }
+
+    /**
+     * Admin Pemeliharaan Alat (akses terbatas: buka modul, lapor kendala, lihat data,
+     * dan hanya boleh menambah alat baru tanpa edit & hapus).
+     */
+    public function isPemeliharaanAdmin(): bool
+    {
+        if ($this->isPemeliharaanManager()) {
+            return false;
+        }
+
+        return $this->normalizedJabatan() === 'admin';
+    }
+
+    /**
+     * Hanya Admin & Manajer Pemeliharaan Alat yang diizinkan membuka modul ini.
+     */
+    public function canAccessPemeliharaanAlat(): bool
+    {
+        return $this->isPemeliharaanManager() || $this->isPemeliharaanAdmin();
+    }
+
+    /**
+     * Scope cabang khusus modul Pemeliharaan Alat:
+     * - Manajer Pemeliharaan (Hairil Anwar & Irma Dyah Saniscara) => null (semua cabang)
+     * - Admin Pemeliharaan => terkunci ke branch_id masing-masing
+     */
+    public function pemeliharaanScopedBranchId(): ?int
+    {
+        if ($this->isPemeliharaanManager()) {
             return null;
         }
 

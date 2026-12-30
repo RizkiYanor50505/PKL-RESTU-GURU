@@ -48,8 +48,10 @@
                 @else
                     <div class="dropdown">
                         <button class="btn btn-filter-dropdown dropdown-toggle" type="button" id="reportsBranchDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-buildings text-teal"></i>
-                            <span>{{ $selectedBranchId && ($sb = $branches->firstWhere('id', $selectedBranchId)) ? $sb->name : 'Semua Cabang' }}</span>
+                            <span class="d-inline-flex align-items-center gap-2 text-truncate">
+                                <i class="bi bi-buildings text-teal flex-shrink-0"></i>
+                                <span class="text-truncate">{{ $selectedBranchId && ($sb = $branches->firstWhere('id', $selectedBranchId)) ? $sb->name : 'Semua Cabang' }}</span>
+                            </span>
                         </button>
                         <ul class="dropdown-menu shadow" aria-labelledby="reportsBranchDropdown" style="min-width: 220px;">
                             <li>
@@ -101,7 +103,7 @@
                             <th>Mesin / Cabang</th>
                             <th>Kendala</th>
                             <th>Status</th>
-                            <th>Super Admin</th>
+                            <th>Manajer</th>
                             <th>Dilaporkan</th>
                             <th class="text-end">Aksi</th>
                         </tr>
@@ -133,7 +135,7 @@
                                     <a href="{{ route('pemeliharaanalat.reports.show', $report) }}" class="btn btn-sm btn-detail" title="Detail">
                                         <i class="bi bi-eye"></i> Detail
                                     </a>
-                                    @if(auth()->user()?->isAdmin())
+                                    @if(auth()->user()?->isPemeliharaanManager())
                                         <form action="{{ route('pemeliharaanalat.reports.destroy', $report) }}" method="POST" class="d-inline"
                                               onsubmit="return confirm('Hapus laporan {{ $report->report_number }}? Tindakan ini tidak dapat dibatalkan.')">
                                             @csrf @method('DELETE')
@@ -169,7 +171,7 @@
                             <a href="{{ route('pemeliharaanalat.reports.show', $report) }}" class="btn btn-sm btn-detail flex-fill">
                                 <i class="bi bi-eye"></i> Detail
                             </a>
-                            @if(auth()->user()?->isAdmin())
+                            @if(auth()->user()?->isPemeliharaanManager())
                                 <form action="{{ route('pemeliharaanalat.reports.destroy', $report) }}" method="POST" class="d-inline"
                                       onsubmit="return confirm('Hapus laporan {{ $report->report_number }}? Tindakan ini tidak dapat dibatalkan.')">
                                     @csrf @method('DELETE')
@@ -182,9 +184,9 @@
             </div>
 
             @if($reports->hasPages())
-                <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-2 pagination-bar">
                     <div class="small text-muted">Menampilkan {{ $reports->firstItem() }}–{{ $reports->lastItem() }} dari {{ $reports->total() }} laporan</div>
-                    {{ $reports->links('pagination::bootstrap-4') }}
+                    {{ $reports->links('pemeliharaanalat.partials.pagination') }}
                 </div>
             @endif
         @endif

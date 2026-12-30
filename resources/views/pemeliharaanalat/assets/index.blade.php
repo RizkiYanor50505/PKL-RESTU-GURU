@@ -7,7 +7,7 @@
         <div>
             <h1>Data Aset</h1>
         </div>
-        @if(auth()->user()?->isAdmin())
+        @if(auth()->user()?->canAccessPemeliharaanAlat())
             <a href="{{ route('pemeliharaanalat.assets.create') }}" class="btn btn-primary" id="btn-add-asset"><i class="bi bi-plus-lg me-1"></i> Tambah Aset</a>
         @endif
     </div>
@@ -175,7 +175,7 @@
                                 <td class="text-center">{{ $asset->reports_count }}</td>
                                 <td class="text-end text-nowrap">
                                     <a href="{{ route('pemeliharaanalat.assets.show', $asset) }}" class="btn btn-sm btn-outline-primary" title="Detail"><i class="bi bi-eye"></i></a>
-                                    @if(auth()->user()?->isAdmin())
+                                    @if(auth()->user()?->isPemeliharaanManager())
                                         <a href="{{ route('pemeliharaanalat.assets.edit', $asset) }}" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
                                         <form action="{{ route('pemeliharaanalat.assets.destroy', $asset) }}" method="POST" class="d-inline"
                                               onsubmit="return confirm('Hapus aset {{ $asset->name }}?')">
@@ -215,7 +215,7 @@
                             <a href="{{ route('pemeliharaanalat.assets.show', $asset) }}" class="btn btn-sm btn-detail flex-fill">
                                 <i class="bi bi-eye"></i> Detail
                             </a>
-                            @if(auth()->user()?->isAdmin())
+                            @if(auth()->user()?->isPemeliharaanManager())
                                 <a href="{{ route('pemeliharaanalat.assets.edit', $asset) }}" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
                                 <form action="{{ route('pemeliharaanalat.assets.destroy', $asset) }}" method="POST" class="d-inline"
                                       onsubmit="return confirm('Hapus aset {{ $asset->name }}?')">
@@ -229,9 +229,9 @@
             </div>
 
             @if($assets->hasPages())
-                <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="p-3 d-flex justify-content-between align-items-center flex-wrap gap-2 pagination-bar">
                     <div class="small text-muted">Menampilkan {{ $assets->firstItem() }}–{{ $assets->lastItem() }} dari {{ $assets->total() }} aset</div>
-                    {{ $assets->links('pagination::bootstrap-4') }}
+                    {{ $assets->links('pemeliharaanalat.partials.pagination') }}
                 </div>
             @endif
         @endif

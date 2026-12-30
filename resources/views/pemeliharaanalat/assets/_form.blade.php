@@ -1,24 +1,38 @@
-@php($isEdit = $asset->exists)
+@php
+    $isEdit = $asset->exists;
+    $lockedBranch = ! empty($isBranchLocked) ? $branches->first() : null;
+    $locationList = $locations ?? \App\Models\Asset::query()->distinct()->orderBy('location')->pluck('location');
+@endphp
 
 <div class="row g-3">
     <div class="col-md-6">
         <label for="branch_id" class="form-label">Cabang <span class="text-danger">*</span></label>
-        <select name="branch_id" id="branch_id" class="form-select @error('branch_id') is-invalid @enderror" required>
-            <option value="">-- Pilih Cabang Penempatan --</option>
-            @foreach($branches as $branch)
-                <option value="{{ $branch->id }}" @selected((string) old('branch_id', $asset->branch_id) === (string) $branch->id)>
-                    {{ $branch->name }} ({{ $branch->city }})
-                </option>
-            @endforeach
-        </select>
-        @error('branch_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+        @if($lockedBranch)
+            <input type="hidden" name="branch_id" id="branch_id" value="{{ $lockedBranch->id }}">
+            <input type="text" class="form-control bg-light" value="{{ $lockedBranch->name }} ({{ $lockedBranch->city }})" readonly>
+            <div class="form-text">Terkunci sesuai penempatan cabang Anda.</div>
+        @else
+            <select name="branch_id" id="branch_id" class="form-select @error('branch_id') is-invalid @enderror" required>
+                <option value="">-- Pilih Cabang Penempatan --</option>
+                @foreach($branches as $branch)
+                    <option value="{{ $branch->id }}" @selected((string) old('branch_id', $asset->branch_id) === (string) $branch->id)>
+                        {{ $branch->name }} ({{ $branch->city }})
+                    </option>
+                @endforeach
+            </select>
+        @endif
+        @error('branch_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
     </div>
 
     <div class="col-md-6">
         <label for="code" class="form-label">Kode Aset <span class="text-danger">*</span></label>
         <input type="text" name="code" id="code" maxlength="30" value="{{ old('code', $asset->code) }}"
-               class="form-control mono @error('code') is-invalid @enderror" placeholder="AST-DP-001" required>
+               class="form-control mono {{ $isEdit ? '' : 'bg-light' }} @error('code') is-invalid @enderror"
+               placeholder="Otomatis mengikuti cabang & lokasi" @readonly(! $isEdit) @required($isEdit)>
         @error('code')<div class="invalid-feedback">{{ $message }}</div>@enderror
+        @unless($isEdit)
+            <div class="form-text" id="code-helper-text">Terisi otomatis mengikuti cabang &amp; lokasi.</div>
+        @endunless
     </div>
 
     <div class="col-12">
@@ -39,9 +53,9 @@
         <label for="location" class="form-label">Lokasi <span class="text-danger">*</span></label>
         <input type="text" name="location" id="location" maxlength="150" value="{{ old('location', $asset->location) }}"
                list="location-options" class="form-control @error('location') is-invalid @enderror"
-               placeholder="Workshop Cetak Outdoor" required>
+               placeholder="Multimedia, Outdoor, Indoor, Desain..." required>
         <datalist id="location-options">
-            @foreach(\App\Models\Asset::query()->distinct()->orderBy('location')->pluck('location') as $loc)
+            @foreach($locationList as $loc)
                 <option value="{{ $loc }}">
             @endforeach
         </datalist>
@@ -80,3 +94,74 @@
         <i class="bi bi-check-lg me-1"></i> {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Aset' }}
     </button>
 </div>
+
+@unless($isEdit)
+    @push('scripts')
+        <script>
+            (function () {
+                const branchEl = document.getElementById('branch_id');
+                const locationEl = document.getElementById('location');
+                const codeEl = document.getElementById('code');
+                const helperEl = document.getElementById('code-helper-text');
+                const endpoint = @json(route('pemeliharaanalat.assets.next-code'));
+
+                if (!branchEl || !locationEl || !codeEl) return;
+
+                let debounceTimer = null;
+                let activeController = null;
+
+                async function fetchNextCode() {
+                    const branchId = branchEl.value;
+                    if (!branchId) {
+                        codeEl.value = '';
+                        if (helperEl) {
+                            helperEl.textContent = 'Terisi otomatis mengikuti cabang & lokasi.';
+                        }
+                        return;
+                    }
+
+                    if (activeController) {
+                        activeController.abort();
+                    }
+                    activeController = new AbortController();
+
+                    const params = new URLSearchParams({
+                        branch_id: branchId,
+                        location: locationEl.value.trim(),
+                    });
+
+                    try {
+                        const response = await fetch(endpoint + '?' + params.toString(), {
+                            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                            signal: activeController.signal,
+                        });
+                        if (!response.ok) return;
+
+                        const payload = await response.json();
+                        if (payload.code) {
+                            codeEl.value = payload.code;
+                            if (helperEl) {
+                                helperEl.textContent = 'Terisi otomatis mengikuti cabang & lokasi.';
+                            }
+                        }
+                    } catch (err) {
+                        if (err.name !== 'AbortError') {
+                            console.error('Gagal membuat kode aset otomatis:', err);
+                        }
+                    }
+                }
+
+                branchEl.addEventListener('change', fetchNextCode);
+
+                locationEl.addEventListener('input', () => {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(fetchNextCode, 200);
+                });
+
+                if (branchEl.value) {
+                    fetchNextCode();
+                }
+            })();
+        </script>
+    @endpush
+@endunless

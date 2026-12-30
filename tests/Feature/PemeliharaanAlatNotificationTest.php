@@ -51,10 +51,12 @@ class PemeliharaanAlatNotificationTest extends TestCase
     {
         $owner = User::factory()->create([
             'role' => User::ROLE_SUPER_ADMIN,
+            'division' => 'Manager',
             'is_active' => true,
         ]);
         $otherUser = User::factory()->create([
             'role' => User::ROLE_EMPLOYEE,
+            'division' => 'Admin',
             'is_active' => true,
         ]);
 
@@ -80,10 +82,12 @@ class PemeliharaanAlatNotificationTest extends TestCase
     {
         $owner = User::factory()->create([
             'role' => User::ROLE_EMPLOYEE,
+            'division' => 'Admin',
             'is_active' => true,
         ]);
         $otherUser = User::factory()->create([
             'role' => User::ROLE_SUPER_ADMIN,
+            'division' => 'Manager',
             'is_active' => true,
         ]);
 
@@ -120,6 +124,7 @@ class PemeliharaanAlatNotificationTest extends TestCase
     {
         $user = User::factory()->create([
             'role' => User::ROLE_SUPER_ADMIN,
+            'division' => 'Manager',
             'is_active' => true,
         ]);
 
