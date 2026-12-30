@@ -166,6 +166,13 @@ class User extends Authenticatable
         $this->attributes['division'] = $value;
     }
 
+    public function isAbsensiOnly(): bool
+    {
+        $jabatan = strtolower(trim((string) ($this->jabatanRelasi?->nama_jabatan ?? $this->division ?? '')));
+
+        return in_array($jabatan, ['operator', 'desainer', 'driver'], true);
+    }
+
     public function initials(): string
     {
         return collect(explode(' ', trim((string) $this->name)))

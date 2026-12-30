@@ -91,6 +91,35 @@ class EnsureUserRole
             }
         }
 
+        $isOtherModule = $request->is(
+            'chatbotwa',
+            'chatbotwa/*',
+            'penyewaanreklame',
+            'penyewaanreklame/*',
+            'pemeliharaanalat',
+            'pemeliharaanalat/*'
+        );
+
+        if ($isOtherModule) {
+            $activeUser = $request->user();
+            $isRestricted = $activeUser instanceof User
+                ? $activeUser->isAbsensiOnly()
+                : in_array(strtolower(trim((string) $request->session()->get('auth_user.division'))), ['operator', 'desainer', 'driver'], true);
+
+            if ($isRestricted) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Akses ditolak. Jabatan Anda hanya dapat mengakses layanan Absensi.',
+                    ], 403);
+                }
+
+                return redirect()
+                    ->route('karyawan.dashboard')
+                    ->with('access_error', 'Jabatan Anda hanya dapat mengakses layanan Absensi.');
+            }
+        }
+
         $response = $next($request);
 
         if (! $response->headers->has('Content-Disposition')) {

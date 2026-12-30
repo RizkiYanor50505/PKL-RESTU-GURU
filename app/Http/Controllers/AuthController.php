@@ -89,6 +89,12 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'Akun ini sedang dinonaktifkan oleh Management.'])->withInput($request->except('password'));
         }
 
+        if ($targetModule !== 'absensi' && $dbUser->isAbsensiOnly()) {
+            return back()
+                ->withErrors(['email' => 'Akun dengan jabatan '.($dbUser->jabatan ?: $dbUser->division).' hanya dapat mengakses layanan Absensi.'])
+                ->withInput($request->except('password'));
+        }
+
         $isTechnician = $explicitRole === 'teknisi' || $dbUser->role === 'teknisi';
         $isSuperAdmin = ! $isTechnician && $dbUser->isSuperAdmin();
         $isAdminArea = ! $isTechnician && ($dbUser->isManager() || $explicitRole === 'admin');
