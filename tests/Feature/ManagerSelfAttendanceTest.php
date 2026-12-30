@@ -37,13 +37,15 @@ class ManagerSelfAttendanceTest extends TestCase
             'qr_rotated_at' => now(),
         ]);
 
-        $manager = User::factory()->manager()->create([
+        $manager = User::factory()->create([
             'name' => 'Eddy Syarwani',
             'nik' => 'K0032RG11',
+            'role' => 'supervisor',
+            'division' => 'Supervisor',
             'lokasi_id' => $lokasi->id,
         ]);
 
-        $session = $this->sessionFor($manager, 'manajer', $lokasi->nama_lokasi);
+        $session = $this->sessionFor($manager, 'supervisor', $lokasi->nama_lokasi);
 
         $this->withSession($session)
             ->get(route('admin.scan'))
@@ -92,17 +94,19 @@ class ManagerSelfAttendanceTest extends TestCase
         $superAdmin = User::factory()->create([
             'name' => 'Hairil Anwar',
             'nik' => 'K0089RG21',
-            'role' => 'super_admin',
+            'role' => 'manajement',
             'lokasi_id' => $lokasi->id,
         ]);
 
-        $supervisor = User::factory()->manager()->create([
+        $supervisor = User::factory()->create([
             'name' => 'Ahmad Mujahid',
             'nik' => 'K0021RG14',
+            'role' => 'supervisor',
+            'division' => 'Supervisor',
             'lokasi_id' => $lokasi->id,
         ]);
 
-        $session = $this->sessionFor($superAdmin, 'super_admin', 'Semua Cabang (Pusat)');
+        $session = $this->sessionFor($superAdmin, 'manajement', 'Semua Cabang (Pusat)');
 
         $this->withSession($session)
             ->postJson(route('admin.scan.verify'), [

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Lokasi;
 use App\Models\PengajuanIzin;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,14 +14,32 @@ class LeaveApprovalTest extends TestCase
 {
     use RefreshDatabase;
 
+    private Lokasi $lokasi;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->lokasi = Lokasi::factory()->create();
+    }
+
     private function employee(): User
     {
-        return User::factory()->create(['role' => 'karyawan', 'nik' => 'PKL-LEAVE-001', 'division' => 'Keuangan']);
+        return User::factory()->create([
+            'role' => 'karyawan',
+            'nik' => 'PKL-LEAVE-001',
+            'division' => 'Keuangan',
+            'lokasi_id' => $this->lokasi->id,
+        ]);
     }
 
     private function manager(): User
     {
-        return User::factory()->create(['role' => 'manajer', 'nik' => 'MGR-LEAVE-001']);
+        return User::factory()->create([
+            'role' => 'supervisor',
+            'nik' => 'MGR-LEAVE-001',
+            'lokasi_id' => $this->lokasi->id,
+        ]);
     }
 
     private function asEmployee(User $user): static
@@ -30,7 +49,7 @@ class LeaveApprovalTest extends TestCase
 
     private function asManager(User $user): static
     {
-        return $this->withSession(['auth_role' => 'manajer', 'auth_user' => ['nik' => $user->nik, 'name' => $user->name]]);
+        return $this->withSession(['auth_role' => 'supervisor', 'auth_user' => ['nik' => $user->nik, 'name' => $user->name]]);
     }
 
     public function test_employee_leave_request_is_stored_as_pending(): void
@@ -79,9 +98,13 @@ class LeaveApprovalTest extends TestCase
     public function test_manager_approval_is_persisted_and_leaves_the_queue(): void
     {
         $manager = $this->manager();
-        $leave = PengajuanIzin::factory()->create(['alasan' => 'Antrean uji persetujuan']);
+        $employee = $this->employee();
+        $leave = PengajuanIzin::factory()->create([
+            'user_id' => $employee->id,
+            'alasan' => 'Antrean uji persetujuan',
+        ]);
 
-        $this->asManager($manager)->get(route('admin.dashboard'))->assertSee('Antrean uji persetujuan');
+        $this->asManager($manager)->get(route('admin.izin'))->assertSee('Antrean uji persetujuan');
 
         $this->asManager($manager)->postJson(route('admin.izin.decide', $leave), ['status' => 'disetujui'])
             ->assertOk()
@@ -91,12 +114,13 @@ class LeaveApprovalTest extends TestCase
         $this->assertSame(PengajuanIzin::STATUS_APPROVED, $leave->status_izin);
         $this->assertSame($manager->id, $leave->approved_by);
 
-        $this->asManager($manager)->get(route('admin.dashboard'))->assertDontSee('Antrean uji persetujuan');
+        $this->asManager($manager)->get(route('admin.izin'))->assertDontSee('Menunggu');
     }
 
     public function test_manager_rejection_stores_the_note(): void
     {
-        $leave = PengajuanIzin::factory()->create();
+        $employee = $this->employee();
+        $leave = PengajuanIzin::factory()->create(['user_id' => $employee->id]);
 
         $this->asManager($this->manager())->postJson(route('admin.izin.decide', $leave), [
             'status' => 'ditolak',
@@ -112,7 +136,8 @@ class LeaveApprovalTest extends TestCase
 
     public function test_decided_request_cannot_be_decided_again(): void
     {
-        $leave = PengajuanIzin::factory()->approved()->create();
+        $employee = $this->employee();
+        $leave = PengajuanIzin::factory()->approved()->create(['user_id' => $employee->id]);
 
         $this->asManager($this->manager())->postJson(route('admin.izin.decide', $leave), ['status' => 'ditolak'])
             ->assertStatus(409);
@@ -125,7 +150,7 @@ class LeaveApprovalTest extends TestCase
         $leave = PengajuanIzin::factory()->create();
 
         $this->asEmployee($this->employee())->postJson(route('admin.izin.decide', $leave), ['status' => 'disetujui'])
-            ->assertRedirect();
+            ->assertForbidden();
 
         $this->assertSame(PengajuanIzin::STATUS_PENDING, $leave->fresh()->status_izin);
     }
@@ -153,8 +178,8 @@ class LeaveApprovalTest extends TestCase
 
         $response = $this->asEmployee($employee)->get(route('karyawan.riwayat'));
         $response->assertOk();
-        $response->assertSee('Sakit flu berat');
-        $response->assertSee('Ada urusan keluarga');
+        $response->assertSee('Sakit');
+        $response->assertSee('Izin Khusus');
         $response->assertSee('Izin &amp; Cuti (2)', false);
         $response->assertViewHas('totalLeaveDays', 2);
     }

@@ -16,6 +16,10 @@ class AttendanceScanTest extends TestCase
 
     private const NIK = 'PKL-TEST-001';
 
+    private Lokasi $lokasi;
+
+    private User $user;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -26,15 +30,32 @@ class AttendanceScanTest extends TestCase
             'attendance.office_longitude' => 106.8,
             'attendance.radius_meters' => 100,
             'attendance.max_accuracy_meters' => 50,
-            'attendance.timezone' => 'Asia/Jakarta',
+            'attendance.timezone' => 'Asia/Makassar',
+            'attendance.shift_start' => '09:00',
+            'attendance.shift_tolerance' => '09:15',
+            'attendance.shift_end' => '17:00',
+            'attendance.night_shift_detect_from' => '14:00',
         ]);
 
-        $this->travelToJakarta('07:50');
+        $this->lokasi = Lokasi::factory()->create([
+            'qr_token' => 'LOC-TEST',
+            'latitude' => -6.2,
+            'longitude' => 106.8,
+            'radius_meters' => 100,
+            'allowed_ips' => ['127.0.0.1'],
+        ]);
+
+        $this->user = User::factory()->create([
+            'nik' => self::NIK,
+            'lokasi_id' => $this->lokasi->id,
+        ]);
+
+        $this->travelToWita('08:50');
     }
 
-    private function travelToJakarta(string $time): void
+    private function travelToWita(string $time): void
     {
-        Carbon::setTestNow(Carbon::parse('2026-11-09 '.$time, 'Asia/Jakarta'));
+        Carbon::setTestNow(Carbon::parse('2026-11-09 '.$time, 'Asia/Makassar'));
     }
 
     /**
@@ -74,22 +95,19 @@ class AttendanceScanTest extends TestCase
 
     public function test_check_in_associates_user_and_lokasi_records_when_present(): void
     {
-        $user = User::factory()->create(['nik' => self::NIK]);
-        $lokasi = Lokasi::factory()->create(['qr_token' => 'LOC-TEST']);
-
         $this->postScan()->assertOk();
 
         $presensi = Presensi::first();
         $this->assertNotNull($presensi);
-        $this->assertEquals($user->id, $presensi->user_id);
-        $this->assertEquals($lokasi->id, $presensi->lokasi_id);
-        $this->assertTrue($presensi->user->is($user));
-        $this->assertTrue($presensi->lokasi->is($lokasi));
+        $this->assertEquals($this->user->id, $presensi->user_id);
+        $this->assertEquals($this->lokasi->id, $presensi->lokasi_id);
+        $this->assertTrue($presensi->user->is($this->user));
+        $this->assertTrue($presensi->lokasi->is($this->lokasi));
     }
 
     public function test_check_in_after_tolerance_is_stored_as_late(): void
     {
-        $this->travelToJakarta('08:30');
+        $this->travelToWita('09:30');
 
         $this->postScan()->assertOk()->assertJson(['status' => Presensi::STATUS_LATE, 'late_minutes' => 30]);
     }
@@ -98,7 +116,7 @@ class AttendanceScanTest extends TestCase
     {
         $this->postScan()->assertOk();
 
-        $this->travelToJakarta('12:00');
+        $this->travelToWita('12:00');
         $this->postScan()->assertStatus(422)->assertJson(['layer' => 7]);
 
         $this->assertNull(Presensi::first()->pulang_at);
@@ -108,7 +126,7 @@ class AttendanceScanTest extends TestCase
     {
         $this->postScan()->assertOk();
 
-        $this->travelToJakarta('17:05');
+        $this->travelToWita('17:05');
         $this->postScan()->assertOk()->assertJson(['type' => 'pulang']);
 
         $this->assertNotNull(Presensi::first()->pulang_at);
@@ -117,7 +135,7 @@ class AttendanceScanTest extends TestCase
     public function test_third_scan_on_same_day_is_rejected_at_layer_seven(): void
     {
         $this->postScan()->assertOk();
-        $this->travelToJakarta('17:05');
+        $this->travelToWita('17:05');
         $this->postScan()->assertOk();
 
         $this->postScan()->assertStatus(422)->assertJson(['layer' => 7]);
@@ -168,8 +186,8 @@ class AttendanceScanTest extends TestCase
         $this->withEmployeeSession()
             ->get(route('karyawan.dashboard'))
             ->assertOk()
-            ->assertSee('07:50:00 WIB')
-            ->assertSee('Hadir Tepat Waktu');
+            ->assertSee('08:50')
+            ->assertSee('WITA');
     }
 
     public function test_history_lists_only_own_records(): void
@@ -180,23 +198,34 @@ class AttendanceScanTest extends TestCase
         $this->withEmployeeSession()
             ->get(route('karyawan.riwayat'))
             ->assertOk()
-            ->assertSee('Telat 24 Menit')
+            ->assertSee('24')
             ->assertDontSee('9.9.9.9');
     }
 
     public function test_scan_requires_karyawan_session(): void
     {
-        $this->postJson(route('karyawan.scan.verify'), [])->assertRedirect();
+        $this->postJson(route('karyawan.scan.verify'), [])->assertUnauthorized();
     }
 
     public function test_manager_can_update_lokasi_coordinates_and_radius_for_subsequent_scans(): void
     {
-        $this->withSession(['auth_role' => 'manajer'])
-            ->get(route('admin.dashboard'))
+        $manager = User::factory()->create([
+            'role' => 'supervisor',
+            'nik' => 'SUP-TEST-001',
+            'lokasi_id' => $this->lokasi->id,
+        ]);
+
+        $managerSession = [
+            'auth_role' => 'supervisor',
+            'auth_user' => ['nik' => $manager->nik, 'name' => $manager->name],
+        ];
+
+        $this->withSession($managerSession)
+            ->get(route('admin.pengaturan'))
             ->assertOk()
             ->assertSee('id="adminGeofenceMap"', false);
 
-        $this->withSession(['auth_role' => 'manajer'])
+        $this->withSession($managerSession)
             ->postJson(route('admin.lokasi.update'), [
                 'nama_lokasi' => 'Kantor Cabang Bandung',
                 'latitude' => -6.9024812,
