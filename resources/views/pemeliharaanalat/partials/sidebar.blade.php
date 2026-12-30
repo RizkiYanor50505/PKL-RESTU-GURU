@@ -1,8 +1,8 @@
 @php
     $sessionRole = session('auth_role', 'karyawan');
     $waitingCount = \App\Models\Report::where('status', \App\Enums\ReportStatus::Menunggu->value)->count();
-    $canHandleReports = ($sessionRole === 'manajer') || (auth()->user()?->canHandleReports() ?? false);
-    $isAdmin = ($sessionRole === 'manajer') || (auth()->user()?->isAdmin() ?? false);
+    $canHandleReports = ($sessionRole === 'supervisor') || (auth()->user()?->canHandleReports() ?? false);
+    $isAdmin = ($sessionRole === 'supervisor') || (auth()->user()?->isAdmin() ?? false);
 @endphp
 
 <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">

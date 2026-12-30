@@ -4,7 +4,7 @@
     $userName = $sessionUser['name'] ?? auth()->user()?->name ?? 'Staf Operasional';
     $userFirstName = explode(' ', trim($userName))[0] ?? 'User';
     $userEmail = $sessionUser['email'] ?? auth()->user()?->email ?? 'staf@restuguru.id';
-    $userJabatan = $sessionUser['division'] ?? auth()->user()?->jabatan ?? (in_array($sessionRole, ['super_admin', 'manajer'], true) ? 'Manajer Operasional' : 'Operator');
+    $userJabatan = $sessionUser['division'] ?? auth()->user()?->jabatan ?? (in_array($sessionRole, ['manajement', 'supervisor'], true) ? 'Manajer Operasional' : 'Operator');
     $authUser = auth()->user();
     $isPemeliharaanManager = $authUser?->isPemeliharaanManager() ?? false;
     $canViewMasterMenus = $authUser?->canAccessPemeliharaanAlat() ?? false;

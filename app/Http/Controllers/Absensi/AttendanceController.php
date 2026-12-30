@@ -23,7 +23,7 @@ class AttendanceController extends Controller
 {
     private const EARTH_RADIUS_METERS = 6371000;
 
-    private const ATTENDANCE_ROLES = ['karyawan', 'manajer', 'super_admin'];
+    private const ATTENDANCE_ROLES = ['karyawan', 'supervisor', 'manajement'];
 
     private bool $userResolved = false;
 

@@ -52,7 +52,7 @@ class AttendanceRecapService
         $end = $parsedMonth->copy()->endOfMonth();
 
         $employees = $preloadedEmployees ?? User::query()
-            ->whereIn('role', ['karyawan', 'manajer', 'super_admin'])
+            ->whereIn('role', ['karyawan', 'supervisor', 'manajement'])
             ->where('is_active', true)
             ->where('lokasi_id', $lokasi->id)
             ->orderBy('name')

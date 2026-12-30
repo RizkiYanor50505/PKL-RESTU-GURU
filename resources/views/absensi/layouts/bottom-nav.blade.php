@@ -7,7 +7,7 @@
      style="bottom: max(0.75rem, env(safe-area-inset-bottom, 0.75rem));"
      aria-label="Mobile">
     <div class="nav-pill pointer-events-auto w-full max-w-md px-1.5 py-1.5">
-        @if(in_array($mobileRole, ['super_admin', 'manajer'], true))
+        @if(in_array($mobileRole, ['manajement', 'supervisor'], true))
             <div class="grid grid-cols-5 items-center gap-0.5">
                 <a href="{{ route('admin.dashboard') }}"
                    class="flex flex-col items-center justify-center min-h-[48px] px-1 rounded-full text-xs font-semibold transition-colors duration-200 active:scale-95 {{ request()->routeIs('admin.dashboard') ? 'bg-teal-active text-white font-bold' : 'text-[#F8FAFC]/85 hover:text-white hover:bg-white/10' }}"

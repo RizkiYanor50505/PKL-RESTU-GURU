@@ -51,7 +51,7 @@ class EnsureUserRole
             $targetRoute = ! Schema::hasTable('lokasis')
                 ? 'pemeliharaanalat.dashboard'
                 : match ($currentRole) {
-                    'super_admin', 'manajer' => 'admin.dashboard',
+                    'manajement', 'supervisor' => 'admin.dashboard',
                     'teknisi' => 'pemeliharaanalat.dashboard',
                     default => 'karyawan.dashboard',
                 };
@@ -77,8 +77,8 @@ class EnsureUserRole
 
             if (! $user && $currentRole) {
                 $roleFallbacks = match ($currentRole) {
-                    'super_admin' => ['super_admin', 'manajer', 'admin'],
-                    'manajer' => ['manajer', 'super_admin', 'admin'],
+                    'manajement' => ['manajement', 'supervisor', 'admin'],
+                    'supervisor' => ['supervisor', 'manajement', 'admin'],
                     'teknisi' => ['teknisi'],
                     default => [$currentRole],
                 };
@@ -138,8 +138,8 @@ class EnsureUserRole
         }
 
         return match ($role) {
-            'manajemen' => 'manajer',
-            'superadmin' => 'super_admin',
+            'manajemen' => 'supervisor',
+            'superadmin' => 'manajement',
             default => $role,
         };
     }

@@ -36,7 +36,7 @@ class AuthController extends Controller
                 return redirect()->route('pemeliharaanalat.dashboard');
             }
 
-            return in_array($role, ['super_admin', 'manajer', 'manajemen'], true)
+            return in_array($role, ['manajement', 'supervisor', 'manajemen'], true)
                 ? redirect()->route('admin.dashboard')
                 : redirect()->route('karyawan.dashboard');
         }
@@ -63,7 +63,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'email' => ['required', 'string'],
             'password' => ['required', 'string'],
-            'role' => ['nullable', 'string', 'in:karyawan,manajer,manajemen,super_admin,admin,teknisi,pegawai'],
+            'role' => ['nullable', 'string', 'in:karyawan,supervisor,manajemen,manajement,admin,teknisi,pegawai'],
             'module' => ['nullable', 'string', 'in:absensi,chatbotwa,pemeliharaanalat,penyewaanreklame'],
         ]);
 
@@ -104,11 +104,11 @@ class AuthController extends Controller
             $roleLabel = 'Teknisi';
             $division = $dbUser->division ?? 'Tim Teknisi';
         } elseif ($isSuperAdmin) {
-            $sessionRole = 'super_admin';
+            $sessionRole = 'manajement';
             $roleLabel = $explicitRole === 'admin' ? 'Admin' : 'Management';
             $division = $dbUser->division ?? 'Management';
         } elseif ($isAdminArea) {
-            $sessionRole = 'manajer';
+            $sessionRole = 'supervisor';
             $roleLabel = $explicitRole === 'admin' ? 'Admin' : 'Supervisor';
             $division = $dbUser->division ?? 'Supervisor Cabang';
         } else {

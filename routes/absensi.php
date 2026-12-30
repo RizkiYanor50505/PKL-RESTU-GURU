@@ -23,7 +23,7 @@ Route::get('/', function (Request $request) {
         return redirect()->route('pemeliharaanalat.dashboard');
     }
 
-    if (in_array($role, ['super_admin', 'manajer', 'manajemen'], true)) {
+    if (in_array($role, ['manajement', 'supervisor', 'manajemen'], true)) {
         return redirect()->route('admin.dashboard');
     }
 
@@ -62,7 +62,7 @@ Route::prefix('karyawan')->name('karyawan.')->middleware('role:karyawan')->group
     Route::post('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
 });
 
-Route::prefix('admin')->name('admin.')->middleware('role:super_admin,manajer')->group(function () {
+Route::prefix('admin')->name('admin.')->middleware('role:manajement,supervisor')->group(function () {
     Route::get('/dashboard', [AttendanceController::class, 'adminDashboard'])->name('dashboard');
     Route::get('/scan', [AttendanceController::class, 'scan'])->name('scan');
     Route::post('/scan/verify', [AttendanceController::class, 'verify'])->name('scan.verify');

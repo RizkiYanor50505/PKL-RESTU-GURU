@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Modul Penyewaan Reklame
 |--------------------------------------------------------------------------
-| Prefix URL /penyewaanreklame, nama route penyewaanreklame.*, middleware role:karyawan,manajer.
+| Prefix URL /penyewaanreklame, nama route penyewaanreklame.*, middleware role:karyawan,supervisor.
 | Semua rute modul ini ditulis di file ini saja.
 */
 
@@ -27,7 +27,7 @@ Route::get('/katalog/{titikReklame}', [TitikReklameController::class, 'katalogSh
     ->name('katalog.show')
     ->withoutMiddleware([EnsureUserRole::class]);
 
-// Rute Admin Internal (Otomatis dilindungi middleware role:karyawan,manajer dari bootstrap/app.php)
+// Rute Admin Internal (Otomatis dilindungi middleware role:karyawan,supervisor dari bootstrap/app.php)
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
 Route::get('/titik-reklame-import', [TitikReklameController::class, 'importForm'])->name('titik-reklame.import');

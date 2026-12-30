@@ -705,8 +705,8 @@
     @php
         $authRole = session('auth_role');
         $authUser = session('auth_user', []);
-        $isSuperAdmin = $authRole === 'super_admin';
-        $isManager = in_array($authRole, ['super_admin', 'manajer'], true);
+        $isSuperAdmin = $authRole === 'manajement';
+        $isManager = in_array($authRole, ['manajement', 'supervisor'], true);
         $isEmployee = $authRole === 'karyawan';
         $isAuthPage = request()->routeIs('login');
         $homeRoute = $isManager ? route('admin.dashboard') : ($isEmployee ? route('karyawan.dashboard') : route('login'));

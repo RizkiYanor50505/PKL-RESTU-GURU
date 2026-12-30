@@ -7,9 +7,9 @@
     if (is_string($resolved)) {
         $lower = strtolower($resolved);
         $customRoleMap = [
-            'super_admin' => ['tone' => 'primary', 'icon' => 'bi-shield-lock-fill', 'label' => 'Super Admin'],
+            'manajement' => ['tone' => 'primary', 'icon' => 'bi-shield-lock-fill', 'label' => 'Super Admin'],
             'superadmin' => ['tone' => 'primary', 'icon' => 'bi-shield-lock-fill', 'label' => 'Super Admin'],
-            'manajer' => ['tone' => 'gold', 'icon' => 'bi-person-badge-fill', 'label' => 'Manajer'],
+            'supervisor' => ['tone' => 'gold', 'icon' => 'bi-person-badge-fill', 'label' => 'Manajer'],
             'manajemen' => ['tone' => 'gold', 'icon' => 'bi-person-badge-fill', 'label' => 'Manajer'],
             'teknisi' => ['tone' => 'info', 'icon' => 'bi-wrench-adjustable', 'label' => 'Teknisi'],
             'karyawan' => ['tone' => 'secondary', 'icon' => 'bi-person', 'label' => 'Karyawan'],

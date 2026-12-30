@@ -38,11 +38,11 @@ class AppServiceProvider extends ServiceProvider
             $role = session('auth_role');
             $pendingCount = 0;
 
-            if (in_array($role, ['super_admin', 'manajer'], true)) {
+            if (in_array($role, ['manajement', 'supervisor'], true)) {
                 $query = PengajuanIzin::query()->where('status_izin', PengajuanIzin::STATUS_PENDING);
                 $lokasiId = session('auth_user.lokasi_id');
 
-                if ($role === 'manajer' && is_numeric($lokasiId)) {
+                if ($role === 'supervisor' && is_numeric($lokasiId)) {
                     $query->whereHas('user', fn ($q) => $q->where('lokasi_id', (int) $lokasiId));
                 }
 

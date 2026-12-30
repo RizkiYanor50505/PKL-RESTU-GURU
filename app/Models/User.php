@@ -17,9 +17,9 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    public const ROLE_SUPER_ADMIN = 'super_admin';
+    public const ROLE_SUPER_ADMIN = 'manajement';
 
-    public const ROLE_MANAGER = 'manajer';
+    public const ROLE_MANAGER = 'supervisor';
 
     public const ROLE_EMPLOYEE = 'karyawan';
 
@@ -222,7 +222,7 @@ class User extends Authenticatable
             return true;
         }
 
-        return in_array($this->normalizedJabatan(), ['manager', 'manajer', 'supervisor'], true);
+        return in_array($this->normalizedJabatan(), ['manager', 'supervisor', 'supervisor'], true);
     }
 
     /**

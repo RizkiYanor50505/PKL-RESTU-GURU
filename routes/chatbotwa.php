@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Modul Chatbot WA
 |--------------------------------------------------------------------------
-| Prefix URL /chatbotwa, nama route chatbotwa.*, middleware role:karyawan,manajer.
+| Prefix URL /chatbotwa, nama route chatbotwa.*, middleware role:karyawan,supervisor.
 | Semua rute modul ini ditulis di file ini saja.
 */
 

@@ -29,7 +29,7 @@ class EnsurePemeliharaanAlatAccess
 
             if (Schema::hasTable('lokasis')) {
                 $role = $request->session()->get('auth_role');
-                $targetRoute = in_array($role, ['super_admin', 'manajer'], true)
+                $targetRoute = in_array($role, ['manajement', 'supervisor'], true)
                     ? 'admin.dashboard'
                     : 'karyawan.dashboard';
 

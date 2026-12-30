@@ -19,7 +19,7 @@ class KaryawanExcelSeeder extends Seeder
      * Seed the 57 real employees imported from DATA ABSENSI KARYAWAN 2026 1.xlsx.
      *
      * Rules:
-     * - RG - Management (4 users) => role super_admin, assigned to Cabang Martapura (MTP).
+     * - RG - Management (4 users) => role manajement, assigned to Cabang Martapura (MTP).
      * - Branch SUPERVISOR (4 users) => role manajer, assigned to their respective branch.
      * - Remaining 49 users => role karyawan, assigned to their respective branch.
      */
@@ -39,7 +39,7 @@ class KaryawanExcelSeeder extends Seeder
 
         $employees = [
             ['nik' => 'K0017RG19', 'name' => 'Yeni Dwi Wulansari', 'email' => 'yeni.dwi.wulansari@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Admin'],
-            ['nik' => 'K0032RG11', 'name' => 'Eddy Syarwani', 'email' => 'eddy.syarwani@restuguru.co.id', 'role' => 'manajer', 'code' => 'BJB', 'division' => 'Supervisor'],
+            ['nik' => 'K0032RG11', 'name' => 'Eddy Syarwani', 'email' => 'eddy.syarwani@restuguru.co.id', 'role' => 'supervisor', 'code' => 'BJB', 'division' => 'Supervisor'],
             ['nik' => 'K0041RG17', 'name' => 'Abdul Aziz', 'email' => 'abdul.aziz@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Op Outdoor'],
             ['nik' => 'K0043RG19', 'name' => 'Muhammad Fathul Mubin', 'email' => 'muhammad.fathul.mubin@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Op Indoor'],
             ['nik' => 'K0052RG15', 'name' => 'Gusti Aditya Rakhman', 'email' => 'gusti.aditya.rakhman@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJB', 'division' => 'Multigrafika'],
@@ -62,7 +62,7 @@ class KaryawanExcelSeeder extends Seeder
             ['nik' => 'K0120RG23', 'name' => 'Nazwah Fahiroh', 'email' => 'nazwah.fahiroh@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Desainer'],
             ['nik' => 'K0121RG23', 'name' => 'Rizky Mahdini', 'email' => 'rizky.mahdini@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Admin'],
             ['nik' => 'K0212RG25', 'name' => 'Muhammad Sayuti Aditia', 'email' => 'muhammad.sayuti.aditia@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Desainer'],
-            ['nik' => 'K0021RG14', 'name' => 'Ahmad Mujahid', 'email' => 'ahmad.mujahid@restuguru.co.id', 'role' => 'manajer', 'code' => 'MTP', 'division' => 'Supervisor'],
+            ['nik' => 'K0021RG14', 'name' => 'Ahmad Mujahid', 'email' => 'ahmad.mujahid@restuguru.co.id', 'role' => 'supervisor', 'code' => 'MTP', 'division' => 'Supervisor'],
             ['nik' => 'K0048RG10', 'name' => 'Sam\'anuddin', 'email' => 'samanuddin@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Op Outdoor'],
             ['nik' => 'K0221RG25', 'name' => 'Indah Lestari', 'email' => 'indah.lestari@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Desainer'],
             ['nik' => 'K0075RG14', 'name' => 'Muhammad Riezky', 'email' => 'muhammad.riezky@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Op Indoor'],
@@ -75,7 +75,7 @@ class KaryawanExcelSeeder extends Seeder
             ['nik' => 'K0219RG25', 'name' => 'Bustomi', 'email' => 'bustomi@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Multigrafika'],
             ['nik' => 'K0220RG25', 'name' => 'Muhammad Fadil', 'email' => 'muhammad.fadil@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Ass Op Outdoor'],
             ['nik' => 'K0232RG26', 'name' => 'Siti Saidah', 'email' => 'siti.saidah@restuguru.co.id', 'role' => 'karyawan', 'code' => 'MTP', 'division' => 'Admin'],
-            ['nik' => 'K0098RG21', 'name' => 'Jum\'ati Normila', 'email' => 'jumati.normila@restuguru.co.id', 'role' => 'manajer', 'code' => 'LGG', 'division' => 'Supervisor'],
+            ['nik' => 'K0098RG21', 'name' => 'Jum\'ati Normila', 'email' => 'jumati.normila@restuguru.co.id', 'role' => 'supervisor', 'code' => 'LGG', 'division' => 'Supervisor'],
             ['nik' => 'K0031RG18', 'name' => 'Siti Fairuz Khalilah', 'email' => 'siti.fairuz.khalilah@restuguru.co.id', 'role' => 'karyawan', 'code' => 'LGG', 'division' => 'Admin'],
             ['nik' => 'K0047RG10', 'name' => 'Budi', 'email' => 'budi@restuguru.co.id', 'role' => 'karyawan', 'code' => 'LGG', 'division' => 'Op Outdoor'],
             ['nik' => 'K0110RG23', 'name' => 'Darian Ramadhan', 'email' => 'darian.ramadhan@restuguru.co.id', 'role' => 'karyawan', 'code' => 'LGG', 'division' => 'Desainer'],
@@ -87,14 +87,14 @@ class KaryawanExcelSeeder extends Seeder
             ['nik' => 'K0092RG21', 'name' => 'Muhammad Iqbal', 'email' => 'muhammad.iqbal@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Desainer'],
             ['nik' => 'K0203RG24', 'name' => 'Nur Lisdasifa', 'email' => 'nur.lisdasifa@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Desainer'],
             ['nik' => 'K0205RG24', 'name' => 'Afdila Hidayah', 'email' => 'afdila.hidayah@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Admin'],
-            ['nik' => 'K0209RG24', 'name' => 'Handoko Atmo Sudiyarsana', 'email' => 'handoko.atmo.sudiyarsana@restuguru.co.id', 'role' => 'manajer', 'code' => 'BJM', 'division' => 'Supervisor'],
+            ['nik' => 'K0209RG24', 'name' => 'Handoko Atmo Sudiyarsana', 'email' => 'handoko.atmo.sudiyarsana@restuguru.co.id', 'role' => 'supervisor', 'code' => 'BJM', 'division' => 'Supervisor'],
             ['nik' => 'K0233RG26', 'name' => 'Normeilita Azhiza Abidin', 'email' => 'normeilita.azhiza.abidin@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Admin'],
             ['nik' => 'K0236RG26', 'name' => 'Monica Frilia', 'email' => 'monica.frilia@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Desainer'],
             ['nik' => 'K0237RG26', 'name' => 'Muhammad Ikram Alfarabi', 'email' => 'muhammad.ikram.alfarabi@restuguru.co.id', 'role' => 'karyawan', 'code' => 'BJM', 'division' => 'Ass Op Outdoor'],
-            ['nik' => 'K0003RG16', 'name' => 'Irma Dyah Saniscara', 'email' => 'irma.dyah.saniscara@restuguru.co.id', 'role' => 'super_admin', 'code' => 'MTP', 'division' => 'Admin'],
-            ['nik' => 'K0005RG19', 'name' => 'Nor Aisyah', 'email' => 'nor.aisyah@restuguru.co.id', 'role' => 'super_admin', 'code' => 'MTP', 'division' => 'Admin'],
-            ['nik' => 'K0089RG21', 'name' => 'Hairil Anwar', 'email' => 'hairil.anwar@restuguru.co.id', 'role' => 'super_admin', 'code' => 'MTP', 'division' => 'Manager'],
-            ['nik' => 'K0215RG25', 'name' => 'Yuliat Ananda', 'email' => 'yuliat.ananda@restuguru.co.id', 'role' => 'super_admin', 'code' => 'MTP', 'division' => 'Gudang'],
+            ['nik' => 'K0003RG16', 'name' => 'Irma Dyah Saniscara', 'email' => 'irma.dyah.saniscara@restuguru.co.id', 'role' => 'manajement', 'code' => 'MTP', 'division' => 'Admin'],
+            ['nik' => 'K0005RG19', 'name' => 'Nor Aisyah', 'email' => 'nor.aisyah@restuguru.co.id', 'role' => 'manajement', 'code' => 'MTP', 'division' => 'Admin'],
+            ['nik' => 'K0089RG21', 'name' => 'Hairil Anwar', 'email' => 'hairil.anwar@restuguru.co.id', 'role' => 'manajement', 'code' => 'MTP', 'division' => 'Manager'],
+            ['nik' => 'K0215RG25', 'name' => 'Yuliat Ananda', 'email' => 'yuliat.ananda@restuguru.co.id', 'role' => 'manajement', 'code' => 'MTP', 'division' => 'Gudang'],
         ];
 
         $defaultPassword = Hash::make('password');

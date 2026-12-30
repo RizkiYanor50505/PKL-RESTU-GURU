@@ -48,7 +48,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Budi Santoso',
                 'nik' => 'SA-2026-001',
                 'password' => Hash::make('password'),
-                'role' => 'super_admin',
+                'role' => 'manajement',
                 'device_id' => 'dev-sa-001',
                 'is_active' => true,
                 'division' => 'Super Admin Pusat',
@@ -61,7 +61,7 @@ class DatabaseSeeder extends Seeder
         $legacyCentral = User::query()->where('email', 'manajer.hrd@perusahaan.co.id')->first();
         if ($legacyCentral !== null) {
             $legacyCentral->update([
-                'role' => 'super_admin',
+                'role' => 'manajement',
                 'division' => 'Super Admin Pusat',
                 'lokasi_id' => null,
             ]);
@@ -82,7 +82,7 @@ class DatabaseSeeder extends Seeder
                     'name' => $mgr['name'],
                     'nik' => $mgr['nik'],
                     'password' => Hash::make('password'),
-                    'role' => 'manajer',
+                    'role' => 'supervisor',
                     'device_id' => 'dev-'.strtolower($mgr['nik']),
                     'is_active' => true,
                     'division' => 'Manajemen '.$branches[$mgr['code']]->nama_lokasi,
