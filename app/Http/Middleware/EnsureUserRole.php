@@ -138,8 +138,8 @@ class EnsureUserRole
         }
 
         return match ($role) {
-            'manajemen' => 'supervisor',
-            'superadmin' => 'manajement',
+            'manajemen', 'manajer' => 'supervisor',
+            'superadmin', 'super_admin' => 'manajement',
             default => $role,
         };
     }

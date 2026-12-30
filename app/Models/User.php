@@ -222,7 +222,7 @@ class User extends Authenticatable
             return true;
         }
 
-        return in_array($this->normalizedJabatan(), ['manager', 'supervisor', 'supervisor'], true);
+        return in_array($this->normalizedJabatan(), ['manager', 'manajer', 'supervisor'], true);
     }
 
     /**
