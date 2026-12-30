@@ -741,7 +741,7 @@
                     <div class="min-w-0">
                         <span class="block text-sm font-extrabold tracking-tight text-[#F8FAFC] leading-none">RGP Portal</span>
                         <span class="block font-mono text-[10.5px] text-[#CCFBF1] mt-0.5 leading-tight truncate">
-                            {{ $isSuperAdmin ? 'Super Admin · Pusat' : ($isManager ? 'Manajemen · '.($authUser['branch_name'] ?? 'Cabang') : ($authUser['branch_name'] ?? 'Cabang Aktif')) }}
+                            {{ $isSuperAdmin ? 'Management · Pusat' : ($isManager ? 'Supervisor · '.($authUser['branch_name'] ?? 'Cabang') : ($authUser['branch_name'] ?? 'Cabang Aktif')) }}
                         </span>
                     </div>
                 </a>

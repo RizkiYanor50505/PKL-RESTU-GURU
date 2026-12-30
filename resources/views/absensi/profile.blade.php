@@ -5,8 +5,8 @@
 @section('content')
 @php
     $roleBadge = match ($user->role) {
-        'super_admin' => 'Super Admin',
-        'manajer', 'manajemen' => 'Manajemen',
+        'super_admin' => 'Management',
+        'manajer', 'manajemen' => 'Supervisor',
         default => 'Karyawan',
     };
     $branchLabel = $user->isSuperAdmin()

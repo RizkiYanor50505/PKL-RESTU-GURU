@@ -196,7 +196,7 @@
                             <label for="lokasiAllowedIpsInput" class="block text-xs font-bold text-ink">
                                 Daftar IP Wi-Fi Cabang (Pisahkan Koma)
                             </label>
-                            <button type="button" onclick="appendCurrentClientIp(@json(request()->ip()))" class="text-[11px] font-bold text-teal hover:underline shrink-0">
+                            <button type="button" data-client-ip="{{ request()->ip() }}" onclick="appendCurrentClientIp(this.dataset.clientIp)" class="text-[11px] font-bold text-teal hover:underline shrink-0">
                                 + IP Saya
                             </button>
                         </div>

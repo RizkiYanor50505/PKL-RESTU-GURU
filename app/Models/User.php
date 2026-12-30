@@ -34,6 +34,7 @@ class User extends Authenticatable
         'device_id',
         'is_active',
         'division',
+        'jabatan_id',
         'profile_photo',
         'shift_id',
         'lokasi_id',
@@ -187,6 +188,14 @@ class User extends Authenticatable
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
+    }
+
+    /**
+     * @return BelongsTo<Jabatan, $this>
+     */
+    public function jabatanRelasi(): BelongsTo
+    {
+        return $this->belongsTo(Jabatan::class, 'jabatan_id');
     }
 
     /**
