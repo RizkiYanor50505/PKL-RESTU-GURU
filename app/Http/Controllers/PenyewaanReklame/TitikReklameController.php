@@ -23,21 +23,28 @@ class TitikReklameController extends Controller
     use ResolvesSessionUser;
     public function index(Request $request): View
     {
-        $titikReklames = $this->filteredQuery($request)->orderBy('kode_titik')->get();
+        $showArchive = $request->boolean('arsip');
+
+        $query = $this->filteredQuery($request, $showArchive)->withCount('kontrakSewas');
+        $titikReklames = $showArchive
+            ? $query->orderByDesc('deleted_at')->get()
+            : $query->orderBy('kode_titik')->get();
 
         $summary = [
             'total' => TitikReklame::count(),
             'tersedia' => TitikReklame::where('status_titik', 'Tersedia')->count(),
             'tersewa' => TitikReklame::where('status_titik', 'Tersewa')->count(),
             'maintenance' => TitikReklame::where('status_titik', 'Maintenance')->count(),
+            'terhapus' => TitikReklame::onlyTrashed()->count(),
         ];
 
-        $daftarWilayah = $this->distinctWilayah();
+        $daftarWilayah = $this->distinctWilayah($showArchive);
 
         return view('penyewaanreklame.titik_reklame.index', compact(
             'titikReklames',
             'summary',
-            'daftarWilayah'
+            'daftarWilayah',
+            'showArchive'
         ));
     }
 
@@ -96,22 +103,122 @@ class TitikReklameController extends Controller
 
     public function destroy(TitikReklame $titikReklame): RedirectResponse
     {
-        if ($titikReklame->kontrakSewas()->exists()) {
+        if ($titikReklame->kontrakSewas()->where('status_kontrak', 'aktif')->exists()) {
             return redirect()
                 ->route('penyewaanreklame.titik-reklame.index')
-                ->with('error', "Titik {$titikReklame->kode_titik} tidak dapat dihapus karena masih memiliki riwayat kontrak sewa.");
-        }
-
-        if ($titikReklame->foto_papan && Storage::disk('public')->exists($titikReklame->foto_papan)) {
-            Storage::disk('public')->delete($titikReklame->foto_papan);
+                ->with('error', "Titik {$titikReklame->kode_titik} tidak dapat diarsipkan karena masih memiliki kontrak aktif. Selesaikan atau batalkan kontrak terlebih dahulu.");
         }
 
         $kode = $titikReklame->kode_titik;
+        // Soft delete: file foto tetap disimpan agar bisa dipulihkan kembali dari Arsip Terhapus.
         $titikReklame->delete();
 
         return redirect()
             ->route('penyewaanreklame.titik-reklame.index')
-            ->with('success', "Titik reklame {$kode} berhasil dihapus.");
+            ->with('success', "Titik reklame {$kode} dipindahkan ke Arsip Terhapus. Data masih dapat dipulihkan atau diunduh sebagai cadangan CSV.");
+    }
+
+    public function restore(int $id): RedirectResponse
+    {
+        $titik = TitikReklame::onlyTrashed()->findOrFail($id);
+        $kode = $titik->kode_titik;
+        $titik->restore();
+
+        return redirect()
+            ->route('penyewaanreklame.titik-reklame.index')
+            ->with('success', "Titik reklame {$kode} berhasil dipulihkan ke daftar aktif.");
+    }
+
+    public function forceDelete(int $id): RedirectResponse
+    {
+        $titik = TitikReklame::onlyTrashed()->findOrFail($id);
+        $kode = $titik->kode_titik;
+
+        if ($titik->kontrakSewas()->exists()) {
+            return redirect()
+                ->route('penyewaanreklame.titik-reklame.index', ['arsip' => 1])
+                ->with('error', "Titik {$kode} tidak dapat dihapus permanen karena masih memiliki riwayat kontrak sewa. Biarkan di Arsip Terhapus sebagai cadangan.");
+        }
+
+        if ($titik->foto_papan && Storage::disk('public')->exists($titik->foto_papan)) {
+            Storage::disk('public')->delete($titik->foto_papan);
+        }
+
+        $titik->forceDelete();
+
+        return redirect()
+            ->route('penyewaanreklame.titik-reklame.index', ['arsip' => 1])
+            ->with('success', "Titik reklame {$kode} telah dihapus permanen.");
+    }
+
+    public function backupCsv(Request $request): StreamedResponse
+    {
+        $scope = $request->string('scope')->toString();
+        $query = match ($scope) {
+            'aktif' => TitikReklame::query(),
+            'terhapus' => TitikReklame::onlyTrashed(),
+            default => TitikReklame::withTrashed(),
+        };
+
+        $rows = $query->withCount('kontrakSewas')->orderBy('kode_titik')->get();
+        $suffix = in_array($scope, ['aktif', 'terhapus'], true) ? "-{$scope}" : '-semua';
+        $filename = 'backup-titik-reklame'.$suffix.'-'.now()->format('Y-m-d').'.csv';
+
+        return response()->streamDownload(function () use ($rows): void {
+            $out = fopen('php://output', 'w');
+            if (! $out) {
+                return;
+            }
+
+            // UTF-8 BOM agar karakter terbaca rapi saat dibuka di Microsoft Excel.
+            fwrite($out, "\xEF\xBB\xBF");
+
+            fputcsv($out, [
+                'kode_titik',
+                'status_data',
+                'kategori_space',
+                'wilayah',
+                'alamat_lokasi',
+                'ukuran',
+                'spesifikasi_lampu',
+                'status_titik',
+                'latitude',
+                'longitude',
+                'google_maps_url',
+                'foto_papan',
+                'jumlah_riwayat_kontrak',
+                'keterangan',
+                'deleted_at',
+                'updated_at',
+            ]);
+
+            foreach ($rows as $titik) {
+                fputcsv($out, [
+                    $titik->kode_titik,
+                    $titik->trashed() ? 'Arsip Terhapus' : 'Aktif',
+                    $titik->kategori_space,
+                    $titik->wilayah,
+                    $titik->alamat_lokasi,
+                    $titik->ukuran,
+                    $titik->spesifikasi_lampu ?? '',
+                    $titik->status_titik,
+                    $titik->latitude ?? '',
+                    $titik->longitude ?? '',
+                    $titik->google_maps_url ?? '',
+                    $titik->foto_papan ?? '',
+                    $titik->kontrak_sewas_count ?? 0,
+                    $titik->keterangan ?? '',
+                    optional($titik->deleted_at)->format('Y-m-d H:i:s') ?? '',
+                    optional($titik->updated_at)->format('Y-m-d H:i:s') ?? '',
+                ]);
+            }
+
+            fclose($out);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, must-revalidate',
+        ]);
     }
 
     public function katalog(Request $request): View
@@ -580,9 +687,10 @@ class TitikReklameController extends Controller
     /**
      * @return Builder<TitikReklame>
      */
-    private function filteredQuery(Request $request): Builder
+    private function filteredQuery(Request $request, bool $onlyTrashed = false): Builder
     {
-        $query = TitikReklame::query()->with(['kontrakAktif.klien', 'kontrakAktif.revisualTerbaru']);
+        $query = ($onlyTrashed ? TitikReklame::onlyTrashed() : TitikReklame::query())
+            ->with(['kontrakAktif.klien', 'kontrakAktif.revisualTerbaru']);
 
         if ($request->filled('wilayah')) {
             $query->where('wilayah', $request->string('wilayah'));
@@ -614,9 +722,11 @@ class TitikReklameController extends Controller
     /**
      * @return array<int, string>
      */
-    private function distinctWilayah(): array
+    private function distinctWilayah(bool $includeTrashed = false): array
     {
-        return TitikReklame::query()
+        $query = $includeTrashed ? TitikReklame::withTrashed() : TitikReklame::query();
+
+        return $query
             ->select('wilayah')
             ->distinct()
             ->orderBy('wilayah')

@@ -67,7 +67,7 @@ class KontrakSewa extends Model
      */
     public function titikReklame(): BelongsTo
     {
-        return $this->belongsTo(TitikReklame::class, 'titik_reklame_id');
+        return $this->belongsTo(TitikReklame::class, 'titik_reklame_id')->withTrashed();
     }
 
     /**
