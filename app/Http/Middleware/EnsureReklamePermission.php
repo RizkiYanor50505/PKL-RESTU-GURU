@@ -10,12 +10,15 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureReklamePermission
 {
     /**
-     * Batasi akses modul Penyewaan Reklame berdasarkan mode ('view' atau 'manage').
+     * Batasi akses modul Penyewaan Reklame berdasarkan mode:
+     * 'view' | 'view_titik' | 'view_laporan' | 'manage'
      */
     public function handle(Request $request, Closure $next, string $ability = 'view'): Response
     {
         $allowed = match ($ability) {
             'manage' => ReklameAccess::canManage($request),
+            'view_titik' => ReklameAccess::canViewTitik($request),
+            'view_laporan' => ReklameAccess::canViewLaporan($request),
             default => ReklameAccess::canView($request),
         };
 
@@ -23,9 +26,12 @@ class EnsureReklamePermission
             return $next($request);
         }
 
-        $message = $ability === 'manage'
-            ? 'Akses dibatasi. Akun Manajer dan Owner hanya dapat melihat Dashboard dan Laporan.'
-            : 'Anda tidak memiliki hak akses ke modul Penyewaan Reklame.';
+        $message = match ($ability) {
+            'manage' => 'Akses dibatasi. Hanya Supervisor yang dapat menambah, mengubah, atau mengarsipkan data.',
+            'view_titik' => 'Akses dibatasi. Akun Owner hanya dapat melihat Dashboard dan Laporan.',
+            'view_laporan' => 'Akses dibatasi. Akun Admin dan Manajer hanya dapat melihat Dashboard dan Titik Reklame.',
+            default => 'Anda tidak memiliki hak akses ke modul Penyewaan Reklame.',
+        };
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -34,7 +40,7 @@ class EnsureReklamePermission
             ], 403);
         }
 
-        if ($ability === 'manage' && ReklameAccess::canView($request)) {
+        if ($ability !== 'view' && ReklameAccess::canView($request)) {
             return redirect()
                 ->route('penyewaanreklame.dashboard')
                 ->with('error', $message);

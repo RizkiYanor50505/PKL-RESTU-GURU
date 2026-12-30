@@ -7,10 +7,15 @@ use Illuminate\Http\Request;
 class ReklameAccess
 {
     /**
-     * TODO: Sesuaikan setelah konfirmasi final dari kantor terkait izin Admin & Operator/Karyawan.
+     * Mode akses akun Admin & Karyawan.
+     * - Admin & Manajer: 'readonly' -> Dashboard + Titik Reklame (lihat saja, foto Lightbox, Google Maps, detail).
+     * - Owner: Dashboard + Laporan (lihat saja, export PDF/Excel/CSV/Cetak).
+     * - Supervisor & Super Admin: Kelola penuh semua menu.
+     * - Karyawan (demo lokal): sementara 'manage' (ubah ke 'readonly' bila ingin disamakan dengan Admin).
+     *
      * Nilai yang didukung: 'manage' | 'readonly' | 'deny'
      */
-    public const ADMIN_MODE = 'manage';
+    public const ADMIN_MODE = 'readonly';
 
     public const KARYAWAN_MODE = 'manage';
 
@@ -26,7 +31,7 @@ class ReklameAccess
         $normalizedSession = self::normalize($sessionRole);
         $normalizedDb = self::normalize($dbRole);
 
-        // Jika portal utama menyimpan role spesifik (owner / supervisor / admin) di tabel users,
+        // Jika portal utama menyimpan role spesifik (supervisor / owner / admin) di tabel users,
         // prioritaskan role spesifik tersebut meski session portal memetakan ke 'manajer'/'karyawan'.
         if (in_array($normalizedDb, ['supervisor', 'owner', 'admin'], true)) {
             return $normalizedDb;
@@ -36,7 +41,7 @@ class ReklameAccess
     }
 
     /**
-     * Apakah user boleh melihat Dashboard & Laporan (termasuk Cetak/PDF/Excel/CSV)?
+     * Apakah user boleh membuka Dashboard modul Penyewaan Reklame?
      */
     public static function canView(?Request $request = null): bool
     {
@@ -54,7 +59,45 @@ class ReklameAccess
     }
 
     /**
-     * Apakah user boleh mengelola data (Titik, Klien, Kontrak, Revisual, Pembayaran, Import)?
+     * Apakah user boleh membuka halaman Daftar & Detail Titik Reklame (termasuk Lightbox foto & Google Maps)?
+     */
+    public static function canViewTitik(?Request $request = null): bool
+    {
+        $role = self::resolveRole($request);
+        if ($role === null) {
+            return false;
+        }
+
+        return match ($role) {
+            'supervisor', 'super_admin', 'manajer' => true,
+            'owner' => false,
+            'admin' => self::ADMIN_MODE !== 'deny',
+            'karyawan' => self::KARYAWAN_MODE !== 'deny',
+            default => false,
+        };
+    }
+
+    /**
+     * Apakah user boleh membuka Laporan (termasuk Cetak/PDF/Excel/CSV)?
+     */
+    public static function canViewLaporan(?Request $request = null): bool
+    {
+        $role = self::resolveRole($request);
+        if ($role === null) {
+            return false;
+        }
+
+        return match ($role) {
+            'supervisor', 'super_admin', 'owner' => true,
+            'manajer' => false,
+            'admin' => self::ADMIN_MODE === 'manage',
+            'karyawan' => self::KARYAWAN_MODE !== 'deny',
+            default => false,
+        };
+    }
+
+    /**
+     * Apakah user boleh mengelola data (Tambah/Edit/Arsip/Restore/Backup/Klien Minat/Klien/Kontrak/Revisual/Pembayaran)?
      */
     public static function canManage(?Request $request = null): bool
     {
@@ -73,11 +116,30 @@ class ReklameAccess
     }
 
     /**
-     * Label mode akses ringkas untuk ditampilkan di UI bila perlu.
+     * Apakah user berada pada mode lihat saja?
      */
     public static function isReadOnly(?Request $request = null): bool
     {
         return self::canView($request) && ! self::canManage($request);
+    }
+
+    /**
+     * Ringkasan mode akses untuk ditampilkan di Dashboard bagi akun lihat saja.
+     */
+    public static function readOnlySummary(?Request $request = null): string
+    {
+        $canTitik = self::canViewTitik($request);
+        $canLaporan = self::canViewLaporan($request);
+
+        if ($canTitik && ! $canLaporan) {
+            return 'Mode Lihat Saja — Dashboard & Titik Reklame';
+        }
+
+        if ($canLaporan && ! $canTitik) {
+            return 'Mode Lihat Saja — Dashboard & Laporan';
+        }
+
+        return 'Mode Lihat Saja';
     }
 
     private static function normalize(mixed $role): ?string

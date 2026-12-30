@@ -8,6 +8,7 @@ use App\Models\Klien;
 use App\Models\KontrakSewa;
 use App\Models\TitikReklame;
 use App\Support\PenyewaanReklame\ImageCompressor;
+use App\Support\PenyewaanReklame\ReklameAccess;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +24,8 @@ class TitikReklameController extends Controller
     use ResolvesSessionUser;
     public function index(Request $request): View
     {
-        $showArchive = $request->boolean('arsip');
+        $canManage = ReklameAccess::canManage($request);
+        $showArchive = $canManage && $request->boolean('arsip');
 
         $query = $this->filteredQuery($request, $showArchive)
             ->withCount('kontrakSewas')
@@ -41,16 +43,17 @@ class TitikReklameController extends Controller
         ];
 
         $daftarWilayah = $this->distinctWilayah($showArchive);
-        $daftarKlien = $showArchive
-            ? collect()
-            : Klien::orderBy('nama_klien')->get(['id', 'nama_klien', 'kategori_klien']);
+        $daftarKlien = ($canManage && ! $showArchive)
+            ? Klien::orderBy('nama_klien')->get(['id', 'nama_klien', 'kategori_klien'])
+            : collect();
 
         return view('penyewaanreklame.titik_reklame.index', compact(
             'titikReklames',
             'summary',
             'daftarWilayah',
             'daftarKlien',
-            'showArchive'
+            'showArchive',
+            'canManage'
         ));
     }
 

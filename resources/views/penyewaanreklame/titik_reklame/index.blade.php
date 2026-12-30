@@ -30,21 +30,28 @@
             </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('penyewaanreklame.titik-reklame.backup') }}" class="btn-secondary gap-1.5 px-4 text-xs"
-               title="Unduh cadangan seluruh titik reklame (aktif + arsip) dalam format CSV">
-                <i class="ph ph-download-simple text-base"></i>
-                Unduh Backup CSV
-            </a>
-            <a href="{{ route('penyewaanreklame.titik-reklame.import') }}" class="btn-secondary gap-1.5 px-4 text-xs">
-                <i class="ph ph-upload-simple text-base"></i>
-                Import CSV
-            </a>
-            <a href="{{ route('penyewaanreklame.titik-reklame.create') }}" class="btn-cta gap-1.5 px-5 text-xs">
-                <i class="ph ph-plus text-base"></i>
-                Tambah Titik Reklame
-            </a>
-        </div>
+        @if ($canManage)
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('penyewaanreklame.titik-reklame.backup') }}" class="btn-secondary gap-1.5 px-4 text-xs"
+                   title="Unduh cadangan seluruh titik reklame (aktif + arsip) dalam format CSV">
+                    <i class="ph ph-download-simple text-base"></i>
+                    Unduh Backup CSV
+                </a>
+                <a href="{{ route('penyewaanreklame.titik-reklame.import') }}" class="btn-secondary gap-1.5 px-4 text-xs">
+                    <i class="ph ph-upload-simple text-base"></i>
+                    Import CSV
+                </a>
+                <a href="{{ route('penyewaanreklame.titik-reklame.create') }}" class="btn-cta gap-1.5 px-5 text-xs">
+                    <i class="ph ph-plus text-base"></i>
+                    Tambah Titik Reklame
+                </a>
+            </div>
+        @else
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-sage-border bg-sage-recessed px-4 py-2 text-xs font-semibold text-muted">
+                <i class="ph ph-eye text-sm text-teal"></i>
+                Mode Lihat Saja
+            </span>
+        @endif
     </div>
 
     {{-- Kartu Ringkasan Status Titik --}}
@@ -95,34 +102,36 @@
         </div>
     </div>
 
-    {{-- Tab Aktif vs Arsip Terhapus --}}
-    <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex rounded-full border border-sage-border bg-sage p-1 shadow-sm">
-            <a href="{{ route('penyewaanreklame.titik-reklame.index') }}"
-               class="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition {{ ! $showArchive ? 'bg-teal text-white shadow-sm' : 'text-muted hover:text-teal' }}">
-                <span>Titik Aktif</span>
-                <span class="rounded-full px-2 py-0.5 font-mono text-[10px] tabular-nums {{ ! $showArchive ? 'bg-white/20 text-white' : 'bg-sage-recessed text-ink' }}">
-                    {{ $summary['total'] }}
-                </span>
-            </a>
-            <a href="{{ route('penyewaanreklame.titik-reklame.index', ['arsip' => 1]) }}"
-               class="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition {{ $showArchive ? 'bg-orange text-white shadow-sm' : 'text-muted hover:text-orange-text' }}">
-                <i class="ph ph-archive-box text-sm"></i>
-                <span>Arsip</span>
-                <span class="rounded-full px-2 py-0.5 font-mono text-[10px] tabular-nums {{ $showArchive ? 'bg-white/20 text-white' : 'bg-sage-recessed text-ink' }}">
-                    {{ $summary['terhapus'] }}
-                </span>
-            </a>
-        </div>
+    {{-- Tab Aktif vs Arsip (khusus Supervisor / pengelola penuh) --}}
+    @if ($canManage)
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex rounded-full border border-sage-border bg-sage p-1 shadow-sm">
+                <a href="{{ route('penyewaanreklame.titik-reklame.index') }}"
+                   class="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition {{ ! $showArchive ? 'bg-teal text-white shadow-sm' : 'text-muted hover:text-teal' }}">
+                    <span>Titik Aktif</span>
+                    <span class="rounded-full px-2 py-0.5 font-mono text-[10px] tabular-nums {{ ! $showArchive ? 'bg-white/20 text-white' : 'bg-sage-recessed text-ink' }}">
+                        {{ $summary['total'] }}
+                    </span>
+                </a>
+                <a href="{{ route('penyewaanreklame.titik-reklame.index', ['arsip' => 1]) }}"
+                   class="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition {{ $showArchive ? 'bg-orange text-white shadow-sm' : 'text-muted hover:text-orange-text' }}">
+                    <i class="ph ph-archive-box text-sm"></i>
+                    <span>Arsip</span>
+                    <span class="rounded-full px-2 py-0.5 font-mono text-[10px] tabular-nums {{ $showArchive ? 'bg-white/20 text-white' : 'bg-sage-recessed text-ink' }}">
+                        {{ $summary['terhapus'] }}
+                    </span>
+                </a>
+            </div>
 
-        @if ($showArchive && $summary['terhapus'] > 0)
-            <a href="{{ route('penyewaanreklame.titik-reklame.backup', ['scope' => 'terhapus']) }}"
-               class="inline-flex items-center gap-1.5 rounded-full border border-sage-border bg-sage px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:border-teal hover:text-teal">
-                <i class="ph ph-file-csv text-base text-teal"></i>
-                Unduh CSV Arsip
-            </a>
-        @endif
-    </div>
+            @if ($showArchive && $summary['terhapus'] > 0)
+                <a href="{{ route('penyewaanreklame.titik-reklame.backup', ['scope' => 'terhapus']) }}"
+                   class="inline-flex items-center gap-1.5 rounded-full border border-sage-border bg-sage px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:border-teal hover:text-teal">
+                    <i class="ph ph-file-csv text-base text-teal"></i>
+                    Unduh CSV Arsip
+                </a>
+            @endif
+        </div>
+    @endif
 
     @if ($showArchive)
         <div class="mt-4 flex items-start gap-2.5 rounded-2xl border border-sage-border bg-sage-soft px-4 py-3 text-xs text-ink">
@@ -288,30 +297,34 @@
                             </span>
                         @endif
                     @else
-                        <button type="button"
-                                class="btn-teal relative flex-1 gap-1.5 text-xs"
-                                style="min-height: 38px;"
-                                data-minat-trigger
-                                data-minat-url="{{ route('penyewaanreklame.titik-reklame.klien-minat', $titik) }}"
-                                data-minat-kode="{{ $titik->kode_titik }}"
-                                data-minat-meta="{{ $titik->wilayah }} · Status: {{ $titik->status_titik }}"
-                                data-minat-list="{{ json_encode($penawaranItems) }}">
-                            <i class="ph ph-user-plus text-sm"></i>
-                            <span>Minat{{ count($penawaranItems) > 0 ? ' (' . count($penawaranItems) . ')' : '' }}</span>
-                        </button>
+                        @if ($canManage)
+                            <button type="button"
+                                    class="btn-teal relative flex-1 gap-1.5 text-xs"
+                                    style="min-height: 38px;"
+                                    data-minat-trigger
+                                    data-minat-url="{{ route('penyewaanreklame.titik-reklame.klien-minat', $titik) }}"
+                                    data-minat-kode="{{ $titik->kode_titik }}"
+                                    data-minat-meta="{{ $titik->wilayah }} · Status: {{ $titik->status_titik }}"
+                                    data-minat-list="{{ json_encode($penawaranItems) }}">
+                                <i class="ph ph-user-plus text-sm"></i>
+                                <span>Minat{{ count($penawaranItems) > 0 ? ' (' . count($penawaranItems) . ')' : '' }}</span>
+                            </button>
+                        @endif
                         <a href="{{ route('penyewaanreklame.titik-reklame.show', $titik) }}"
                            class="btn-secondary flex-1 text-xs" style="min-height: 38px;">Detail</a>
-                        <button type="button"
-                                class="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full border border-sage-border bg-sage-recessed text-ink transition hover:border-teal hover:bg-sage hover:text-teal"
-                                data-kebab-trigger
-                                data-edit-url="{{ route('penyewaanreklame.titik-reklame.edit', $titik) }}"
-                                data-delete-url="{{ route('penyewaanreklame.titik-reklame.destroy', $titik) }}"
-                                data-delete-confirm="Pindahkan titik {{ $titik->kode_titik }} ke tab Arsip? Data dan foto tetap aman dan masih bisa dipulihkan kembali."
-                                aria-haspopup="menu"
-                                aria-expanded="false"
-                                aria-label="Menu aksi {{ $titik->kode_titik }}">
-                            <i class="ph ph-dots-three-vertical text-lg"></i>
-                        </button>
+                        @if ($canManage)
+                            <button type="button"
+                                    class="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full border border-sage-border bg-sage-recessed text-ink transition hover:border-teal hover:bg-sage hover:text-teal"
+                                    data-kebab-trigger
+                                    data-edit-url="{{ route('penyewaanreklame.titik-reklame.edit', $titik) }}"
+                                    data-delete-url="{{ route('penyewaanreklame.titik-reklame.destroy', $titik) }}"
+                                    data-delete-confirm="Pindahkan titik {{ $titik->kode_titik }} ke tab Arsip? Data dan foto tetap aman dan masih bisa dipulihkan kembali."
+                                    aria-haspopup="menu"
+                                    aria-expanded="false"
+                                    aria-label="Menu aksi {{ $titik->kode_titik }}">
+                                <i class="ph ph-dots-three-vertical text-lg"></i>
+                            </button>
+                        @endif
                     @endif
                 </div>
             </div>
@@ -487,22 +500,24 @@
                                     </div>
                                 @else
                                     <div class="inline-flex items-center gap-1.5">
-                                        <button type="button"
-                                                title="Klien yang ingin menyewa titik ini"
-                                                aria-label="Klien yang ingin menyewa {{ $titik->kode_titik }}"
-                                                data-minat-trigger
-                                                data-minat-url="{{ route('penyewaanreklame.titik-reklame.klien-minat', $titik) }}"
-                                                data-minat-kode="{{ $titik->kode_titik }}"
-                                                data-minat-meta="{{ $titik->wilayah }} · Status: {{ $titik->status_titik }}"
-                                                data-minat-list="{{ json_encode($penawaranItems) }}"
-                                                class="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-teal bg-sage-soft text-teal transition hover:bg-teal hover:text-white">
-                                            <i class="ph ph-user-plus text-sm"></i>
-                                            @if (count($penawaranItems) > 0)
-                                                <span class="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-orange px-1 font-mono text-[9px] font-bold text-white shadow-sm tabular-nums">
-                                                    {{ count($penawaranItems) }}
-                                                </span>
-                                            @endif
-                                        </button>
+                                        @if ($canManage)
+                                            <button type="button"
+                                                    title="Klien yang ingin menyewa titik ini"
+                                                    aria-label="Klien yang ingin menyewa {{ $titik->kode_titik }}"
+                                                    data-minat-trigger
+                                                    data-minat-url="{{ route('penyewaanreklame.titik-reklame.klien-minat', $titik) }}"
+                                                    data-minat-kode="{{ $titik->kode_titik }}"
+                                                    data-minat-meta="{{ $titik->wilayah }} · Status: {{ $titik->status_titik }}"
+                                                    data-minat-list="{{ json_encode($penawaranItems) }}"
+                                                    class="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-teal bg-sage-soft text-teal transition hover:bg-teal hover:text-white">
+                                                <i class="ph ph-user-plus text-sm"></i>
+                                                @if (count($penawaranItems) > 0)
+                                                    <span class="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-orange px-1 font-mono text-[9px] font-bold text-white shadow-sm tabular-nums">
+                                                        {{ count($penawaranItems) }}
+                                                    </span>
+                                                @endif
+                                            </button>
+                                        @endif
                                         @if ($mapsUrl)
                                             <a href="{{ $mapsUrl }}" target="_blank" rel="noopener" title="Buka Google Maps"
                                                class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-teal bg-sage-soft text-teal transition hover:bg-sage">
@@ -513,18 +528,20 @@
                                            class="rounded-full border border-teal bg-sage-soft px-3 py-1 text-xs font-semibold text-teal transition hover:bg-sage">
                                             Detail
                                         </a>
-                                        <button type="button"
-                                                class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-sage-border bg-sage-recessed text-ink transition hover:border-teal hover:bg-sage hover:text-teal"
-                                                data-kebab-trigger
-                                                data-edit-url="{{ route('penyewaanreklame.titik-reklame.edit', $titik) }}"
-                                                data-delete-url="{{ route('penyewaanreklame.titik-reklame.destroy', $titik) }}"
-                                                data-delete-confirm="Pindahkan titik {{ $titik->kode_titik }} ke tab Arsip? Data dan foto tetap aman dan masih bisa dipulihkan kembali."
-                                                title="Menu aksi lain"
-                                                aria-haspopup="menu"
-                                                aria-expanded="false"
-                                                aria-label="Menu aksi {{ $titik->kode_titik }}">
-                                            <i class="ph ph-dots-three-vertical text-base"></i>
-                                        </button>
+                                        @if ($canManage)
+                                            <button type="button"
+                                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-sage-border bg-sage-recessed text-ink transition hover:border-teal hover:bg-sage hover:text-teal"
+                                                    data-kebab-trigger
+                                                    data-edit-url="{{ route('penyewaanreklame.titik-reklame.edit', $titik) }}"
+                                                    data-delete-url="{{ route('penyewaanreklame.titik-reklame.destroy', $titik) }}"
+                                                    data-delete-confirm="Pindahkan titik {{ $titik->kode_titik }} ke tab Arsip? Data dan foto tetap aman dan masih bisa dipulihkan kembali."
+                                                    title="Menu aksi lain"
+                                                    aria-haspopup="menu"
+                                                    aria-expanded="false"
+                                                    aria-label="Menu aksi {{ $titik->kode_titik }}">
+                                                <i class="ph ph-dots-three-vertical text-base"></i>
+                                            </button>
+                                        @endif
                                     </div>
                                 @endif
                             </td>
@@ -541,114 +558,116 @@
         </div>
     </div>
 
-    {{-- Floating Popover Menu Titik Tiga (anti terpotong overflow tabel) --}}
-    <div id="siprKebabMenu"
-         role="menu"
-         class="fixed z-[1150] hidden min-w-[172px] rounded-2xl border border-sage-border bg-sage-recessed p-1.5 shadow-xl">
-        <a id="siprKebabEdit" href="#" role="menuitem"
-           class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition hover:bg-sage hover:text-teal">
-            <i class="ph ph-pencil-simple text-sm text-teal"></i>
-            Edit Titik
-        </a>
-        <form id="siprKebabDeleteForm" method="POST" action="#"
-              data-confirm="Arsipkan titik ini?"
-              data-confirm-title="Arsipkan Titik Reklame?"
-              data-confirm-ok="Ya, Arsipkan">
-            @csrf
-            @method('DELETE')
-            <button type="submit" role="menuitem"
-                    class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-orange-text transition hover:bg-orange/15">
-                <i class="ph ph-archive-box text-sm text-orange"></i>
-                Arsipkan
-            </button>
-        </form>
-    </div>
-
-    {{-- Modal Klien yang Ingin Menyewa (sebelah kiri Google Maps, tanpa ubah Edit Titik Reklame) --}}
-    <div id="siprKlienMinatModal"
-         role="dialog"
-         aria-modal="true"
-         aria-labelledby="siprMinatTitle"
-         class="fixed inset-0 z-[1220] hidden items-center justify-center bg-ink/60 p-4 backdrop-blur-sm">
-        <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-sage-cardBorder bg-sage p-6 shadow-2xl">
-            <div class="flex items-start justify-between gap-3 border-b border-sage-border pb-3.5">
-                <div class="min-w-0">
-                    <div class="text-[11px] font-bold uppercase tracking-wide text-teal">Klien yang Ingin Menyewa</div>
-                    <h2 id="siprMinatTitle" class="mt-0.5 font-mono text-lg font-extrabold text-ink tabular-nums">-</h2>
-                    <p id="siprMinatMeta" class="text-xs text-muted">-</p>
-                </div>
-                <button type="button" id="siprMinatClose"
-                        aria-label="Tutup form klien minat"
-                        class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange text-white transition hover:bg-orange-hover">
-                    <i class="ph ph-x text-base"></i>
-                </button>
-            </div>
-
-            <div id="siprMinatExistingWrap" class="mt-4 hidden">
-                <div class="text-xs font-bold uppercase tracking-wide text-muted">Daftar Calon Penyewa Saat Ini</div>
-                <div id="siprMinatExistingList" class="mt-2 space-y-2"></div>
-            </div>
-
-            <form id="siprMinatForm" method="POST" action="#" class="mt-4 space-y-3.5">
+    @if ($canManage)
+        {{-- Floating Popover Menu Titik Tiga (anti terpotong overflow tabel) --}}
+        <div id="siprKebabMenu"
+             role="menu"
+             class="fixed z-[1150] hidden min-w-[172px] rounded-2xl border border-sage-border bg-sage-recessed p-1.5 shadow-xl">
+            <a id="siprKebabEdit" href="#" role="menuitem"
+               class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition hover:bg-sage hover:text-teal">
+                <i class="ph ph-pencil-simple text-sm text-teal"></i>
+                Edit Titik
+            </a>
+            <form id="siprKebabDeleteForm" method="POST" action="#"
+                  data-confirm="Arsipkan titik ini?"
+                  data-confirm-title="Arsipkan Titik Reklame?"
+                  data-confirm-ok="Ya, Arsipkan">
                 @csrf
-                <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <label for="siprMinatKlien" class="text-xs font-semibold uppercase tracking-wide text-muted">
-                            Nama Klien <span class="text-orange">*</span>
-                        </label>
-                        <a href="{{ route('penyewaanreklame.klien.create') }}"
-                           class="inline-flex items-center gap-1 text-[11px] font-bold text-teal hover:underline">
-                            <i class="ph ph-plus text-xs"></i>
-                            Tambah Klien Baru
-                        </a>
-                    </div>
-                    <select id="siprMinatKlien" name="klien_id" required class="sipr-input mt-1 w-full">
-                        <option value="">-- Pilih Nama Klien --</option>
-                        @foreach ($daftarKlien as $klienOpt)
-                            <option value="{{ $klienOpt->id }}">
-                                {{ $klienOpt->nama_klien }} ({{ ucfirst($klienOpt->kategori_klien) }})
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="grid gap-3 sm:grid-cols-2">
-                    <div>
-                        <label for="siprMinatDurasi" class="block text-xs font-semibold uppercase tracking-wide text-muted">
-                            Rencana Durasi (Bulan) <span class="text-orange">*</span>
-                        </label>
-                        <input id="siprMinatDurasi" name="durasi_bulan" type="number" min="1" max="36" value="3" required
-                               class="sipr-input mt-1 w-full font-mono tabular-nums">
-                    </div>
-                    <div>
-                        <label for="siprMinatHarga" class="block text-xs font-semibold uppercase tracking-wide text-muted">
-                            Estimasi Penawaran (Rp)
-                        </label>
-                        <input id="siprMinatHarga" name="harga_penawaran" type="number" min="0" step="1000" placeholder="0"
-                               class="sipr-input mt-1 w-full font-mono tabular-nums">
-                    </div>
-                </div>
-
-                <div>
-                    <label for="siprMinatCatatan" class="block text-xs font-semibold uppercase tracking-wide text-muted">
-                        Catatan / Rencana Materi
-                    </label>
-                    <textarea id="siprMinatCatatan" name="catatan" rows="2" placeholder="Opsional: rencana tanggal tayang, materi, atau catatan negosiasi..."
-                              class="sipr-input mt-1 w-full"></textarea>
-                </div>
-
-                <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" id="siprMinatCancel" class="btn-secondary px-5 text-xs" style="min-height: 40px;">
-                        Batal
-                    </button>
-                    <button type="submit" class="btn-cta gap-1.5 px-5 text-xs" style="min-height: 40px;">
-                        <i class="ph ph-check text-sm"></i>
-                        Simpan Klien Minat
-                    </button>
-                </div>
+                @method('DELETE')
+                <button type="submit" role="menuitem"
+                        class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-orange-text transition hover:bg-orange/15">
+                    <i class="ph ph-archive-box text-sm text-orange"></i>
+                    Arsipkan
+                </button>
             </form>
         </div>
-    </div>
+
+        {{-- Modal Klien yang Ingin Menyewa (sebelah kiri Google Maps, tanpa ubah Edit Titik Reklame) --}}
+        <div id="siprKlienMinatModal"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="siprMinatTitle"
+             class="fixed inset-0 z-[1220] hidden items-center justify-center bg-ink/60 p-4 backdrop-blur-sm">
+            <div class="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-sage-cardBorder bg-sage p-6 shadow-2xl">
+                <div class="flex items-start justify-between gap-3 border-b border-sage-border pb-3.5">
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-bold uppercase tracking-wide text-teal">Klien yang Ingin Menyewa</div>
+                        <h2 id="siprMinatTitle" class="mt-0.5 font-mono text-lg font-extrabold text-ink tabular-nums">-</h2>
+                        <p id="siprMinatMeta" class="text-xs text-muted">-</p>
+                    </div>
+                    <button type="button" id="siprMinatClose"
+                            aria-label="Tutup form klien minat"
+                            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange text-white transition hover:bg-orange-hover">
+                        <i class="ph ph-x text-base"></i>
+                    </button>
+                </div>
+
+                <div id="siprMinatExistingWrap" class="mt-4 hidden">
+                    <div class="text-xs font-bold uppercase tracking-wide text-muted">Daftar Calon Penyewa Saat Ini</div>
+                    <div id="siprMinatExistingList" class="mt-2 space-y-2"></div>
+                </div>
+
+                <form id="siprMinatForm" method="POST" action="#" class="mt-4 space-y-3.5">
+                    @csrf
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="siprMinatKlien" class="text-xs font-semibold uppercase tracking-wide text-muted">
+                                Nama Klien <span class="text-orange">*</span>
+                            </label>
+                            <a href="{{ route('penyewaanreklame.klien.create') }}"
+                               class="inline-flex items-center gap-1 text-[11px] font-bold text-teal hover:underline">
+                                <i class="ph ph-plus text-xs"></i>
+                                Tambah Klien Baru
+                            </a>
+                        </div>
+                        <select id="siprMinatKlien" name="klien_id" required class="sipr-input mt-1 w-full">
+                            <option value="">-- Pilih Nama Klien --</option>
+                            @foreach ($daftarKlien as $klienOpt)
+                                <option value="{{ $klienOpt->id }}">
+                                    {{ $klienOpt->nama_klien }} ({{ ucfirst($klienOpt->kategori_klien) }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <label for="siprMinatDurasi" class="block text-xs font-semibold uppercase tracking-wide text-muted">
+                                Rencana Durasi (Bulan) <span class="text-orange">*</span>
+                            </label>
+                            <input id="siprMinatDurasi" name="durasi_bulan" type="number" min="1" max="36" value="3" required
+                                   class="sipr-input mt-1 w-full font-mono tabular-nums">
+                        </div>
+                        <div>
+                            <label for="siprMinatHarga" class="block text-xs font-semibold uppercase tracking-wide text-muted">
+                                Estimasi Penawaran (Rp)
+                            </label>
+                            <input id="siprMinatHarga" name="harga_penawaran" type="number" min="0" step="1000" placeholder="0"
+                                   class="sipr-input mt-1 w-full font-mono tabular-nums">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="siprMinatCatatan" class="block text-xs font-semibold uppercase tracking-wide text-muted">
+                            Catatan / Rencana Materi
+                        </label>
+                        <textarea id="siprMinatCatatan" name="catatan" rows="2" placeholder="Opsional: rencana tanggal tayang, materi, atau catatan negosiasi..."
+                                  class="sipr-input mt-1 w-full"></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button type="button" id="siprMinatCancel" class="btn-secondary px-5 text-xs" style="min-height: 40px;">
+                            Batal
+                        </button>
+                        <button type="submit" class="btn-cta gap-1.5 px-5 text-xs" style="min-height: 40px;">
+                            <i class="ph ph-check text-sm"></i>
+                            Simpan Klien Minat
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
 
     {{-- Modal Lightbox Preview Foto Titik Reklame --}}
     <div id="siprPhotoLightbox"

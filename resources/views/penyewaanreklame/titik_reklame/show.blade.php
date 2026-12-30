@@ -5,6 +5,10 @@
 @section('content')
     @include('penyewaanreklame.partials.flash')
 
+    @php
+        $canManageReklame = \App\Support\PenyewaanReklame\ReklameAccess::canManage(request());
+    @endphp
+
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <div class="flex items-center gap-2 text-xs font-medium text-muted">
@@ -26,21 +30,25 @@
         </div>
 
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('penyewaanreklame.kontrak.create', ['titik_reklame_id' => $titikReklame->id]) }}"
-               class="btn-cta gap-1.5 px-4 text-xs">
-                <i class="ph ph-file-plus text-sm"></i>
-                Buat Penawaran
-            </a>
+            @if ($canManageReklame)
+                <a href="{{ route('penyewaanreklame.kontrak.create', ['titik_reklame_id' => $titikReklame->id]) }}"
+                   class="btn-cta gap-1.5 px-4 text-xs">
+                    <i class="ph ph-file-plus text-sm"></i>
+                    Buat Penawaran
+                </a>
+            @endif
             <a href="{{ route('penyewaanreklame.katalog.show', $titikReklame) }}" target="_blank" rel="noopener"
                class="btn-secondary gap-1.5 px-4 text-xs">
                 <i class="ph ph-globe text-sm"></i>
                 Pratinjau Publik
             </a>
-            <a href="{{ route('penyewaanreklame.titik-reklame.edit', $titikReklame) }}"
-               class="btn-teal gap-1.5 px-4 text-xs">
-                <i class="ph ph-pencil-simple text-sm"></i>
-                Edit Titik
-            </a>
+            @if ($canManageReklame)
+                <a href="{{ route('penyewaanreklame.titik-reklame.edit', $titikReklame) }}"
+                   class="btn-teal gap-1.5 px-4 text-xs">
+                    <i class="ph ph-pencil-simple text-sm"></i>
+                    Edit Titik
+                </a>
+            @endif
         </div>
     </div>
 
@@ -95,8 +103,12 @@
                         default => 'bg-sage text-ink border border-sage-border',
                     };
                 @endphp
-                <a href="{{ route('penyewaanreklame.kontrak.show', $kontrak) }}"
-                   class="sage-subcard mt-3 block p-4 text-xs transition hover:border-teal/40">
+                @if ($canManageReklame)
+                    <a href="{{ route('penyewaanreklame.kontrak.show', $kontrak) }}"
+                       class="sage-subcard mt-3 block p-4 text-xs transition hover:border-teal/40">
+                @else
+                    <div class="sage-subcard mt-3 block p-4 text-xs">
+                @endif
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-mono font-bold text-ink tabular-nums">{{ $kontrak->no_kontrak ?? $kontrak->no_penawaran }}</span>
                         <span class="rounded-full px-3 py-0.5 text-[10px] font-semibold uppercase {{ $badgeStatus }}">
@@ -138,7 +150,11 @@
                             <span>{{ $kontrak->revisuals->count() }}x Revisual &middot; Terbaru: {{ $revTerbaru->materi_iklan }}</span>
                         </div>
                     @endif
-                </a>
+                @if ($canManageReklame)
+                    </a>
+                @else
+                    </div>
+                @endif
             @empty
                 <div class="flex flex-col items-center justify-center py-10 text-center text-muted">
                     <i class="ph ph-file-dashed text-4xl text-teal/50"></i>

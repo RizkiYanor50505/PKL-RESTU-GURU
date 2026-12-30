@@ -28,10 +28,13 @@ Route::get('/katalog/{titikReklame}', [TitikReklameController::class, 'katalogSh
     ->name('katalog.show')
     ->withoutMiddleware([EnsureUserRole::class]);
 
-// Rute Lihat Saja (Manajer, Owner, Supervisor, Super Admin)
+// Dashboard (semua role modul: Supervisor, Super Admin, Admin, Manajer, Owner)
 Route::middleware([EnsureReklamePermission::class.':view'])->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+});
 
+// Laporan & Ekspor (Supervisor, Super Admin, Owner)
+Route::middleware([EnsureReklamePermission::class.':view_laporan'])->group(function (): void {
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::get('/laporan/export-csv', [LaporanController::class, 'exportCsv'])->name('laporan.export-csv');
     Route::get('/laporan/export-excel', [LaporanController::class, 'exportExcel'])->name('laporan.export-excel');
@@ -39,7 +42,8 @@ Route::middleware([EnsureReklamePermission::class.':view'])->group(function (): 
     Route::get('/laporan/cetak', [LaporanController::class, 'cetak'])->name('laporan.cetak');
 });
 
-// Rute Kelola Penuh (Supervisor, Super Admin — izin Admin menunggu konfirmasi)
+// Rute Kelola Penuh (Supervisor, Super Admin — dan Karyawan sesuai KARYAWAN_MODE)
+// Catatan: route 'titik-reklame/create' didaftarkan sebelum 'titik-reklame/{titikReklame}'.
 Route::middleware([EnsureReklamePermission::class.':manage'])->group(function (): void {
     Route::get('/titik-reklame-import', [TitikReklameController::class, 'importForm'])->name('titik-reklame.import');
     Route::post('/titik-reklame-import', [TitikReklameController::class, 'importStore'])->name('titik-reklame.import.store');
@@ -47,8 +51,8 @@ Route::middleware([EnsureReklamePermission::class.':manage'])->group(function ()
     Route::get('/titik-reklame-backup', [TitikReklameController::class, 'backupCsv'])->name('titik-reklame.backup');
     Route::patch('/titik-reklame/{id}/restore', [TitikReklameController::class, 'restore'])->whereNumber('id')->name('titik-reklame.restore');
     Route::delete('/titik-reklame/{id}/force-delete', [TitikReklameController::class, 'forceDelete'])->whereNumber('id')->name('titik-reklame.force-delete');
-    Route::post('/titik-reklame/{titikReklame}/klien-minat', [TitikReklameController::class, 'simpanMinat'])->name('titik-reklame.klien-minat');
-    Route::resource('titik-reklame', TitikReklameController::class);
+    Route::post('/titik-reklame/{titikReklame}/klien-minat', [TitikReklameController::class, 'simpanMinat'])->whereNumber('titikReklame')->name('titik-reklame.klien-minat');
+    Route::resource('titik-reklame', TitikReklameController::class)->except(['index', 'show']);
 
     Route::resource('klien', KlienController::class);
 
@@ -66,4 +70,12 @@ Route::middleware([EnsureReklamePermission::class.':manage'])->group(function ()
 
     Route::post('kontrak/{kontrak}/pembayaran', [PembayaranController::class, 'store'])->name('pembayaran.store');
     Route::delete('pembayaran/{pembayaran}', [PembayaranController::class, 'destroy'])->name('pembayaran.destroy');
+});
+
+// Daftar & Detail Titik Reklame (Supervisor, Super Admin, Admin, Manajer — Admin & Manajer lihat saja)
+Route::middleware([EnsureReklamePermission::class.':view_titik'])->group(function (): void {
+    Route::get('/titik-reklame', [TitikReklameController::class, 'index'])->name('titik-reklame.index');
+    Route::get('/titik-reklame/{titikReklame}', [TitikReklameController::class, 'show'])
+        ->whereNumber('titikReklame')
+        ->name('titik-reklame.show');
 });

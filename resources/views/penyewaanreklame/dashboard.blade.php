@@ -9,6 +9,9 @@
         $okupansiPct = $summary['total'] > 0 ? round(($summary['tersewa'] / $summary['total']) * 100) : 0;
         $tersediaPct = $summary['total'] > 0 ? round(($summary['tersedia'] / $summary['total']) * 100) : 0;
         $canManageReklame = \App\Support\PenyewaanReklame\ReklameAccess::canManage(request());
+        $canViewTitikReklame = \App\Support\PenyewaanReklame\ReklameAccess::canViewTitik(request());
+        $canViewLaporanReklame = \App\Support\PenyewaanReklame\ReklameAccess::canViewLaporan(request());
+        $readOnlySummary = \App\Support\PenyewaanReklame\ReklameAccess::readOnlySummary(request());
     @endphp
 
     <div class="space-y-6">
@@ -101,7 +104,7 @@
                                 </div>
 
                                 <div class="mt-3 flex gap-2">
-                                    <a href="{{ $canManageReklame ? route('penyewaanreklame.titik-reklame.show', $item) : route('penyewaanreklame.katalog.show', $item) }}"
+                                    <a href="{{ $canViewTitikReklame ? route('penyewaanreklame.titik-reklame.show', $item) : route('penyewaanreklame.katalog.show', $item) }}"
                                        class="btn-secondary flex-1 text-center text-xs">
                                         Detail Titik
                                     </a>
@@ -188,13 +191,21 @@
                         </a>
                     @else
                         <span class="inline-flex items-center gap-1.5 rounded-full border border-sage-border bg-sage-recessed px-3.5 py-2 text-xs font-semibold text-muted">
-                            Mode Lihat Saja &mdash; Dashboard &amp; Laporan
+                            {{ $readOnlySummary }}
                         </span>
+                        @if ($canViewTitikReklame)
+                            <a href="{{ route('penyewaanreklame.titik-reklame.index') }}"
+                               class="btn-teal gap-1.5 px-4 text-xs">
+                                <span>Lihat Titik Reklame</span>
+                            </a>
+                        @endif
                     @endif
-                    <a href="{{ route('penyewaanreklame.laporan.index') }}"
-                       class="btn-teal gap-1.5 px-4 text-xs">
-                        <span>Laporan &amp; Ekspor</span>
-                    </a>
+                    @if ($canViewLaporanReklame)
+                        <a href="{{ route('penyewaanreklame.laporan.index') }}"
+                           class="btn-teal gap-1.5 px-4 text-xs">
+                            <span>Laporan &amp; Ekspor</span>
+                        </a>
+                    @endif
                 </div>
             </section>
 
