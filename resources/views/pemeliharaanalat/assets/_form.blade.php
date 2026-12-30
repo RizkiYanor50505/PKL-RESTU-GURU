@@ -28,11 +28,8 @@
         <label for="code" class="form-label">Kode Aset <span class="text-danger">*</span></label>
         <input type="text" name="code" id="code" maxlength="30" value="{{ old('code', $asset->code) }}"
                class="form-control mono {{ $isEdit ? '' : 'bg-light' }} @error('code') is-invalid @enderror"
-               placeholder="Otomatis mengikuti cabang & lokasi" @readonly(! $isEdit) @required($isEdit)>
+               placeholder="Otomatis" @readonly(! $isEdit) @required($isEdit)>
         @error('code')<div class="invalid-feedback">{{ $message }}</div>@enderror
-        @unless($isEdit)
-            <div class="form-text" id="code-helper-text">Terisi otomatis mengikuti cabang &amp; lokasi.</div>
-        @endunless
     </div>
 
     <div class="col-12">
@@ -51,15 +48,25 @@
 
     <div class="col-md-6">
         <label for="location" class="form-label">Lokasi <span class="text-danger">*</span></label>
-        <input type="text" name="location" id="location" maxlength="150" value="{{ old('location', $asset->location) }}"
-               list="location-options" class="form-control @error('location') is-invalid @enderror"
-               placeholder="Multimedia, Outdoor, Indoor, Desain..." required>
-        <datalist id="location-options">
-            @foreach($locationList as $loc)
-                <option value="{{ $loc }}">
-            @endforeach
-        </datalist>
-        @error('location')<div class="invalid-feedback">{{ $message }}</div>@enderror
+        <div class="dropdown location-combobox">
+            <div class="input-group">
+                <input type="text" name="location" id="location" maxlength="150" value="{{ old('location', $asset->location) }}"
+                       class="form-control @error('location') is-invalid @enderror"
+                       placeholder="Pilih atau ketik lokasi" autocomplete="off" required>
+                <button type="button" class="btn btn-location-toggle dropdown-toggle" id="locationDropdownToggle"
+                        data-bs-toggle="dropdown" aria-expanded="false" aria-label="Pilih lokasi yang tersedia"></button>
+            </div>
+            <ul class="dropdown-menu dropdown-menu-end shadow w-100" aria-labelledby="locationDropdownToggle" style="max-height: 240px; overflow-y: auto;">
+                @forelse($locationList as $loc)
+                    <li>
+                        <button type="button" class="dropdown-item location-option-item" data-value="{{ $loc }}">{{ $loc }}</button>
+                    </li>
+                @empty
+                    <li><span class="dropdown-item-text text-muted small">Belum ada lokasi tersimpan</span></li>
+                @endforelse
+            </ul>
+        </div>
+        @error('location')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
     </div>
 
     <div class="col-md-6">
@@ -95,73 +102,81 @@
     </button>
 </div>
 
-@unless($isEdit)
-    @push('scripts')
-        <script>
-            (function () {
-                const branchEl = document.getElementById('branch_id');
-                const locationEl = document.getElementById('location');
-                const codeEl = document.getElementById('code');
-                const helperEl = document.getElementById('code-helper-text');
-                const endpoint = @json(route('pemeliharaanalat.assets.next-code'));
+@push('scripts')
+    <script>
+        (function () {
+            const locationEl = document.getElementById('location');
+            const locationToggle = document.getElementById('locationDropdownToggle');
 
-                if (!branchEl || !locationEl || !codeEl) return;
-
-                let debounceTimer = null;
-                let activeController = null;
-
-                async function fetchNextCode() {
-                    const branchId = branchEl.value;
-                    if (!branchId) {
-                        codeEl.value = '';
-                        if (helperEl) {
-                            helperEl.textContent = 'Terisi otomatis mengikuti cabang & lokasi.';
+            if (locationEl) {
+                document.querySelectorAll('.location-option-item').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        locationEl.value = btn.dataset.value || '';
+                        locationEl.dispatchEvent(new Event('input', { bubbles: true }));
+                        if (locationToggle) {
+                            const dd = bootstrap.Dropdown.getInstance(locationToggle);
+                            if (dd) dd.hide();
                         }
-                        return;
-                    }
-
-                    if (activeController) {
-                        activeController.abort();
-                    }
-                    activeController = new AbortController();
-
-                    const params = new URLSearchParams({
-                        branch_id: branchId,
-                        location: locationEl.value.trim(),
                     });
+                });
+            }
 
-                    try {
-                        const response = await fetch(endpoint + '?' + params.toString(), {
-                            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                            signal: activeController.signal,
-                        });
-                        if (!response.ok) return;
+            @unless($isEdit)
+            const branchEl = document.getElementById('branch_id');
+            const codeEl = document.getElementById('code');
+            const endpoint = @json(route('pemeliharaanalat.assets.next-code'));
 
-                        const payload = await response.json();
-                        if (payload.code) {
-                            codeEl.value = payload.code;
-                            if (helperEl) {
-                                helperEl.textContent = 'Terisi otomatis mengikuti cabang & lokasi.';
-                            }
-                        }
-                    } catch (err) {
-                        if (err.name !== 'AbortError') {
-                            console.error('Gagal membuat kode aset otomatis:', err);
-                        }
-                    }
+            if (!branchEl || !locationEl || !codeEl) return;
+
+            let debounceTimer = null;
+            let activeController = null;
+
+            async function fetchNextCode() {
+                const branchId = branchEl.value;
+                if (!branchId) {
+                    codeEl.value = '';
+                    return;
                 }
 
-                branchEl.addEventListener('change', fetchNextCode);
+                if (activeController) {
+                    activeController.abort();
+                }
+                activeController = new AbortController();
 
-                locationEl.addEventListener('input', () => {
-                    clearTimeout(debounceTimer);
-                    debounceTimer = setTimeout(fetchNextCode, 200);
+                const params = new URLSearchParams({
+                    branch_id: branchId,
+                    location: locationEl.value.trim(),
                 });
 
-                if (branchEl.value) {
-                    fetchNextCode();
+                try {
+                    const response = await fetch(endpoint + '?' + params.toString(), {
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        signal: activeController.signal,
+                    });
+                    if (!response.ok) return;
+
+                    const payload = await response.json();
+                    if (payload.code) {
+                        codeEl.value = payload.code;
+                    }
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        console.error('Gagal membuat kode aset otomatis:', err);
+                    }
                 }
-            })();
-        </script>
-    @endpush
-@endunless
+            }
+
+            branchEl.addEventListener('change', fetchNextCode);
+
+            locationEl.addEventListener('input', () => {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(fetchNextCode, 200);
+            });
+
+            if (branchEl.value) {
+                fetchNextCode();
+            }
+            @endunless
+        })();
+    </script>
+@endpush

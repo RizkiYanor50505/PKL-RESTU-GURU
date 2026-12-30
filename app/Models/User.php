@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Schema;
 
 class User extends Authenticatable
 {
@@ -264,7 +265,23 @@ class User extends Authenticatable
             return null;
         }
 
-        return $this->branch_id ? (int) $this->branch_id : null;
+        if ($this->branch_id) {
+            return (int) $this->branch_id;
+        }
+
+        if ($this->lokasi_id && Schema::hasTable('lokasis') && Schema::hasTable('branches')) {
+            $kode = strtoupper((string) $this->lokasi?->kode_cabang);
+            $branchCode = $kode === 'LGG' ? 'LAG' : $kode;
+
+            if ($branchCode !== '') {
+                $matchedId = Branch::query()->where('code', $branchCode)->value('id');
+                if ($matchedId) {
+                    return (int) $matchedId;
+                }
+            }
+        }
+
+        return null;
     }
 
     /**

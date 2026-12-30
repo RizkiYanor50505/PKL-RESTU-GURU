@@ -396,6 +396,32 @@ a:hover { color: var(--teal-deep); }
     box-shadow: none !important;
 }
 
+/* Location Combobox (Ketik Manual + Dropdown Pilihan Langsung) */
+.location-combobox .form-control {
+    border-right: 0 !important;
+}
+.btn-location-toggle {
+    background-color: var(--sage-recessed) !important;
+    border: 1px solid var(--sage-input-border) !important;
+    border-left: 1px solid var(--sage-border) !important;
+    color: var(--teal) !important;
+    padding: 0 .9rem !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: none !important;
+}
+.btn-location-toggle:hover,
+.btn-location-toggle:focus,
+.btn-location-toggle[aria-expanded="true"] {
+    background-color: var(--sage-soft) !important;
+    border-color: var(--teal) !important;
+    color: var(--teal-deep) !important;
+}
+.btn-location-toggle::after {
+    margin-left: 0;
+}
+
 /* Custom Filter Dropdown Pill (Pengganti Select Standar) */
 .btn-filter-dropdown {
     background-color: var(--sage-recessed) !important; /* #F3F7F6 */
