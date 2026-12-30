@@ -20,7 +20,7 @@
                     class="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">
                 Cetak / Simpan PDF
             </button>
-            <button onclick="window.close()"
+            <button type="button" onclick="window.close(); setTimeout(function () { if (!window.closed) { if (window.history.length > 1) { window.history.back(); } else { window.location.href = '{{ route('penyewaanreklame.laporan.index') }}'; } } }, 150);"
                     class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700">
                 Tutup
             </button>

@@ -106,6 +106,15 @@
                        class="btn-secondary flex-1 text-xs" style="min-height: 38px;">Detail</a>
                     <a href="{{ route('penyewaanreklame.klien.edit', $klien) }}"
                        class="btn-teal flex-1 text-xs" style="min-height: 38px;">Edit</a>
+                    <form method="POST" action="{{ route('penyewaanreklame.klien.destroy', $klien) }}"
+                          class="flex-1"
+                          data-confirm="Yakin ingin menghapus klien {{ $klien->nama_klien }}?"
+                          onsubmit="return confirm(this.dataset.confirm)">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit"
+                                class="btn-cta w-full text-xs" style="min-height: 38px;">Hapus</button>
+                    </form>
                 </div>
             </div>
         @empty
@@ -150,11 +159,24 @@
                             </td>
                             <td class="px-4 py-4 align-top text-xs text-ink">
                                 <div class="font-medium">{{ $klien->nama_pic ?? '-' }}</div>
-                                <a href="https://wa.me/{{ preg_replace('/\D+/', '', $klien->no_wa) }}" target="_blank" rel="noopener"
-                                   class="mt-1 inline-flex items-center gap-1 rounded-full border border-teal/30 bg-sage-soft px-2.5 py-0.5 font-mono font-semibold text-teal hover:bg-sage">
-                                    <i class="ph ph-whatsapp-logo"></i>
-                                    {{ $klien->no_wa }}
-                                </a>
+                                @php
+                                    $waDigits = preg_replace('/\D+/', '', (string) $klien->no_wa);
+                                    if (str_starts_with($waDigits, '0')) {
+                                        $waDigits = '62' . substr($waDigits, 1);
+                                    }
+                                @endphp
+                                @if (strlen($waDigits) >= 8)
+                                    <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener"
+                                       class="mt-1 inline-flex items-center gap-1 rounded-full border border-teal/30 bg-sage-soft px-2.5 py-0.5 font-mono font-semibold text-teal hover:bg-sage">
+                                        <i class="ph ph-whatsapp-logo"></i>
+                                        {{ $klien->no_wa }}
+                                    </a>
+                                @else
+                                    <span class="mt-1 inline-flex items-center gap-1 rounded-full border border-sage-border bg-sage-recessed px-2.5 py-0.5 font-mono text-muted">
+                                        <i class="ph ph-whatsapp-logo"></i>
+                                        Belum ada WA
+                                    </span>
+                                @endif
                             </td>
                             <td class="whitespace-nowrap px-4 py-4 align-top font-mono text-xs text-muted tabular-nums">
                                 {{ $klien->npwp ?? '-' }}
@@ -173,7 +195,8 @@
                                         Edit
                                     </a>
                                     <form method="POST" action="{{ route('penyewaanreklame.klien.destroy', $klien) }}"
-                                          onsubmit="return confirm('Yakin ingin menghapus klien {{ $klien->nama_klien }}?')">
+                                          data-confirm="Yakin ingin menghapus klien {{ $klien->nama_klien }}?"
+                                          onsubmit="return confirm(this.dataset.confirm)">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"

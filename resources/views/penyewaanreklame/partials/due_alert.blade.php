@@ -50,10 +50,17 @@
                 </svg>
                 Bunyikan Alarm
             </button>
-            <button type="button" id="sipr-mute-btn" onclick="window.siprToggleMute()"
-                    class="rounded-full border border-white/25 px-3 py-1.5 text-[11px] font-medium text-[#CCFBF1] transition hover:bg-white/10">
-                Suara: Aktif
-            </button>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="window.siprDismissToday()"
+                        class="rounded-full border border-white/25 px-2.5 py-1.5 text-[11px] font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
+                        title="Jangan tampilkan otomatis lagi hari ini">
+                    Tutup Hari Ini
+                </button>
+                <button type="button" id="sipr-mute-btn" onclick="window.siprToggleMute()"
+                        class="rounded-full border border-white/25 px-2.5 py-1.5 text-[11px] font-medium text-[#CCFBF1] transition hover:bg-white/10">
+                    Suara: Aktif
+                </button>
+            </div>
         </div>
     </div>
 
@@ -62,8 +69,11 @@
             const toast = document.getElementById('sipr-due-toast');
             const muteBtn = document.getElementById('sipr-mute-btn');
             const STORAGE_HIDE_KEY = 'sipr_due_hidden';
+            const STORAGE_HIDE_DATE_KEY = 'sipr_due_hidden_date';
             const STORAGE_MUTE_KEY = 'sipr_due_muted';
             const STORAGE_PLAYED_KEY = 'sipr_due_chime_played';
+            const TODAY_KEY = new Date().toISOString().slice(0, 10);
+            const AUTO_OPEN_PAGE = @json(request()->routeIs('penyewaanreklame.dashboard'));
 
             function updateMuteLabel() {
                 if (!muteBtn) return;
@@ -112,6 +122,13 @@
                 toast.classList.add('hidden');
             };
 
+            window.siprDismissToday = function () {
+                if (!toast) return;
+                localStorage.setItem(STORAGE_HIDE_DATE_KEY, TODAY_KEY);
+                sessionStorage.setItem(STORAGE_HIDE_KEY, '1');
+                toast.classList.add('hidden');
+            };
+
             window.siprToggleMute = function () {
                 const currentlyMuted = localStorage.getItem(STORAGE_MUTE_KEY) === '1';
                 localStorage.setItem(STORAGE_MUTE_KEY, currentlyMuted ? '0' : '1');
@@ -121,7 +138,9 @@
 
             document.addEventListener('DOMContentLoaded', function () {
                 updateMuteLabel();
-                if (toast && sessionStorage.getItem(STORAGE_HIDE_KEY) !== '1') {
+                const hiddenSession = sessionStorage.getItem(STORAGE_HIDE_KEY) === '1';
+                const hiddenToday = localStorage.getItem(STORAGE_HIDE_DATE_KEY) === TODAY_KEY;
+                if (toast && AUTO_OPEN_PAGE && !hiddenSession && !hiddenToday) {
                     toast.classList.remove('hidden');
                 }
 

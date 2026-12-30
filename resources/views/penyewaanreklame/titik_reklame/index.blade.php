@@ -162,6 +162,15 @@
                        class="btn-secondary flex-1 text-xs" style="min-height: 38px;">Detail</a>
                     <a href="{{ route('penyewaanreklame.titik-reklame.edit', $titik) }}"
                        class="btn-teal flex-1 text-xs" style="min-height: 38px;">Edit</a>
+                    <form method="POST" action="{{ route('penyewaanreklame.titik-reklame.destroy', $titik) }}"
+                          class="flex-1"
+                          data-confirm="Yakin ingin menghapus titik {{ $titik->kode_titik }}?"
+                          onsubmit="return confirm(this.dataset.confirm)">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit"
+                                class="btn-cta w-full text-xs" style="min-height: 38px;">Hapus</button>
+                    </form>
                 </div>
             </div>
         @empty
@@ -287,7 +296,8 @@
                                         Edit
                                     </a>
                                     <form method="POST" action="{{ route('penyewaanreklame.titik-reklame.destroy', $titik) }}"
-                                          onsubmit="return confirm('Yakin ingin menghapus titik {{ $titik->kode_titik }}?')">
+                                          data-confirm="Yakin ingin menghapus titik {{ $titik->kode_titik }}?"
+                                          onsubmit="return confirm(this.dataset.confirm)">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"

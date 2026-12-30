@@ -23,11 +23,24 @@
         </div>
 
         <div class="flex flex-wrap gap-2">
-            <a href="https://wa.me/{{ preg_replace('/\D+/', '', $klien->no_wa) }}" target="_blank" rel="noopener"
-               class="btn-secondary gap-1.5 px-4 text-xs">
-                <i class="ph ph-whatsapp-logo text-base"></i>
-                Chat WhatsApp
-            </a>
+            @php
+                $waDigits = preg_replace('/\D+/', '', (string) $klien->no_wa);
+                if (str_starts_with($waDigits, '0')) {
+                    $waDigits = '62' . substr($waDigits, 1);
+                }
+            @endphp
+            @if (strlen($waDigits) >= 8)
+                <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener"
+                   class="btn-secondary gap-1.5 px-4 text-xs">
+                    <i class="ph ph-whatsapp-logo text-base"></i>
+                    Chat WhatsApp
+                </a>
+            @else
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-sage-border bg-sage-recessed px-4 py-2 text-xs font-medium text-muted">
+                    <i class="ph ph-whatsapp-logo text-base"></i>
+                    No. WA belum diisi
+                </span>
+            @endif
             <a href="{{ route('penyewaanreklame.klien.edit', $klien) }}"
                class="btn-cta gap-1.5 px-4 text-xs">
                 <i class="ph ph-pencil-simple text-sm"></i>
