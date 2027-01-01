@@ -47,6 +47,10 @@
         };
     </script>
     <style>
+        html {
+            scrollbar-gutter: stable;
+        }
+
         :root {
             color-scheme: light;
             accent-color: #0F766E;
@@ -284,13 +288,13 @@
                 <nav class="nav-pill hidden items-center gap-1 lg:flex">
                     @foreach ($navItems as $item)
                         <a href="{{ route($item['route']) }}"
-                           class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition {{ $item['active'] ? 'bg-teal-active text-white font-bold shadow-sm' : 'text-[#CCFBF1] hover:bg-white/10 hover:text-white' }}">
+                           class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition {{ $item['active'] ? 'bg-teal-active text-white shadow-sm' : 'text-[#CCFBF1] hover:bg-white/10 hover:text-white' }}">
                             {!! $item['icon'] !!}
                             <span>{{ $item['label'] }}</span>
                         </a>
                     @endforeach
                     <a href="{{ route('penyewaanreklame.katalog') }}" target="_blank" rel="noopener"
-                       class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition {{ $isPublicView ? 'bg-teal-active text-white font-bold' : 'text-[#CCFBF1] hover:bg-white/10 hover:text-white' }}">
+                       class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition {{ $isPublicView ? 'bg-teal-active text-white shadow-sm' : 'text-[#CCFBF1] hover:bg-white/10 hover:text-white' }}">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 000 18M12 3a14.5 14.5 0 010 18"/>
                         </svg>
@@ -353,13 +357,13 @@
             <div class="nav-pill mx-auto flex max-w-md items-center justify-around gap-1 px-2 py-1.5">
                 @foreach ($navItems as $item)
                     <a href="{{ route($item['route']) }}"
-                       class="flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1.5 text-[10px] font-semibold transition {{ $item['active'] ? 'bg-teal-active text-white font-bold' : 'text-[#CCFBF1]' }}">
+                       class="flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1.5 text-[10px] font-semibold transition {{ $item['active'] ? 'bg-teal-active text-white' : 'text-[#CCFBF1]' }}">
                         {!! $item['icon'] !!}
                         <span class="truncate">{{ $item['label'] }}</span>
                     </a>
                 @endforeach
                 <a href="{{ route('penyewaanreklame.katalog') }}" target="_blank" rel="noopener"
-                   class="flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1.5 text-[10px] font-semibold {{ $isPublicView ? 'bg-teal-active text-white font-bold' : 'text-[#CCFBF1]' }}">
+                   class="flex min-h-[48px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1.5 text-[10px] font-semibold {{ $isPublicView ? 'bg-teal-active text-white' : 'text-[#CCFBF1]' }}">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 000 18M12 3a14.5 14.5 0 010 18"/>
                     </svg>
