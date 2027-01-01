@@ -75,13 +75,13 @@
                         @php
                             $roleDesc = match ($acc->role) {
                                 'supervisor' => 'Akses penuh semua menu',
-                                'admin', 'manajer' => 'Lihat saja: Dashboard & Titik',
-                                'owner' => 'Lihat saja: Dashboard & Laporan',
+                                'admin' => 'Lihat saja: Dashboard & Titik',
+                                'manajer', 'owner' => 'Lihat saja: Dashboard & Laporan',
                                 default => 'Akses modul',
                             };
                             $roleBadge = match ($acc->role) {
                                 'supervisor' => 'bg-teal text-white',
-                                'owner' => 'bg-orange text-white',
+                                'manajer', 'owner' => 'bg-orange text-white',
                                 default => 'bg-sage text-ink border border-sage-border',
                             };
                         @endphp

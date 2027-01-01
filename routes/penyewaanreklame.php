@@ -47,7 +47,7 @@ Route::middleware([EnsureReklamePermission::class.':view'])->group(function (): 
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 });
 
-// Laporan & Ekspor (Supervisor, Super Admin, Owner)
+// Laporan & Ekspor (Supervisor, Super Admin, Manajer, Owner)
 Route::middleware([EnsureReklamePermission::class.':view_laporan'])->group(function (): void {
     Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
     Route::get('/laporan/export-csv', [LaporanController::class, 'exportCsv'])->name('laporan.export-csv');
@@ -86,7 +86,7 @@ Route::middleware([EnsureReklamePermission::class.':manage'])->group(function ()
     Route::delete('pembayaran/{pembayaran}', [PembayaranController::class, 'destroy'])->name('pembayaran.destroy');
 });
 
-// Daftar & Detail Titik Reklame (Supervisor, Super Admin, Admin, Manajer — Admin & Manajer lihat saja)
+// Daftar & Detail Titik Reklame (Supervisor, Super Admin, Admin — Admin lihat saja)
 Route::middleware([EnsureReklamePermission::class.':view_titik'])->group(function (): void {
     Route::get('/titik-reklame', [TitikReklameController::class, 'index'])->name('titik-reklame.index');
     Route::get('/titik-reklame/{titikReklame}', [TitikReklameController::class, 'show'])

@@ -8,8 +8,8 @@ class ReklameAccess
 {
     /**
      * Mode akses akun Admin & Karyawan.
-     * - Admin & Manajer: 'readonly' -> Dashboard + Titik Reklame (lihat saja, foto Lightbox, Google Maps, detail).
-     * - Owner: Dashboard + Laporan (lihat saja, export PDF/Excel/CSV/Cetak).
+     * - Admin: 'readonly' -> Dashboard + Titik Reklame (lihat saja, foto Lightbox, Google Maps, detail).
+     * - Manajer & Owner: Dashboard + Laporan (lihat saja, export PDF/Excel/CSV/Cetak).
      * - Supervisor & Super Admin: Kelola penuh semua menu.
      * - Karyawan (demo lokal): sementara 'manage' (ubah ke 'readonly' bila ingin disamakan dengan Admin).
      *
@@ -69,8 +69,8 @@ class ReklameAccess
         }
 
         return match ($role) {
-            'supervisor', 'super_admin', 'manajer' => true,
-            'owner' => false,
+            'supervisor', 'super_admin' => true,
+            'manajer', 'owner' => false,
             'admin' => self::ADMIN_MODE !== 'deny',
             'karyawan' => self::KARYAWAN_MODE !== 'deny',
             default => false,
@@ -88,8 +88,7 @@ class ReklameAccess
         }
 
         return match ($role) {
-            'supervisor', 'super_admin', 'owner' => true,
-            'manajer' => false,
+            'supervisor', 'super_admin', 'manajer', 'owner' => true,
             'admin' => self::ADMIN_MODE === 'manage',
             'karyawan' => self::KARYAWAN_MODE !== 'deny',
             default => false,

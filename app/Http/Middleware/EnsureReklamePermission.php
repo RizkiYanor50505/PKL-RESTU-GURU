@@ -28,8 +28,8 @@ class EnsureReklamePermission
 
         $message = match ($ability) {
             'manage' => 'Akses dibatasi. Hanya Supervisor yang dapat menambah, mengubah, atau mengarsipkan data.',
-            'view_titik' => 'Akses dibatasi. Akun Owner hanya dapat melihat Dashboard dan Laporan.',
-            'view_laporan' => 'Akses dibatasi. Akun Admin dan Manajer hanya dapat melihat Dashboard dan Titik Reklame.',
+            'view_titik' => 'Akses dibatasi. Akun Manajer dan Owner hanya dapat melihat Dashboard dan Laporan.',
+            'view_laporan' => 'Akses dibatasi. Akun Admin hanya dapat melihat Dashboard dan Titik Reklame.',
             default => 'Anda tidak memiliki hak akses ke modul Penyewaan Reklame.',
         };
 
